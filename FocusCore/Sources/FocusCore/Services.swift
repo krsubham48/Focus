@@ -12,6 +12,13 @@ import Foundation
     func open(_ url: URL) async -> Bool
 }
 
+@MainActor public protocol Blocking: AnyObject {
+    /// Safe to call again for the same session.
+    /// False when nothing could be blocked: no access, or no allowed apps chosen.
+    func block(now: Date, until end: Date) -> Bool
+    func unblock()
+}
+
 @MainActor public protocol ActivityPresenting: AnyObject {
     /// Safe to call again for the same session.
     func show(_ session: ActiveSession)

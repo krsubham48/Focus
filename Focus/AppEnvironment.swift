@@ -26,7 +26,8 @@ enum AppEnvironment {
         #endif
         return FocusModel(
             store: .standard, vault: PINVault(store: KeychainStore()),
-            notifier: UserNotifier(), opener: URLOpener(), activity: LiveActivityController())
+            notifier: UserNotifier(), opener: URLOpener(), activity: LiveActivityController(),
+            blocker: SilentPlatform())
     }
 
     #if DEBUG
@@ -46,7 +47,7 @@ enum AppEnvironment {
         }
         let silent = SilentPlatform()
         let model = FocusModel(
-            store: store, vault: vault, notifier: silent, opener: silent, activity: silent,
+            store: store, vault: vault, notifier: silent, opener: silent, activity: silent, blocker: silent,
             secondsPerMinute: environment["FOCUS_SECONDS_PER_MINUTE"].flatMap(Double.init) ?? 60)
         if screen == "countdown" { try? model.start(minutes: 20) }
         return model

@@ -19,6 +19,16 @@ import Testing
     func show(_ session: ActiveSession) { shown = session }
     func end() { shown = nil }
 }
+@MainActor final class FakeBlocker: Blocking {
+    var works = true
+    private(set) var blockedUntil: Date?
+    private(set) var unblockCount = 0
+    func block(now: Date, until end: Date) -> Bool {
+        blockedUntil = works ? end : nil
+        return works
+    }
+    func unblock() { blockedUntil = nil; unblockCount += 1 }
+}
 final class TestClock: @unchecked Sendable {
     var now = Date(timeIntervalSinceReferenceDate: 800_000_000)
     func advance(_ seconds: TimeInterval) { now += seconds }
@@ -30,10 +40,12 @@ final class TestClock: @unchecked Sendable {
     let notifier = FakeNotifier()
     let opener = FakeOpener()
     let activity = FakeActivity()
+    /// Off by default, so the reminder tests describe a phone without blocking.
+    let blocker: FakeBlocker = { let blocker = FakeBlocker(); blocker.works = false; return blocker }()
 
     func makeModel() -> FocusModel {
         FocusModel(store: FocusStore(url: url), vault: PINVault(store: MemorySecretStore(), iterations: 10),
-                   notifier: notifier, opener: opener, activity: activity, clock: { [clock] in clock.now })
+                   notifier: notifier, opener: opener, activity: activity, blocker: blocker, clock: { [clock] in clock.now })
     }
 
     @Test func startingSchedulesTheCompletionNoticeAndShowsTheActivity() throws {
@@ -163,6 +175,80 @@ final class TestClock: @unchecked Sendable {
         #expect(FocusStore(url: url).load().active != nil)
         model.becameActive()
         #expect(model.isLoaded && model.session != nil && activity.shown == model.session)
+    }
+
+    @Test func startingBlocksUntilTheEnd() throws {
+        blocker.works = true
+        let model = makeModel()
+        try model.start(minutes: 20)
+        #expect(blocker.blockedUntil == model.session?.endsAt && model.isBlocking)
+    }
+
+    @Test func quittingEarlyUnblocks() throws {
+        blocker.works = true
+        let model = makeModel()
+        try model.start(minutes: 20)
+        try model.quitEarly()
+        #expect(blocker.blockedUntil == nil && !model.isBlocking)
+    }
+
+    @Test func completingUnblocks() throws {
+        blocker.works = true
+        let model = makeModel()
+        try model.start(minutes: 20)
+        clock.advance(1201)
+        model.tick()
+        #expect(blocker.blockedUntil == nil && !model.isBlocking)
+    }
+
+    @Test func noRemindersWhileBlocking() throws {
+        blocker.works = true
+        let model = makeModel()
+        try model.start(minutes: 20)
+        model.enteredBackground(hasActiveCall: false)
+        #expect(notifier.nudgeDelays.isEmpty && notifier.pending.map(\.id) == ["focus.complete"])
+    }
+
+    @Test func remindersWhenBlockingFails() throws {
+        let model = makeModel()
+        try model.start(minutes: 20)
+        model.enteredBackground(hasActiveCall: false)
+        #expect(!model.isBlocking && notifier.nudgeDelays == [20, 120, 420, 720, 1020])
+    }
+
+    @Test func returningReappliesTheBlock() throws {
+        let model = makeModel()
+        try model.start(minutes: 20)
+        blocker.works = true  // access granted while the session runs
+        model.becameActive()
+        #expect(blocker.blockedUntil == model.session?.endsAt && model.isBlocking)
+    }
+
+    @Test func returningAfterAccessIsTurnedOffGoesBackToReminders() throws {
+        blocker.works = true
+        let model = makeModel()
+        try model.start(minutes: 20)
+        blocker.works = false
+        model.becameActive()
+        model.enteredBackground(hasActiveCall: false)
+        #expect(!model.isBlocking && !notifier.nudgeDelays.isEmpty)
+    }
+
+    @Test func returningWithNoSessionUnblocks() {
+        let model = makeModel()
+        model.becameActive()
+        #expect(blocker.unblockCount == 1)
+    }
+
+    @Test func anUnreadableFileNeverUnblocks() throws {
+        try makeModel().start(minutes: 20)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: url.path)
+        let before = blocker.unblockCount
+        let model = makeModel()
+        model.tick()
+        model.becameActive()
+        #expect(!model.isLoaded && blocker.unblockCount == before)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: url.path)
     }
 
     @Test func noFileYetCountsAsLoaded() {

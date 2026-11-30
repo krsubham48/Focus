@@ -9,6 +9,8 @@ public final class FocusModel {
     public private(set) var now: Date
     /// False while the saved file cannot be read. Nothing is saved until it can.
     public private(set) var isLoaded = false
+    /// True while other apps are blocked. Without it, reminders do the job.
+    public private(set) var isBlocking = false
     public var showGuardBanner = false
     public var openFailureMessage: String?
     public let vault: PINVault
@@ -18,12 +20,13 @@ public final class FocusModel {
     @ObservationIgnored private let notifier: any Notifying
     @ObservationIgnored private let opener: any AppOpening
     @ObservationIgnored private let activity: any ActivityPresenting
+    @ObservationIgnored private let blocker: any Blocking
     @ObservationIgnored private let secondsPerMinute: TimeInterval
     @ObservationIgnored private let clock: @Sendable () -> Date
 
     public init(
         store: FocusStore, vault: PINVault, notifier: any Notifying, opener: any AppOpening,
-        activity: any ActivityPresenting, secondsPerMinute: TimeInterval = 60,
+        activity: any ActivityPresenting, blocker: any Blocking, secondsPerMinute: TimeInterval = 60,
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.store = store
@@ -31,6 +34,7 @@ public final class FocusModel {
         self.notifier = notifier
         self.opener = opener
         self.activity = activity
+        self.blocker = blocker
         self.secondsPerMinute = secondsPerMinute
         self.clock = clock
         data = FocusData()
@@ -61,6 +65,7 @@ public final class FocusModel {
         notifier.cancel(ids: ReminderPlan.nudgeIDs + [ReminderPlan.completionID])
         notifier.schedule([ReminderPlan.completion(minutes: minutes, delay: session.endsAt.timeIntervalSince(now))])
         activity.show(session)
+        isBlocking = blocker.block(now: now, until: session.endsAt)
     }
 
     public func tick() {
@@ -79,6 +84,7 @@ public final class FocusModel {
         save()
         notifier.cancel(ids: ReminderPlan.nudgeIDs + [ReminderPlan.completionID])
         activity.end()
+        unblock()
         showGuardBanner = false
     }
 
@@ -88,12 +94,20 @@ public final class FocusModel {
         guard isLoaded else { return }
         leavingForQuickApp = false
         notifier.cancel(ids: ReminderPlan.nudgeIDs)
-        if let session { activity.show(session) } else { activity.end() }
+        if let session {
+            activity.show(session)
+            // Again each time: access may have been granted or turned off meanwhile.
+            isBlocking = blocker.block(now: now, until: session.endsAt)
+        } else {
+            activity.end()
+            unblock()
+        }
     }
 
     public func enteredBackground(hasActiveCall: Bool) {
         tick()
-        guard session != nil else { return }
+        // A blocked phone needs no "come back" reminders.
+        guard session != nil, !isBlocking else { return }
         let departure: Departure = leavingForQuickApp ? .quickApp : hasActiveCall ? .activeCall : .elsewhere
         let nudges = ReminderPlan.nudges(leaving: departure, remaining: remaining)
         if !nudges.isEmpty { notifier.schedule(nudges) }
@@ -149,7 +163,13 @@ public final class FocusModel {
         save()
         notifier.cancel(ids: ReminderPlan.nudgeIDs)
         activity.end()
+        unblock()
         showGuardBanner = false
+    }
+
+    private func unblock() {
+        blocker.unblock()
+        isBlocking = false
     }
 
     private func loadIfNeeded() {
