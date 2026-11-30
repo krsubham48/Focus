@@ -98,6 +98,22 @@ final class FlowUITests: XCTestCase {
         snapshot("contacts")
     }
 
+    /// The Simulator cannot take a picture, so saving one is checked on the phone.
+    func testCameraOpensAndClosesBackToTheCountdown() {
+        let app = launch("ready")
+        app.buttons["preset-20"].tap()
+        app.buttons["start"].tap()
+        app.buttons["quick-camera"].tap()
+        // Asked once per Simulator: camera, then adding to Photos.
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"].firstMatch
+        while allow.waitForExistence(timeout: 3) { allow.tap() }
+        XCTAssertTrue(app.buttons["PhotoCapture"].waitForExistence(timeout: 10))
+        snapshot("camera")
+        app.buttons["DismissButton"].tap()
+        XCTAssertTrue(app.buttons["PhotoCapture"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["countdown-time"].exists)
+    }
+
     private func type(_ digits: String, in app: XCUIApplication) {
         for digit in digits { app.buttons["key-\(digit)"].tap() }
     }

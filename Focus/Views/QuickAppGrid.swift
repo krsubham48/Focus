@@ -5,15 +5,25 @@ struct QuickAppGrid: View {
     let model: FocusModel
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showingDialer = false
+    @State private var showingCamera = false
 
     var body: some View {
         let count = typeSize.isAccessibilitySize ? 2 : 3
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: count), spacing: 12) {
             ForEach(QuickApp.allCases) { app in
                 Button {
-                    if app == .phone {
+                    switch app {
+                    case .phone:
                         showingDialer = true
-                    } else {
+                    case .camera:
+                        Task {
+                            if let problem = await CameraAccess.problem() {
+                                model.openFailureMessage = problem
+                            } else {
+                                showingCamera = true
+                            }
+                        }
+                    default:
                         Task { await model.open(app) }
                     }
                 } label: {
@@ -34,6 +44,20 @@ struct QuickAppGrid: View {
         }
         .sheet(isPresented: $showingDialer) {
             DialerView(model: model)
+        }
+        .fullScreenCover(isPresented: $showingCamera) {
+            CameraView { photo in
+                showingCamera = false
+                guard let photo else { return }
+                Task {
+                    do {
+                        try await saveToPhotos(photo)
+                    } catch {
+                        model.openFailureMessage = "The photo couldn't be saved."
+                    }
+                }
+            }
+            .ignoresSafeArea()
         }
     }
 }

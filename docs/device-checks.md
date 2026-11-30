@@ -4,7 +4,7 @@ Only a real phone can answer these. Result is pass or fail, with a note. No name
 
 | # | Check | Result | Note |
 |---|---|---|---|
-| 1 | Each of Phone, Messages, WhatsApp, Safari, Camera, Spotify opens the right app, and the back link returns to Focus | not run | |
+| 1 | Messages, WhatsApp, Browser and Spotify open and the back link returns to Focus; the Phone dialer places a call; a photo taken with Camera appears in Photos | not run | |
 | 2 | Start 10 minutes, swipe Home: a reminder arrives after about 20 s and again at 2 min | not run | |
 | 3 | Start 10 minutes, lock the phone for 3 minutes: no reminder | not run | |
 | 4 | Make and receive a phone call and a WhatsApp call during a session: no reminder | not run | |

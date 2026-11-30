@@ -1,6 +1,6 @@
 # Focus
 
-An iPhone app for getting less distracted. Pick a length up to 2 hours, keep Phone, Messages, WhatsApp, Safari, Camera and Spotify one tap away, get reminded when you drift, and make quitting early deliberate. It does not block other apps. Everything stays on the phone, and the app makes no network requests.
+An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a dialer, Messages, WhatsApp, the browser, a camera and Spotify one tap away, get reminded when you drift, and make quitting early deliberate. It does not block other apps. Everything stays on the phone, and the app makes no network requests.
 
 **Status:** v1 built and passing in the Simulator. Not yet checked on a real iPhone ([checklist](docs/device-checks.md)).
 
@@ -45,7 +45,7 @@ scripts/ui_test.sh   # screen tests in the "iPhone 17" Simulator
 - After leaving through one of the six buttons, nothing reminds you, even if you move on to another app. Only the guard covers that.
 - Do Not Disturb and other Focus modes hold reminders back unless Focus is allowed in them.
 - Telling a screen lock from leaving needs a phone passcode and can occasionally misfire.
-- The links that open Phone, Camera and Safari are unofficial and still to be checked on a phone.
+- Phone is a dialer and Camera a photos-only camera inside Focus; recents, voicemail and video are in Apple's own apps.
 
 ## More
 

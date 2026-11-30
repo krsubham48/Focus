@@ -33,6 +33,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSSupportsLiveActivities: true
+        NSCameraUsageDescription: Take photos without leaving your focus session.
+        NSPhotoLibraryAddUsageDescription: Save the photos you take in Focus.
         NSFaceIDUsageDescription: Confirm it's you before resetting your Focus PIN.
     settings:
       base:
