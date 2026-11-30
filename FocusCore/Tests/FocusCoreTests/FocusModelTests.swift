@@ -84,14 +84,6 @@ final class TestClock: @unchecked Sendable {
         #expect(!notifier.nudgeDelays.isEmpty)
     }
 
-    @Test func safariTriesTheNextLink() async {
-        let model = makeModel()
-        opener.openable = ["https://www.google.com/"]
-        await model.open(.safari)
-        #expect(opener.attempts == ["x-web-search://?", "https://www.google.com/"])
-        #expect(model.openFailureMessage == nil)
-    }
-
     @Test func aCallKeepsItQuiet() throws {
         let model = makeModel()
         try model.start(minutes: 20)

@@ -11,7 +11,7 @@ public enum QuickApp: String, CaseIterable, Identifiable, Sendable {
         case .phone: "Phone"
         case .messages: "Messages"
         case .whatsApp: "WhatsApp"
-        case .safari: "Safari"
+        case .safari: "Browser"
         case .camera: "Camera"
         case .spotify: "Spotify"
         }
@@ -28,15 +28,17 @@ public enum QuickApp: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Links to try in order. Phone and Camera links are unofficial.
+    /// Phone and Camera have no public link, so Focus provides them itself.
+    public var opensInsideFocus: Bool { self == .phone || self == .camera }
+
+    /// Links to try in order. Only public ones, so the app passes review.
     public var urls: [URL] {
         let links: [String] =
             switch self {
-            case .phone: ["mobilephone://"]
+            case .phone, .camera: []
             case .messages: ["sms:"]
             case .whatsApp: ["whatsapp://"]
-            case .safari: ["x-web-search://?", "https://www.google.com/"]
-            case .camera: ["camera://"]
+            case .safari: ["https://www.google.com/"]
             case .spotify: ["spotify://"]
             }
         return links.compactMap { URL(string: $0) }

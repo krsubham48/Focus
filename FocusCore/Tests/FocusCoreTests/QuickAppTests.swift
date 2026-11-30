@@ -7,10 +7,17 @@ import Testing
         #expect(QuickApp.allCases == [.phone, .messages, .whatsApp, .safari, .camera, .spotify])
     }
 
-    @Test func linksMatchTheDesign() {
+    @Test func onlyPublicLinks() {
         #expect(QuickApp.allCases.map { $0.urls.map(\.absoluteString) } == [
-            ["mobilephone://"], ["sms:"], ["whatsapp://"],
-            ["x-web-search://?", "https://www.google.com/"], ["camera://"], ["spotify://"],
+            [], ["sms:"], ["whatsapp://"], ["https://www.google.com/"], [], ["spotify://"],
         ])
+    }
+
+    @Test func safariIsCalledBrowser() {
+        #expect(QuickApp.safari.title == "Browser")
+    }
+
+    @Test func phoneAndCameraOpenInsideFocus() {
+        #expect(QuickApp.allCases.filter(\.opensInsideFocus) == [.phone, .camera])
     }
 }
