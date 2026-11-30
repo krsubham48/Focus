@@ -1,6 +1,6 @@
 # Focus 1.0: app blocking and App Store release
 
-**Status: waiting for approval.** Dated 2026-11-27. This changes the [v1 design](2026-11-27-focus-design.md); anything not mentioned here stays as it is there. Items marked **(call)** were not requested and can be changed.
+**Status: approved 2026-12-01.** Dated 2026-11-27. This changes the [v1 design](2026-11-27-focus-design.md); anything not mentioned here stays as it is there. Items marked **(call)** were not requested and can be changed.
 
 ## Why
 
