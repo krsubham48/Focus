@@ -30,6 +30,7 @@ The first request was to block everything except the essential apps. v1 only rem
 - Publishing with blocking needs Apple's **Family Controls (Distribution)** approval for the app and each blocking extension. Reported waits run from a day to more than a month.
 - Blocking cannot be tested in the Simulator.
 - The app cannot choose or even read the allowed apps. The user picks them in Apple's picker.
+- At most **50 allowed apps**. With more, iOS blocks nothing and reports no error (seen on the test iPhone with 54, 2026-12-01). Ticking a category counts every app in it.
 - The repository stays public, with no team ID or personal data.
 
 ## Approaches
