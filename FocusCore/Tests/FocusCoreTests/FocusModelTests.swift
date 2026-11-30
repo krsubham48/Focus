@@ -84,6 +84,21 @@ final class TestClock: @unchecked Sendable {
         #expect(!notifier.nudgeDelays.isEmpty)
     }
 
+    @Test func callingFromFocusStaysQuiet() async throws {
+        let model = makeModel()
+        try model.start(minutes: 20)
+        opener.openable = ["tel:12345"]
+        await model.call("123 45")
+        model.enteredBackground(hasActiveCall: false)
+        #expect(opener.attempts == ["tel:12345"] && notifier.nudgeDelays.isEmpty)
+    }
+
+    @Test func aFailedCallShowsAMessage() async {
+        let model = makeModel()
+        await model.call("123")
+        #expect(model.openFailureMessage == "The call couldn't be started.")
+    }
+
     @Test func aCallKeepsItQuiet() throws {
         let model = makeModel()
         try model.start(minutes: 20)

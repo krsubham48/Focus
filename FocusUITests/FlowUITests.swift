@@ -84,6 +84,20 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["sum-text"].waitForExistence(timeout: 5))
     }
 
+    func testPhoneOpensADialerWithContacts() {
+        let app = launch("ready")
+        app.buttons["preset-20"].tap()
+        app.buttons["start"].tap()
+        app.buttons["quick-phone"].tap()
+        XCTAssertTrue(app.buttons["dialer-call"].waitForExistence(timeout: 5))
+        type("123", in: app)
+        XCTAssertEqual(app.staticTexts["dialer-number"].label, "123")
+        snapshot("dialer")
+        app.buttons["dialer-contacts"].tap()
+        XCTAssertTrue(app.navigationBars["Contacts"].waitForExistence(timeout: 10))
+        snapshot("contacts")
+    }
+
     private func type(_ digits: String, in app: XCUIApplication) {
         for digit in digits { app.buttons["key-\(digit)"].tap() }
     }

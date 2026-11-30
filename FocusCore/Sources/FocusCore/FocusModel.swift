@@ -114,6 +114,16 @@ public final class FocusModel {
         openFailureMessage = app.failureMessage
     }
 
+    /// A call started from the dialer in Focus. Leaving for it is expected, so no reminders.
+    public func call(_ number: String) async {
+        guard let url = Dialer.url(for: number) else { return }
+        leavingForQuickApp = true
+        openFailureMessage = nil
+        if await opener.open(url) { return }
+        leavingForQuickApp = false
+        openFailureMessage = "The call couldn't be started."
+    }
+
     @discardableResult
     public func guardTriggered() -> Bool {
         tick()
