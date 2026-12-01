@@ -71,7 +71,11 @@ final class FlowUITests: XCTestCase {
         app.buttons["preset-1"].tap()
         app.buttons["start"].tap()
         XCTAssertTrue(app.staticTexts["Done. You focused for 1 minute."].waitForExistence(timeout: 20))
-        app.buttons["done-close"].tap()
+        snapshot("done")
+        XCTAssertFalse(app.buttons["Start another"].exists)
+        XCTAssertFalse(app.buttons["Close"].exists)
+        // Home comes back by itself.
+        XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 15))
         app.tabBars.buttons["Stats"].tap()
         XCTAssertTrue(app.staticTexts["stats-total"].label.contains("1 session"))
         snapshot("stats")

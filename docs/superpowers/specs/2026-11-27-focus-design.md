@@ -168,7 +168,7 @@ A study of a similar app, [one sec](https://pmc.ncbi.nlm.nih.gov/articles/PMC997
 
 ### Session end
 
-"Done. You focused for 20 minutes." with Start another and Close. If Focus was closed when time ran out, this appears the next time it opens.
+"Done. You focused for 20 minutes." No buttons: Home returns by itself after 4 seconds (changed 2026-12-01, asked by the user). If Focus was closed when time ran out, this appears the next time it opens.
 
 ### Stats
 
