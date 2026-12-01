@@ -20,9 +20,20 @@ final class FlowUITests: XCTestCase {
         app.buttons["onboarding-next"].tap()
         type("1234567890", in: app)
         type("1234567890", in: app)
+        XCTAssertTrue(app.buttons["blocking-allow"].waitForExistence(timeout: 5))
+        snapshot("blocking-setup")
+        app.buttons["blocking-skip"].tap()
         app.buttons["onboarding-skip-reminders"].tap()
         app.buttons["onboarding-later"].tap()
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Blocking is off."].exists)
+        snapshot("home-blocking-off")
+        app.buttons["blocking-turn-on"].tap()
+        XCTAssertTrue(app.buttons["blocking-allow"].waitForExistence(timeout: 5))
+        app.buttons["blocking-skip"].tap()
+        app.tabBars.buttons["Settings"].tap()
+        app.buttons["allowed-apps"].tap()
+        XCTAssertTrue(app.buttons["blocking-allow"].waitForExistence(timeout: 5))
     }
 
     private func answerSum(in app: XCUIApplication) {

@@ -9,6 +9,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @State private var pinChange: PINChange?
     @State private var notificationsOn = false
+    @State private var choosingApps = false
 
     private struct PINChange: Identifiable {
         let requireCurrent: Bool
@@ -33,6 +34,11 @@ struct SettingsView: View {
                         Button("Forgot PIN") { confirmOwner() }
                     }
                 }
+                Section("Blocking") {
+                    Text(AppEnvironment.blockingSetup.isReady ? "Blocking: On" : "Blocking: Off")
+                    Button("Allowed apps") { choosingApps = true }
+                        .accessibilityIdentifier("allowed-apps")
+                }
                 Section("Reminders") {
                     Text("Notifications: \(notificationsOn ? "On" : "Off")")
                     Button("Open iOS Settings") {
@@ -56,10 +62,14 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .sheet(isPresented: $choosingApps) {
+                BlockingSetupView(setup: AppEnvironment.blockingSetup) { choosingApps = false }
+            }
             .sheet(item: $pinChange) { change in
                 ChangePINView(model: model, requireCurrent: change.requireCurrent)
             }
             .task(id: scenePhase) {
+                AppEnvironment.blockingSetup.refresh()
                 notificationsOn = await NotificationStatus.current() == .authorized
             }
         }

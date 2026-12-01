@@ -6,6 +6,7 @@ struct HomeView: View {
     @State private var minutes: Int
     @State private var choosingCustom = false
     @State private var remindersDenied = false
+    @State private var settingUpBlocking = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -52,6 +53,17 @@ struct HomeView: View {
                         .padding(.horizontal)
                         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
                     }
+                    if !AppEnvironment.blockingSetup.isReady {
+                        HStack {
+                            Text("Blocking is off.")
+                            Spacer()
+                            Button("Turn on") { settingUpBlocking = true }
+                                .frame(minHeight: 44)
+                                .accessibilityIdentifier("blocking-turn-on")
+                        }
+                        .padding(.horizontal)
+                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                    }
                     Text("How long?").font(.title3.weight(.medium))
                     LazyVGrid(columns: columns, spacing: 12) {
                         ForEach(SessionRules.presets, id: \.self) { preset in
@@ -89,7 +101,11 @@ struct HomeView: View {
             }
             .navigationTitle("Focus")
             .task(id: scenePhase) {
+                AppEnvironment.blockingSetup.refresh()
                 remindersDenied = await NotificationStatus.current() == .denied
+            }
+            .sheet(isPresented: $settingUpBlocking) {
+                BlockingSetupView(setup: AppEnvironment.blockingSetup) { settingUpBlocking = false }
             }
             .sheet(isPresented: $choosingCustom) {
                 CustomDurationSheet(minutes: $minutes)

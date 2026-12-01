@@ -6,7 +6,7 @@ struct OnboardingView: View {
     let model: FocusModel
 
     private enum Step: Equatable {
-        case welcome, createPIN, confirmPIN(String), reminders, appGuard
+        case welcome, createPIN, confirmPIN(String), blocking, reminders, appGuard
     }
 
     @State private var step = Step.welcome
@@ -37,13 +37,15 @@ struct OnboardingView: View {
         case .confirmPIN(let first):
             PINEntryView(title: "Enter it again") { second in
                 if second == first, (try? model.vault.set(second)) != nil {
-                    step = .reminders
+                    step = .blocking
                 } else {
                     pinMessage = "Those didn't match. Try again."
                     step = .createPIN
                 }
             }
             .id("confirm")
+        case .blocking:
+            BlockingSetupView(setup: AppEnvironment.blockingSetup) { step = .reminders }
         case .reminders:
             page(title: "Reminders", text: "Focus can remind you when you drift and tell you when time is up.") {
                 primary("Allow notifications", id: "onboarding-allow-reminders") {

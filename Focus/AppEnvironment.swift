@@ -11,6 +11,14 @@ enum AppEnvironment {
     static let model = makeModel()
     static let watcher = DeviceWatcher()
     static let screenTime = ScreenTimeBlocker()
+    static let blockingSetup: any BlockingSetup = makeBlockingSetup()
+
+    private static func makeBlockingSetup() -> any BlockingSetup {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["FOCUS_UITEST"] == "1" { return NoAccessSetup() }
+        #endif
+        return screenTime
+    }
 
     static var initialTab: AppTab {
         #if DEBUG
