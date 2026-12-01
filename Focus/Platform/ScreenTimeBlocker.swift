@@ -9,7 +9,10 @@ import Observation
 @MainActor
 @Observable
 final class ScreenTimeBlocker: Blocking, BlockingSetup {
-    private(set) var selection: FamilyActivitySelection
+    /// The apps that always stay usable. Changing them takes the PIN.
+    private(set) var essentials: FamilyActivitySelection
+    /// The rest of the allowed apps.
+    private(set) var others: FamilyActivitySelection
     private(set) var hasAccess: Bool
 
     @ObservationIgnored private let store = ManagedSettingsStore(named: .init(AppGroup.storeName))
@@ -17,13 +20,18 @@ final class ScreenTimeBlocker: Blocking, BlockingSetup {
     @ObservationIgnored private let activity = DeviceActivityName(AppGroup.activityName)
 
     init() {
-        selection = Self.savedSelection() ?? FamilyActivitySelection(includeEntireCategory: true)
+        essentials = Self.saved(AppGroup.essentialsURL)
+        others = Self.saved(AppGroup.selectionURL)
         hasAccess = AuthorizationCenter.shared.authorizationStatus == .approved
     }
 
     var isReady: Bool {
-        hasAccess && BlockingRules.selectionProblem(appCount: selection.applicationTokens.count) == nil
+        hasAccess
+            && BlockingRules.allowedProblem(essential: essentials.applicationTokens, others: others.applicationTokens)
+                == nil
     }
+
+    var essentialsLocked: Bool { !essentials.applicationTokens.isEmpty }
 
     /// Access can be turned off in Settings while the app is away.
     func refresh() {
@@ -36,10 +44,11 @@ final class ScreenTimeBlocker: Blocking, BlockingSetup {
         return hasAccess
     }
 
-    func save(_ selection: FamilyActivitySelection) {
-        self.selection = selection
-        guard let url = AppGroup.selectionURL else { return }
-        try? PropertyListEncoder().encode(selection).write(to: url, options: .atomic)
+    func save(essentials: FamilyActivitySelection, others: FamilyActivitySelection) {
+        self.essentials = essentials
+        self.others = others
+        Self.write(essentials, to: AppGroup.essentialsURL)
+        Self.write(others, to: AppGroup.selectionURL)
     }
 
     func block(now: Date, until end: Date) -> Bool {
@@ -62,7 +71,7 @@ final class ScreenTimeBlocker: Blocking, BlockingSetup {
             unblock()
             return false
         }
-        store.shield.applicationCategories = .all(except: selection.applicationTokens)
+        store.shield.applicationCategories = .all(except: essentials.applicationTokens.union(others.applicationTokens))
         // iOS can refuse a list without saying so.
         guard store.shield.applicationCategories != nil else {
             unblock()
@@ -77,8 +86,14 @@ final class ScreenTimeBlocker: Blocking, BlockingSetup {
         center.stopMonitoring([activity])
     }
 
-    private static func savedSelection() -> FamilyActivitySelection? {
-        guard let url = AppGroup.selectionURL, let data = try? Data(contentsOf: url) else { return nil }
-        return try? PropertyListDecoder().decode(FamilyActivitySelection.self, from: data)
+    private static func saved(_ url: URL?) -> FamilyActivitySelection {
+        url.flatMap { try? Data(contentsOf: $0) }
+            .flatMap { try? PropertyListDecoder().decode(FamilyActivitySelection.self, from: $0) }
+            ?? FamilyActivitySelection(includeEntireCategory: true)
+    }
+
+    private static func write(_ selection: FamilyActivitySelection, to url: URL?) {
+        guard let url else { return }
+        try? PropertyListEncoder().encode(selection).write(to: url, options: .atomic)
     }
 }

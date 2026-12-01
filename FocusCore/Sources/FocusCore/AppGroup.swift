@@ -11,5 +11,6 @@ public enum AppGroup {
     }
 
     public static var stateURL: URL? { container?.appending(path: "block.json") }
+    public static var essentialsURL: URL? { container?.appending(path: "essentials.plist") }
     public static var selectionURL: URL? { container?.appending(path: "allowed.plist") }
 }

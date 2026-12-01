@@ -14,6 +14,11 @@ public enum BlockingRules {
         return nil
     }
 
+    /// The limit applies to everything allowed: the essential apps and the others together.
+    public static func allowedProblem<App: Hashable>(essential: Set<App>, others: Set<App>) -> String? {
+        selectionProblem(appCount: essential.union(others).count)
+    }
+
     /// Apple refuses to schedule anything shorter.
     private static let minimumWindow: TimeInterval = 15 * 60
     /// A start equal to "now" can be booked for tomorrow.

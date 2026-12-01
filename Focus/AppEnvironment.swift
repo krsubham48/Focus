@@ -15,7 +15,10 @@ enum AppEnvironment {
 
     private static func makeBlockingSetup() -> any BlockingSetup {
         #if DEBUG
-        if ProcessInfo.processInfo.environment["FOCUS_UITEST"] == "1" { return NoAccessSetup() }
+        let environment = ProcessInfo.processInfo.environment
+        if environment["FOCUS_UITEST"] == "1" {
+            return StandInSetup(locked: environment["FOCUS_UITEST_BLOCKING"] == "locked")
+        }
         #endif
         return screenTime
     }

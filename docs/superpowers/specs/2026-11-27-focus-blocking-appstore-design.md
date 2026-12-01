@@ -49,6 +49,12 @@ For blocking itself, Apple's Screen Time frameworks are the only route an App St
 
 After the PIN: allow Screen Time access, then pick the apps that stay usable. The screen lists what to tick: Phone, Messages, WhatsApp, Safari (or your browser), Camera, Spotify, and anything else needed, such as maps, payments or sign-in codes. **(call: the suggestions)** Settings can change the list, only when no session is running.
 
+**Two lists (added 2026-12-01, chosen by the user).** iOS does not let an app pre-select apps, so the user picks them once:
+- **Essential apps** (Phone, Messages, WhatsApp, Safari, Camera, Spotify): always allowed; changing them takes the PIN.
+- **Other apps:** edited freely between sessions.
+
+The 50-app limit covers both together.
+
 If access is refused or later turned off, sessions still work with reminders only, and Home says "Blocking is off". **(call)**
 
 ### During a session

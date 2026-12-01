@@ -43,6 +43,13 @@ import Testing
         #expect(BlockingRules.selectionProblem(appCount: 0) == "No apps chosen yet.")
     }
 
+    @Test func theLimitCoversBothListsAndCountsAnAppOnce() {
+        #expect(BlockingRules.allowedProblem(essential: Set(1...7), others: Set(5...50)) == nil)
+        #expect(BlockingRules.allowedProblem(essential: Set(1...7), others: Set(8...54))
+            == "You chose 54 apps. iOS allows 50 at most.")
+        #expect(BlockingRules.allowedProblem(essential: Set<Int>(), others: []) == "No apps chosen yet.")
+    }
+
     let store = BlockStateStore(url: URL.temporaryDirectory.appending(path: "\(UUID().uuidString)/block.json"))
 
     @Test func noStateFileMeansNoSession() throws {

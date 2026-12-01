@@ -124,6 +124,19 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["countdown-time"].exists)
     }
 
+    func testChangingEssentialAppsNeedsThePIN() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "locked"])
+        app.tabBars.buttons["Settings"].tap()
+        app.buttons["allowed-apps"].tap()
+        snapshot("allowed-apps")
+        app.buttons["change-essentials"].tap()
+        XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForExistence(timeout: 5))
+        type("0000000000", in: app)
+        XCTAssertTrue(app.staticTexts["That PIN isn't right."].waitForExistence(timeout: 5))
+        type("1234567890", in: app)
+        XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForNonExistence(timeout: 10))
+    }
+
     private func type(_ digits: String, in app: XCUIApplication) {
         for digit in digits { app.buttons["key-\(digit)"].tap() }
     }

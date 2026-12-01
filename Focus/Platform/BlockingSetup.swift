@@ -4,20 +4,30 @@ import FamilyControls
 @MainActor protocol BlockingSetup: AnyObject {
     var hasAccess: Bool { get }
     var isReady: Bool { get }
-    var selection: FamilyActivitySelection { get }
+    var essentials: FamilyActivitySelection { get }
+    var others: FamilyActivitySelection { get }
+    var essentialsLocked: Bool { get }
     func refresh()
     func requestAccess() async -> Bool
-    func save(_ selection: FamilyActivitySelection)
+    func save(essentials: FamilyActivitySelection, others: FamilyActivitySelection)
 }
 
 #if DEBUG
-/// Screen Time cannot work in the Simulator. Stands for a phone where access is not given.
-final class NoAccessSetup: BlockingSetup {
-    let hasAccess = false
+/// Screen Time cannot work in the Simulator. Stands for access not given, or for essentials already chosen.
+final class StandInSetup: BlockingSetup {
+    let hasAccess: Bool
+    let essentialsLocked: Bool
     let isReady = false
-    let selection = FamilyActivitySelection(includeEntireCategory: true)
+    let essentials = FamilyActivitySelection(includeEntireCategory: true)
+    let others = FamilyActivitySelection(includeEntireCategory: true)
+
+    init(locked: Bool) {
+        hasAccess = locked
+        essentialsLocked = locked
+    }
+
     func refresh() {}
     func requestAccess() async -> Bool { false }
-    func save(_ selection: FamilyActivitySelection) {}
+    func save(essentials: FamilyActivitySelection, others: FamilyActivitySelection) {}
 }
 #endif

@@ -7,18 +7,31 @@ struct BlockingSetupView: View {
     let setup: any BlockingSetup
     let onDone: () -> Void
 
-    @State private var selection: FamilyActivitySelection
-    @State private var picking = false
+    @State private var essentials: FamilyActivitySelection
+    @State private var others: FamilyActivitySelection
+    @State private var pickingEssentials = false
+    @State private var pickingOthers = false
+    @State private var askingPIN = false
+    @State private var pinAccepted = false
+    @State private var pinMessage: String?
     @State private var refused = false
 
     init(setup: any BlockingSetup, onDone: @escaping () -> Void) {
         self.setup = setup
         self.onDone = onDone
-        _selection = State(initialValue: setup.selection)
+        _essentials = State(initialValue: setup.essentials)
+        _others = State(initialValue: setup.others)
     }
 
-    private var count: Int { selection.applicationTokens.count }
-    private var problem: String? { BlockingRules.selectionProblem(appCount: count) }
+    private var problem: String? {
+        BlockingRules.allowedProblem(essential: essentials.applicationTokens, others: others.applicationTokens)
+    }
+
+    private var summary: String {
+        if let problem { return problem }
+        let count = essentials.applicationTokens.union(others.applicationTokens).count
+        return "\(count) of \(BlockingRules.allowedAppLimit) allowed apps used."
+    }
 
     var body: some View {
         ScrollView {
@@ -46,24 +59,60 @@ struct BlockingSetupView: View {
             .padding(24)
             .frame(maxWidth: .infinity)
         }
-        .familyActivityPicker(isPresented: $picking, selection: $selection)
+        .sheet(isPresented: $askingPIN, onDismiss: { if pinAccepted { pickingEssentials = true } }) {
+            PINEntryView(title: "Enter your PIN", message: pinMessage) { pin in
+                if AppEnvironment.model.vault.matches(pin) {
+                    pinAccepted = true
+                    askingPIN = false
+                } else {
+                    pinMessage = "That PIN isn't right."
+                }
+            }
+        }
     }
 
     @ViewBuilder private var chooser: some View {
-        Text(
-            "Choose Phone, Messages, WhatsApp, Safari or your browser, Camera, Spotify, and anything else you need, such as maps, payments or sign-in codes."
+        Text("Tick single apps, not categories.").font(.headline)
+        section(
+            "Essential apps",
+            note: "Phone, Messages, WhatsApp, Safari, Camera and Spotify. They always stay usable; changing them takes your PIN.",
+            selection: essentials
         )
-        Text("Tick single apps, not categories. \(BlockingRules.allowedAppLimit) at most.")
-            .font(.headline)
-        Button("Choose apps") { picking = true }
+        Button(setup.essentialsLocked ? "Change essentials" : "Choose essentials") {
+            if setup.essentialsLocked {
+                pinAccepted = false
+                pinMessage = nil
+                askingPIN = true
+            } else {
+                pickingEssentials = true
+            }
+        }
+        .frame(minHeight: 44)
+        .accessibilityIdentifier("change-essentials")
+        .familyActivityPicker(isPresented: $pickingEssentials, selection: $essentials)
+        section(
+            "Other apps", note: "Anything else you need, such as maps, payments or sign-in codes.",
+            selection: others)
+        Button("Choose other apps") { pickingOthers = true }
             .frame(minHeight: 44)
-        Text(problem ?? "\(count) \(count == 1 ? "app stays" : "apps stay") usable.")
-            .foregroundStyle(.secondary)
+            .familyActivityPicker(isPresented: $pickingOthers, selection: $others)
+        Text(summary).foregroundStyle(.secondary)
         primary("Done", id: "blocking-done") {
-            setup.save(selection)
+            setup.save(essentials: essentials, others: others)
             onDone()
         }
-        .disabled(problem != nil)
+        .disabled(problem != nil || essentials.applicationTokens.isEmpty)
+    }
+
+    /// iOS shows each app's name and icon here; Focus itself cannot read them.
+    private func section(_ title: String, note: String, selection: FamilyActivitySelection) -> some View {
+        VStack(spacing: 8) {
+            Text(title).font(.title3.weight(.semibold))
+            Text(note).font(.footnote).foregroundStyle(.secondary)
+            ForEach(Array(selection.applicationTokens), id: \.self) { token in
+                Label(token).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 
     private func primary(_ title: String, id: String, action: @escaping () -> Void) -> some View {
