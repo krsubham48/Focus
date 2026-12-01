@@ -10,6 +10,7 @@ enum AppTab: String {
 enum AppEnvironment {
     static let model = makeModel()
     static let watcher = DeviceWatcher()
+    static let screenTime = ScreenTimeBlocker()
 
     static var initialTab: AppTab {
         #if DEBUG
@@ -27,7 +28,7 @@ enum AppEnvironment {
         return FocusModel(
             store: .standard, vault: PINVault(store: KeychainStore()),
             notifier: UserNotifier(), opener: URLOpener(), activity: LiveActivityController(),
-            blocker: SilentPlatform())
+            blocker: screenTime)
     }
 
     #if DEBUG

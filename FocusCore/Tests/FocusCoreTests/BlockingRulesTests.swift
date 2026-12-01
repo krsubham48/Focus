@@ -36,6 +36,13 @@ import Testing
         #expect(start.hour == 23 && start.minute == 46 && start.second == 0)
     }
 
+    @Test func iOSBlocksNothingAboveFiftyAllowedApps() {
+        #expect(BlockingRules.selectionProblem(appCount: 1) == nil)
+        #expect(BlockingRules.selectionProblem(appCount: 50) == nil)
+        #expect(BlockingRules.selectionProblem(appCount: 54) == "You chose 54 apps. iOS allows 50 at most.")
+        #expect(BlockingRules.selectionProblem(appCount: 0) == "No apps chosen yet.")
+    }
+
     let store = BlockStateStore(url: URL.temporaryDirectory.appending(path: "\(UUID().uuidString)/block.json"))
 
     @Test func noStateFileMeansNoSession() throws {

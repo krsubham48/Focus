@@ -1,7 +1,7 @@
 import FocusCore
 import Foundation
 
-/// Does nothing. Stands in for iOS services in UI tests, and for blocking until it is built.
+/// Does nothing. Stands in for iOS services in UI tests.
 final class SilentPlatform: Notifying, AppOpening, ActivityPresenting, Blocking {
     func requestPermissionIfNeeded() async {}
     func schedule(_ reminders: [Reminder]) {}

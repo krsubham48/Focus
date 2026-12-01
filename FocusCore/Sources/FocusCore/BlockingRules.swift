@@ -2,6 +2,18 @@ import Foundation
 
 /// When blocks start and when they may be lifted.
 public enum BlockingRules {
+    /// With more allowed apps than this, iOS blocks nothing and reports no error.
+    public static let allowedAppLimit = 50
+
+    /// Why a list of allowed apps cannot be used, or nil when it can.
+    public static func selectionProblem(appCount: Int) -> String? {
+        if appCount == 0 { return "No apps chosen yet." }
+        if appCount > allowedAppLimit {
+            return "You chose \(appCount) apps. iOS allows \(allowedAppLimit) at most."
+        }
+        return nil
+    }
+
     /// Apple refuses to schedule anything shorter.
     private static let minimumWindow: TimeInterval = 15 * 60
     /// A start equal to "now" can be booked for tomorrow.

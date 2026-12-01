@@ -2,7 +2,7 @@ name: Focus
 options:
   bundleIdPrefix: io.github.krsubham48
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "26.5"
 configFiles:
   Debug: Config/Signing.xcconfig
   Release: Config/Signing.xcconfig
@@ -24,6 +24,11 @@ targets:
     dependencies:
       - package: FocusCore
       - target: FocusWidgets
+    entitlements:
+      path: Focus/Focus.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.io.github.krsubham48.focus]
     info:
       path: Focus/Info.plist
       properties:
