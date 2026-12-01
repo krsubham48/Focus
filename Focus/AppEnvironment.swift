@@ -5,7 +5,7 @@ enum AppTab: String {
     case focus, stats, settings
 }
 
-/// Builds the one model. Needs no window: a Shortcuts action can start the app in the background.
+/// Builds the one model and the services it needs.
 @MainActor
 enum AppEnvironment {
     static let model = makeModel()

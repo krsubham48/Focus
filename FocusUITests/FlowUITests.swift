@@ -24,7 +24,6 @@ final class FlowUITests: XCTestCase {
         snapshot("blocking-setup")
         app.buttons["blocking-skip"].tap()
         app.buttons["onboarding-skip-reminders"].tap()
-        app.buttons["onboarding-later"].tap()
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Blocking is off."].exists)
         snapshot("home-blocking-off")

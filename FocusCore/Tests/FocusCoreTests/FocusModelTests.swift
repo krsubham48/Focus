@@ -154,15 +154,6 @@ final class TestClock: @unchecked Sendable {
         #expect(makeModel().data.history.count == 1)
     }
 
-    @Test func theGuardActsOnlyDuringASession() throws {
-        let model = makeModel()
-        #expect(!model.guardTriggered() && !model.showGuardBanner)
-        try model.start(minutes: 20)
-        #expect(model.guardTriggered() && model.showGuardBanner && model.data.lastGuardRun == clock.now)
-        try model.quitEarly()
-        #expect(!model.showGuardBanner)
-    }
-
     /// After a restart, before the first unlock, iOS cannot read the app's files.
     @Test func aFileThatCannotBeReadAtLaunchIsNeverOverwritten() throws {
         try makeModel().start(minutes: 20)
@@ -170,7 +161,6 @@ final class TestClock: @unchecked Sendable {
         let model = makeModel()
         #expect(!model.isLoaded)
         model.finishOnboarding()
-        model.guardTriggered()
         try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: url.path)
         #expect(FocusStore(url: url).load().active != nil)
         model.becameActive()

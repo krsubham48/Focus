@@ -1,25 +1,19 @@
 import FocusCore
 import SwiftUI
 
-/// First launch: what Focus does, a PIN, reminders and the optional guard.
+/// First launch: what Focus does, a PIN, blocking and reminders.
 struct OnboardingView: View {
     let model: FocusModel
 
     private enum Step: Equatable {
-        case welcome, createPIN, confirmPIN(String), blocking, reminders, appGuard
+        case welcome, createPIN, confirmPIN(String), blocking, reminders
     }
 
     @State private var step = Step.welcome
     @State private var pinMessage = "You'll need it to end a session early."
-    @State private var showingGuide = false
 
     var body: some View {
-        NavigationStack {
-            content
-                .navigationDestination(isPresented: $showingGuide) {
-                    GuardGuideView(model: model, onDone: { model.finishOnboarding() })
-                }
-        }
+        content
     }
 
     @ViewBuilder private var content: some View {
@@ -51,18 +45,10 @@ struct OnboardingView: View {
                 primary("Allow notifications", id: "onboarding-allow-reminders") {
                     Task {
                         await model.requestReminderPermission()
-                        step = .appGuard
+                        model.finishOnboarding()
                     }
                 }
-                secondary("Not now", id: "onboarding-skip-reminders") { step = .appGuard }
-            }
-        case .appGuard:
-            page(
-                title: "App guard (optional)",
-                text: "Set up a Shortcuts automation once, and opening a distracting app during a session brings you back to Focus."
-            ) {
-                primary("Set up", id: "onboarding-setup-guard") { showingGuide = true }
-                secondary("Later", id: "onboarding-later") { model.finishOnboarding() }
+                secondary("Not now", id: "onboarding-skip-reminders") { model.finishOnboarding() }
             }
         }
     }

@@ -42,7 +42,6 @@ public struct FocusData: Codable, Equatable, Sendable {
     public var history: [SessionRecord] = []
     public var lastMinutes = 20
     public var onboarded = false
-    public var lastGuardRun: Date?
     /// A completed session whose "Done" screen has not been shown yet.
     public var unseenCompletion: UUID?
 
@@ -55,7 +54,6 @@ public struct FocusData: Codable, Equatable, Sendable {
         history = try values.decodeIfPresent([SessionRecord].self, forKey: .history) ?? []
         lastMinutes = try values.decodeIfPresent(Int.self, forKey: .lastMinutes) ?? 20
         onboarded = try values.decodeIfPresent(Bool.self, forKey: .onboarded) ?? false
-        lastGuardRun = try values.decodeIfPresent(Date.self, forKey: .lastGuardRun)
         unseenCompletion = try values.decodeIfPresent(UUID.self, forKey: .unseenCompletion)
     }
 }

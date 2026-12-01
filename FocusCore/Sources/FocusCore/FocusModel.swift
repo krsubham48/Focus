@@ -11,7 +11,6 @@ public final class FocusModel {
     public private(set) var isLoaded = false
     /// True while other apps are blocked. Without it, reminders do the job.
     public private(set) var isBlocking = false
-    public var showGuardBanner = false
     public var openFailureMessage: String?
     public let vault: PINVault
 
@@ -85,7 +84,6 @@ public final class FocusModel {
         notifier.cancel(ids: ReminderPlan.nudgeIDs + [ReminderPlan.completionID])
         activity.end()
         unblock()
-        showGuardBanner = false
     }
 
     public func becameActive() {
@@ -138,16 +136,6 @@ public final class FocusModel {
         openFailureMessage = "The call couldn't be started."
     }
 
-    @discardableResult
-    public func guardTriggered() -> Bool {
-        tick()
-        data.lastGuardRun = now
-        save()
-        guard session != nil else { return false }
-        showGuardBanner = true
-        return true
-    }
-
     public func finishOnboarding() {
         data.onboarded = true
         save()
@@ -164,7 +152,6 @@ public final class FocusModel {
         notifier.cancel(ids: ReminderPlan.nudgeIDs)
         activity.end()
         unblock()
-        showGuardBanner = false
     }
 
     private func unblock() {

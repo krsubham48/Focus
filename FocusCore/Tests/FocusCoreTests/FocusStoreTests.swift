@@ -25,6 +25,13 @@ import Testing
         #expect(!FileManager.default.fileExists(atPath: url.appendingPathExtension("unreadable").path))
     }
 
+    @Test func aFileFromBeforeTheGuardWasRemovedKeepsItsHistory() throws {
+        try write(
+            #"{"onboarded":true,"lastGuardRun":0,"history":[{"id":"00000000-0000-0000-0000-000000000001","startedAt":0,"endedAt":600,"plannedMinutes":10,"outcome":"completed"}]}"#)
+        let data = FocusStore(url: url).load()
+        #expect(data.onboarded && data.history.count == 1)
+    }
+
     @Test func unreadableFileIsKeptAside() throws {
         try write("not json")
         #expect(FocusStore(url: url).load() == FocusData())

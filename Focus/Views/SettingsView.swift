@@ -54,9 +54,6 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    NavigationLink("App guard") { GuardGuideView(model: model) }
-                }
-                Section {
                     Text("Everything stays on this phone. No network.")
                     Text("Version \(version)").foregroundStyle(.secondary)
                 }
