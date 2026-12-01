@@ -6,10 +6,10 @@ Only a real phone can answer these. Result is pass or fail, with a note. No name
 
 | # | Check | Result | Note |
 |---|---|---|---|
-| 1 | Updating over the earlier version keeps the PIN and history | not run | |
-| 2 | The chosen apps stay usable and everything else shows "Stay focused" | not run | |
-| 3 | "Return to Focus" on that screen opens Focus | not run | |
-| 4 | Override lifts the block at once | not run | |
+| 1 | Updating over the earlier version keeps the PIN and history | pass | Confirmed by the user |
+| 2 | The chosen apps stay usable and everything else shows "Stay focused" | pass | Block screen seen; user reported all fine |
+| 3 | "Return to Focus" on that screen opens Focus | pass |  |
+| 4 | Override lifts the block at once | pass |  |
 | 5 | 1, 5 and 20 minute sessions unblock on time with Focus closed, and across midnight | not run | |
 | 6 | A restart mid-session keeps the block and still lifts it | not run | |
 | 7 | Incoming and outgoing calls work, and music keeps playing | not run | |
