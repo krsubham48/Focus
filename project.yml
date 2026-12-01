@@ -24,6 +24,9 @@ targets:
     dependencies:
       - package: FocusCore
       - target: FocusWidgets
+      - target: FocusMonitor
+      - target: FocusShield
+      - target: FocusShieldAction
     entitlements:
       path: Focus/Focus.entitlements
       properties:
@@ -64,6 +67,75 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krsubham48.focus.widgets
+  FocusMonitor:
+    type: app-extension
+    platform: iOS
+    sources: [FocusMonitor, FocusShared]
+    dependencies:
+      - package: FocusCore
+    entitlements:
+      path: FocusMonitor/FocusMonitor.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.io.github.krsubham48.focus]
+    info:
+      path: FocusMonitor/Info.plist
+      properties:
+        CFBundleDisplayName: Focus
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).Monitor"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.krsubham48.focus.monitor
+  FocusShield:
+    type: app-extension
+    platform: iOS
+    sources: [FocusShield, FocusShared]
+    dependencies:
+      - package: FocusCore
+    entitlements:
+      path: FocusShield/FocusShield.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.io.github.krsubham48.focus]
+    info:
+      path: FocusShield/Info.plist
+      properties:
+        CFBundleDisplayName: Focus
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).ShieldDataSource"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.krsubham48.focus.shield
+  FocusShieldAction:
+    type: app-extension
+    platform: iOS
+    sources: [FocusShieldAction]
+    dependencies:
+      - package: FocusCore
+    entitlements:
+      path: FocusShieldAction/FocusShieldAction.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.io.github.krsubham48.focus]
+    info:
+      path: FocusShieldAction/Info.plist
+      properties:
+        CFBundleDisplayName: Focus
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).ShieldActions"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.krsubham48.focus.shieldaction
   FocusUITests:
     type: bundle.ui-testing
     platform: iOS
