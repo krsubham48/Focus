@@ -36,7 +36,7 @@ struct DialerView: View {
                     } label: {
                         Label("Call", systemImage: "phone.fill")
                             .font(.headline)
-                            .foregroundStyle(Color(.systemBackground))
+                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.pill)

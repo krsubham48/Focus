@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// Draws the app icon: a white three-quarter ring on a lavender gradient. Usage: swift scripts/make_icon.swift
+// Draws the app icon: a white three-quarter ring on lavender. Usage: swift scripts/make_icon.swift
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -10,15 +10,8 @@ let size = 1024
 let context = CGContext(
     data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
     space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
-let space = CGColorSpace(name: CGColorSpace.sRGB)!
-let gradient = CGGradient(
-    colorsSpace: space,
-    colors: [
-        CGColor(srgbRed: 0xB9 / 255, green: 0xA2 / 255, blue: 0xFA / 255, alpha: 1),
-        CGColor(srgbRed: 0x5B / 255, green: 0x3C / 255, blue: 0xAA / 255, alpha: 1),
-    ] as CFArray, locations: [0, 1])!
-// Light at the top left, deep at the bottom right.
-context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: size), end: CGPoint(x: size, y: 0), options: [])
+context.setFillColor(CGColor(srgbRed: 0x8E / 255, green: 0x50 / 255, blue: 0xC2 / 255, alpha: 1))
+context.fill(CGRect(x: 0, y: 0, width: size, height: size))
 context.setStrokeColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1))
 context.setLineWidth(90)
 context.setLineCap(.round)

@@ -71,7 +71,7 @@ struct OnboardingView: View {
         Button(action: action) {
             Text(title)
                 .font(.headline)
-                .foregroundStyle(Color(.systemBackground))
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.pill)

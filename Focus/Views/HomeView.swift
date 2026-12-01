@@ -87,7 +87,7 @@ struct HomeView: View {
                     } label: {
                         Text(startTitle)
                             .font(.headline)
-                            .foregroundStyle(Color(.systemBackground))
+                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.pill)
@@ -127,10 +127,10 @@ private struct LengthButton: View {
                 .font(.body.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .foregroundStyle(selected ? Color(.systemBackground) : Color.primary)
+                .foregroundStyle(selected ? Color.white : Color.primary)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(
-                    selected ? AnyShapeStyle(LinearGradient.lavender) : AnyShapeStyle(Color.card),
+                    selected ? Color.fill : Color.card,
                     in: RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)

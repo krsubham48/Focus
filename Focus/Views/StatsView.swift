@@ -64,7 +64,7 @@ struct StatsView: View {
     private func chart(_ week: WeekStats) -> some View {
         Chart(week.days) { day in
             BarMark(x: .value("Day", day.day, unit: .day), y: .value("Minutes", day.focusMinutes))
-                .foregroundStyle(LinearGradient.lavender)
+                .foregroundStyle(Color.accentColor)
                 .cornerRadius(4)
                 .accessibilityLabel(day.day.formatted(.dateTime.weekday(.wide)))
                 .accessibilityValue("\(FocusText.minutes(day.focusMinutes)), \(FocusText.sessions(day.completed))")
