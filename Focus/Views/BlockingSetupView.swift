@@ -78,7 +78,7 @@ struct BlockingSetupView: View {
             note: "Phone, Messages, WhatsApp, Safari, Camera and Spotify. They always stay usable; changing them takes your PIN.",
             selection: essentials
         )
-        Button(setup.essentialsLocked ? "Change essentials" : "Choose essentials") {
+        pickerButton(setup.essentialsLocked ? "Change essentials" : "Choose essentials", id: "change-essentials") {
             if setup.essentialsLocked {
                 pinAccepted = false
                 pinMessage = nil
@@ -87,24 +87,11 @@ struct BlockingSetupView: View {
                 pickingEssentials = true
             }
         }
-        .frame(minHeight: 44)
-        .accessibilityIdentifier("change-essentials")
         .familyActivityPicker(isPresented: $pickingEssentials, selection: $essentials)
         section(
             "Other apps", note: "Anything else you need, such as maps, payments or sign-in codes.",
             selection: others)
-        // Same shape as the main buttons. A pale fill, so the red text stays readable.
-        Button {
-            pickingOthers = true
-        } label: {
-            Text("Choose other apps")
-                .font(.headline)
-                .foregroundStyle(.red)
-                .frame(maxWidth: .infinity, minHeight: 44)
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(Color(.secondarySystemBackground))
-        .accessibilityIdentifier("choose-others")
+        pickerButton("Choose other apps", id: "choose-others") { pickingOthers = true }
         .familyActivityPicker(isPresented: $pickingOthers, selection: $others)
         Text(summary).foregroundStyle(.secondary)
         primary("Done", id: "blocking-done") {
@@ -123,6 +110,19 @@ struct BlockingSetupView: View {
                 Label(token).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+
+    /// Same shape as the main buttons. A pale fill, so the red text stays readable.
+    private func pickerButton(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.red)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(Color(.secondarySystemBackground))
+        .accessibilityIdentifier(id)
     }
 
     private func primary(_ title: String, id: String, action: @escaping () -> Void) -> some View {
