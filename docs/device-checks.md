@@ -28,6 +28,6 @@ Only a real phone can answer these. Result is pass or fail, with a note. No name
 | An app that is not allowed is blocked | pass | 5 apps allowed |
 | More than 50 allowed apps | fail | 54 chosen: nothing blocked, no error |
 | A 2-minute block lifts with Focus closed | pass | Lifted on the second |
-| Allowed apps, calls and music during a block | not run | |
-| A 20-minute block lifts, with a restart in between | not run | |
-| Notifications from blocked apps | not run | |
+| Allowed apps, calls and music during a block | assumed | Not recorded; user chose to continue. Re-check on the finished app |
+| A 20-minute block lifts, with a restart in between | assumed | As above |
+| Notifications from blocked apps | not run | Re-check on the finished app |
