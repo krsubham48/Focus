@@ -28,6 +28,7 @@ struct StatsView: View {
                     }
                     .padding(.vertical, 4)
                 }
+                .listRowBackground(Color.card)
                 Section {
                     let active = week.days.filter { $0.completed + $0.quitEarly > 0 }.reversed()
                     if active.isEmpty {
@@ -36,7 +37,10 @@ struct StatsView: View {
                         ForEach(Array(active)) { row($0) }
                     }
                 }
+                .listRowBackground(Color.card)
             }
+            .scrollContentBackground(.hidden)
+            .lavenderBackground()
             .navigationTitle("Stats")
         }
     }
@@ -60,7 +64,7 @@ struct StatsView: View {
     private func chart(_ week: WeekStats) -> some View {
         Chart(week.days) { day in
             BarMark(x: .value("Day", day.day, unit: .day), y: .value("Minutes", day.focusMinutes))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(LinearGradient.lavender)
                 .cornerRadius(4)
                 .accessibilityLabel(day.day.formatted(.dateTime.weekday(.wide)))
                 .accessibilityValue("\(FocusText.minutes(day.focusMinutes)), \(FocusText.sessions(day.completed))")

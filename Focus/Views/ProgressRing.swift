@@ -10,7 +10,7 @@ struct ProgressRing: View {
             Circle().stroke(Color.accentColor.opacity(0.18), lineWidth: 14)
             Circle()
                 .trim(from: 0, to: min(max(fraction, 0), 1))
-                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                .stroke(LinearGradient.lavender, style: StrokeStyle(lineWidth: 14, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
         .accessibilityHidden(true)

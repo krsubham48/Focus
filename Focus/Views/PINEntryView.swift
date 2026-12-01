@@ -20,7 +20,7 @@ struct PINEntryView: View {
                 HStack(spacing: 10) {
                     ForEach(0..<PINRules.length, id: \.self) { index in
                         Circle()
-                            .fill(index < digits.count ? Color.accentColor : Color(.systemFill))
+                            .fill(index < digits.count ? Color.accentColor : Color.accentColor.opacity(0.2))
                             .frame(width: 14, height: 14)
                     }
                 }
@@ -34,6 +34,7 @@ struct PINEntryView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .lavenderBackground()
     }
 
     private func add(_ digit: Int) {

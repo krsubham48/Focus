@@ -51,7 +51,7 @@ struct HomeView: View {
                             .frame(minHeight: 44)
                         }
                         .padding(.horizontal)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                        .background(Color.card, in: RoundedRectangle(cornerRadius: 14))
                     }
                     if !AppEnvironment.blockingSetup.isReady {
                         HStack {
@@ -62,7 +62,7 @@ struct HomeView: View {
                                 .accessibilityIdentifier("blocking-turn-on")
                         }
                         .padding(.horizontal)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                        .background(Color.card, in: RoundedRectangle(cornerRadius: 14))
                     }
                     Text("How long?").font(.title3.weight(.medium))
                     LazyVGrid(columns: columns, spacing: 12) {
@@ -90,7 +90,7 @@ struct HomeView: View {
                             .foregroundStyle(Color(.systemBackground))
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.pill)
                     .accessibilityIdentifier("start")
                     .padding(.top, 12)
                     Text(todayText)
@@ -99,6 +99,7 @@ struct HomeView: View {
                 }
                 .padding()
             }
+            .lavenderBackground()
             .navigationTitle("Focus")
             .task(id: scenePhase) {
                 AppEnvironment.blockingSetup.refresh()
@@ -129,7 +130,7 @@ private struct LengthButton: View {
                 .foregroundStyle(selected ? Color(.systemBackground) : Color.primary)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(
-                    selected ? Color.accentColor : Color(.secondarySystemBackground),
+                    selected ? AnyShapeStyle(LinearGradient.lavender) : AnyShapeStyle(Color.card),
                     in: RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)

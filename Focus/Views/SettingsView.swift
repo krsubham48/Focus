@@ -34,11 +34,13 @@ struct SettingsView: View {
                         Button("Forgot PIN") { confirmOwner() }
                     }
                 }
+                .listRowBackground(Color.card)
                 Section("Blocking") {
                     Text(AppEnvironment.blockingSetup.isReady ? "Blocking: On" : "Blocking: Off")
                     Button("Allowed apps") { choosingApps = true }
                         .accessibilityIdentifier("allowed-apps")
                 }
+                .listRowBackground(Color.card)
                 Section("Reminders") {
                     Text("Notifications: \(notificationsOn ? "On" : "Off")")
                     Button("Open iOS Settings") {
@@ -53,11 +55,15 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                .listRowBackground(Color.card)
                 Section {
                     Text("Everything stays on this phone. No network.")
                     Text("Version \(version)").foregroundStyle(.secondary)
                 }
+                .listRowBackground(Color.card)
             }
+            .scrollContentBackground(.hidden)
+            .lavenderBackground()
             .navigationTitle("Settings")
             .sheet(isPresented: $choosingApps) {
                 BlockingSetupView(setup: AppEnvironment.blockingSetup) { choosingApps = false }

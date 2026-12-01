@@ -36,7 +36,7 @@ struct QuickAppGrid: View {
                     }
                     .foregroundStyle(Color.accentColor)
                     .frame(maxWidth: .infinity, minHeight: 72)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+                    .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("quick-\(app.rawValue)")

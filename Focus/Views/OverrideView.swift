@@ -12,6 +12,7 @@ struct OverrideView: View {
     var body: some View {
         NavigationStack {
             content
+                .lavenderBackground()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { dismiss() }
@@ -82,7 +83,7 @@ struct OverrideView: View {
                     .foregroundStyle(Color(.systemBackground))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.pill)
             .accessibilityIdentifier("confirm-keep")
             Button("Yes", role: .destructive) {
                 message = nil

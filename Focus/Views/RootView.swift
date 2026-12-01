@@ -7,6 +7,7 @@ struct RootView: View {
 
     var body: some View {
         content
+            .lavenderBackground()
             .task {
                 while !Task.isCancelled {
                     model.tick()
@@ -18,7 +19,7 @@ struct RootView: View {
     @ViewBuilder private var content: some View {
         if !model.isLoaded {
             // The saved file cannot be read yet. The clock loop tries again.
-            Color(.systemBackground)
+            Color.clear
         } else if !model.data.onboarded {
             OnboardingView(model: model)
         } else if let record = model.completedSession {

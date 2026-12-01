@@ -39,13 +39,14 @@ struct DialerView: View {
                             .foregroundStyle(Color(.systemBackground))
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.pill)
                     .disabled(Dialer.url(for: number) == nil)
                     .accessibilityIdentifier("dialer-call")
                 }
                 .padding()
                 .frame(maxWidth: .infinity)
             }
+            .lavenderBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }

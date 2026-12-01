@@ -74,7 +74,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Color(.systemBackground))
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.pill)
         .accessibilityIdentifier(id)
     }
 

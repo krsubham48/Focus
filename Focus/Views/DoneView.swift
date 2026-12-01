@@ -10,7 +10,7 @@ struct DoneView: View {
             VStack(spacing: 24) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 72))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(LinearGradient.lavender)
                     .accessibilityHidden(true)
                 Text("Done. You focused for \(FocusText.minutes(record.plannedMinutes)).")
                     .font(.title2.weight(.semibold))
@@ -24,7 +24,7 @@ struct DoneView: View {
                         .foregroundStyle(Color(.systemBackground))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.pill)
                 .padding(.top, 20)
                 Button("Close") { model.acknowledgeCompletion() }
                     .frame(minWidth: 44, minHeight: 44)

@@ -59,6 +59,7 @@ struct BlockingSetupView: View {
             .padding(24)
             .frame(maxWidth: .infinity)
         }
+        .lavenderBackground()
         .sheet(isPresented: $askingPIN, onDismiss: { if pinAccepted { pickingEssentials = true } }) {
             PINEntryView(title: "Enter your PIN", message: pinMessage) { pin in
                 if AppEnvironment.model.vault.matches(pin) {
@@ -120,8 +121,7 @@ struct BlockingSetupView: View {
                 .foregroundStyle(.red)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(Color(.secondarySystemBackground))
+        .buttonStyle(.palePill)
         .accessibilityIdentifier(id)
     }
 
@@ -132,7 +132,7 @@ struct BlockingSetupView: View {
                 .foregroundStyle(Color(.systemBackground))
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.pill)
         .accessibilityIdentifier(id)
     }
 }
