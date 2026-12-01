@@ -93,9 +93,19 @@ struct BlockingSetupView: View {
         section(
             "Other apps", note: "Anything else you need, such as maps, payments or sign-in codes.",
             selection: others)
-        Button("Choose other apps") { pickingOthers = true }
-            .frame(minHeight: 44)
-            .familyActivityPicker(isPresented: $pickingOthers, selection: $others)
+        // Same shape as the main buttons. A pale fill, so the red text stays readable.
+        Button {
+            pickingOthers = true
+        } label: {
+            Text("Choose other apps")
+                .font(.headline)
+                .foregroundStyle(.red)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(Color(.secondarySystemBackground))
+        .accessibilityIdentifier("choose-others")
+        .familyActivityPicker(isPresented: $pickingOthers, selection: $others)
         Text(summary).foregroundStyle(.secondary)
         primary("Done", id: "blocking-done") {
             setup.save(essentials: essentials, others: others)
