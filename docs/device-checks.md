@@ -2,24 +2,25 @@
 
 Only a real phone can answer these. Result is pass or fail, with a note. No names or device identifiers.
 
+## Focus 1.0
+
 | # | Check | Result | Note |
 |---|---|---|---|
-| 1 | Messages, WhatsApp, Browser and Spotify open and the back link returns to Focus; the Phone dialer places a call; a photo taken with Camera appears in Photos | not run | |
-| 2 | Start 10 minutes, swipe Home: a reminder arrives after about 20 s and again at 2 min | not run | |
-| 3 | Start 10 minutes, lock the phone for 3 minutes: no reminder | not run | |
-| 4 | Make and receive a phone call and a WhatsApp call during a session: no reminder | not run | |
-| 5 | The countdown shows on the Lock Screen and Dynamic Island | not run | |
-| 6 | With the guard set up, opening a guarded app brings Focus forward without asking | not run | |
-| 7 | After restarting the phone, check 6 still works | not run | |
-
-## Before calling it stable
-
-| Check | Result | Note |
-|---|---|---|
-| A 2-hour session ends with the notification and the Done screen | not run | |
-| Calls during a session are unaffected | not run | |
-| Reinstalling with the script keeps history | not run | |
-| The app works in Airplane Mode | not run | |
+| 1 | Updating over the earlier version keeps the PIN and history | not run | |
+| 2 | The chosen apps stay usable and everything else shows "Stay focused" | not run | |
+| 3 | "Return to Focus" on that screen opens Focus | not run | |
+| 4 | Override lifts the block at once | not run | |
+| 5 | 1, 5 and 20 minute sessions unblock on time with Focus closed, and across midnight | not run | |
+| 6 | A restart mid-session keeps the block and still lifts it | not run | |
+| 7 | Incoming and outgoing calls work, and music keeps playing | not run | |
+| 8 | Notifications from blocked apps: do they arrive? | not run | |
+| 9 | The dialer calls a typed number and one picked from Contacts | not run | |
+| 10 | A photo taken with Camera appears in Photos | not run | |
+| 11 | Messages, WhatsApp, Browser and Spotify open from Focus | not run | |
+| 12 | With blocking off, reminders arrive after about 20 s and 2 min; none after locking or during a call | not run | |
+| 13 | The countdown shows on the Lock Screen and Dynamic Island | not run | |
+| 14 | A 2-hour session ends with the notification and the Done screen | not run | |
+| 15 | The app works in Airplane Mode | not run | |
 
 ## Blocking trial (iPhone 15)
 
