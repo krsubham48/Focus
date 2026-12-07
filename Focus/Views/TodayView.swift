@@ -9,6 +9,7 @@ struct TodayView: View {
     @State private var remindersDenied = false
     @State private var settingUpBlocking = false
     @State private var showingSettings = AppEnvironment.opensSettings
+    @State private var sorting = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -60,6 +61,7 @@ struct TodayView: View {
                     start
                     if showsToDos {
                         then
+                        sortRow
                     } else {
                         Text(todayText)
                             .foregroundStyle(.secondary)
@@ -75,6 +77,9 @@ struct TodayView: View {
                     Button("Settings", systemImage: "slider.horizontal.3") { showingSettings = true }
                         .accessibilityIdentifier("settings")
                 }
+            }
+            .sheet(isPresented: $sorting) {
+                SortView(board: board)
             }
             .sheet(isPresented: $showingSettings) {
                 SettingsView(model: model)
@@ -102,22 +107,24 @@ struct TodayView: View {
 
     @ViewBuilder private var banners: some View {
         if remindersDenied {
-            banner("Reminders are off.", id: "reminders-turn-on") {
+            banner("Reminders are off.", action: "Turn on", id: "reminders-turn-on") {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
                     openURL(url)
                 }
             }
         }
         if !AppEnvironment.blockingSetup.isReady {
-            banner("Blocking is off.", id: "blocking-turn-on") { settingUpBlocking = true }
+            banner("Blocking is off.", action: "Turn on", id: "blocking-turn-on") { settingUpBlocking = true }
         }
     }
 
-    private func banner(_ message: String, id: String, action: @escaping () -> Void) -> some View {
+    private func banner(
+        _ message: String, action title: String, id: String, perform: @escaping () -> Void
+    ) -> some View {
         HStack {
             Text(message)
             Spacer()
-            Button("Turn on", action: action)
+            Button(title, action: perform)
                 .frame(minHeight: 44)
                 .accessibilityIdentifier(id)
         }
@@ -179,6 +186,17 @@ struct TodayView: View {
         }
         .buttonStyle(PillButtonStyle(pale: planNeeded))
         .accessibilityIdentifier("start")
+    }
+
+    @ViewBuilder private var sortRow: some View {
+        let unsorted = board.todos.filter { $0.isOpen && $0.priority == nil }.count
+        if unsorted > 0 {
+            banner(
+                unsorted == 1 ? "1 to-do to sort" : "\(unsorted) to-dos to sort", action: "Sort", id: "sort-today"
+            ) {
+                sorting = true
+            }
+        }
     }
 
     @ViewBuilder private var then: some View {

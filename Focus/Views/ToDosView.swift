@@ -11,6 +11,7 @@ struct ToDosView: View {
     /// Rows keep their places while priorities change; they re-order when the list is next read.
     @State private var order: [String] = []
     @State private var connecting = false
+    @State private var sorting = false
 
     var body: some View {
         NavigationStack {
@@ -29,6 +30,7 @@ struct ToDosView: View {
                     }
                 }
                 .sheet(isPresented: $connecting) { NotionSetupView(gate: notion) }
+                .sheet(isPresented: $sorting, onDismiss: settle) { SortView(board: board) }
                 .onAppear { settle() }
                 .onChange(of: board.readAt) { settle() }
                 .task { await board.refresh() }
@@ -65,6 +67,7 @@ struct ToDosView: View {
                         progress
                         filters
                         ForEach(ToDoList.groups(board.todos, filter: filter)) { section($0) }
+                        sortButton
                     }
                 }
                 .padding()
@@ -118,6 +121,22 @@ struct ToDosView: View {
                 .accessibilityIdentifier("filter-\(choice.rawValue)")
                 .accessibilityAddTraits(filter == choice ? .isSelected : [])
             }
+        }
+    }
+
+    @ViewBuilder private var sortButton: some View {
+        let open = board.todos.filter(\.isOpen)
+        let unsorted = open.filter { $0.priority == nil }.count
+        if !open.isEmpty {
+            Button {
+                sorting = true
+            } label: {
+                Text(unsorted == 0 ? "Sort priorities again" : "Sort priorities (\(unsorted) to go)")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.palePill)
+            .accessibilityIdentifier("sort")
         }
     }
 

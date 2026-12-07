@@ -245,6 +245,25 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Review the draft"].exists)
     }
 
+    func testSortingGivesEachToDoAPriority() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list"])
+        app.tabBars.buttons["To-dos"].tap()
+        XCTAssertTrue(app.buttons["sort"].waitForExistence(timeout: 5))
+        app.buttons["sort"].tap()
+        XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 5))
+        app.buttons["time-20"].tap()
+        snapshot("sort")
+        app.buttons["sort-p2"].tap()
+        XCTAssertTrue(app.staticTexts["2 of 3"].waitForExistence(timeout: 5))
+        app.buttons["sort-p1"].tap()
+        XCTAssertTrue(app.staticTexts["3 of 3"].waitForExistence(timeout: 5))
+        app.buttons["sort-skip"].tap()
+        XCTAssertTrue(app.staticTexts["All sorted"].waitForExistence(timeout: 5))
+        app.buttons["sort-close"].tap()
+        XCTAssertEqual(app.buttons["priority-Call the bank"].label, "P2")
+        XCTAssertEqual(app.buttons["priority-Review the draft"].label, "P1")
+    }
+
     private func type(_ digits: String, in app: XCUIApplication) {
         for digit in digits { app.buttons["key-\(digit)"].tap() }
     }

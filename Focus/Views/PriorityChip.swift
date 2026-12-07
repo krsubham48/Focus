@@ -52,13 +52,15 @@ struct PriorityChip: View {
 }
 
 extension Priority {
-    var menuTitle: String {
+    var meaning: String {
         switch self {
-        case .p1: "P1 · Must do today"
-        case .p2: "P2 · Should do"
-        case .p3: "P3 · If there's time"
+        case .p1: "Must do today"
+        case .p2: "Should do"
+        case .p3: "If there's time"
         }
     }
+
+    var menuTitle: String { "\(label) · \(meaning)" }
 
     var paper: Color {
         switch self {
