@@ -1,3 +1,4 @@
+import FocusCore
 import UIKit
 import UserNotifications
 
@@ -17,5 +18,20 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         notification.request.identifier.hasPrefix("focus.") ? [] : [.banner]
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
+    ) async {
+        let info = response.notification.request.content.userInfo
+        guard response.actionIdentifier == UserNotifier.startAction, let task = info["task"] as? String,
+            let minutes = info["minutes"] as? Int
+        else { return }
+        let delivered = response.notification.date
+        await MainActor.run {
+            guard DayReminders.mayStart(deliveredAt: delivered, now: Date(), calendar: .current) else { return }
+            // Refused by the model if a session is already running.
+            try? AppEnvironment.model.start(minutes: minutes, task: task)
+        }
     }
 }

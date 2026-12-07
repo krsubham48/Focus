@@ -80,6 +80,13 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Color.card)
                 Section("Reminders") {
+                    Toggle("Daily reminders", isOn: remindersOn)
+                        .accessibilityIdentifier("reminders-toggle")
+                    if AppEnvironment.board.reminders.on && AppEnvironment.notion.isConnected {
+                        reminderTime("Start the top to-do", 0)
+                        reminderTime("Check important ones", 1)
+                        reminderTime("Plan tomorrow", 2)
+                    }
                     Text("Notifications: \(notificationsOn ? "On" : "Off")")
                     Button("Open iOS Settings") {
                         if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
@@ -137,6 +144,32 @@ struct SettingsView: View {
                 notificationsOn = await NotificationStatus.current() == .authorized
             }
         }
+    }
+
+    private var remindersOn: Binding<Bool> {
+        Binding(
+            get: { AppEnvironment.board.reminders.on },
+            set: { on in
+                AppEnvironment.board.reminders.on = on
+                AppEnvironment.planner.reschedule()
+            })
+    }
+
+    private func reminderTime(_ title: String, _ index: Int) -> some View {
+        DatePicker(
+            title,
+            selection: Binding(
+                get: {
+                    let minutes = AppEnvironment.board.reminders.times[index]
+                    return Calendar.current.date(
+                        bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
+                },
+                set: { date in
+                    let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                    AppEnvironment.board.reminders.times[index] = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+                    AppEnvironment.planner.reschedule()
+                }),
+            displayedComponents: .hourAndMinute)
     }
 
     /// Face ID or the phone passcode stands in for the forgotten PIN.

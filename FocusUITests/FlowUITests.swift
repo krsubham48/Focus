@@ -264,6 +264,20 @@ final class FlowUITests: XCTestCase {
         XCTAssertEqual(app.buttons["priority-Review the draft"].label, "P1")
     }
 
+    func testDailyRemindersCanBeSwitchedOff() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list"])
+        app.buttons["settings"].tap()
+        let toggle = app.switches["reminders-toggle"]
+        app.swipeUp()
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "1")
+        XCTAssertTrue(app.staticTexts["Plan tomorrow"].exists)
+        snapshot("reminder-settings")
+        toggle.switches.firstMatch.tap()
+        XCTAssertEqual(toggle.value as? String, "0")
+        XCTAssertFalse(app.staticTexts["Plan tomorrow"].exists)
+    }
+
     private func type(_ digits: String, in app: XCUIApplication) {
         for digit in digits { app.buttons["key-\(digit)"].tap() }
     }

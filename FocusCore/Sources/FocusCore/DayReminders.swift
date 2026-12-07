@@ -1,0 +1,109 @@
+import Foundation
+
+/// What a reminder's button starts.
+public struct ReminderAction: Equatable, Sendable {
+    public let minutes: Int
+    public let task: String
+
+    public init(minutes: Int, task: String) {
+        self.minutes = minutes
+        self.task = task
+    }
+}
+
+/// What is known when the day's reminders are planned: as of the last read of Notion.
+public struct DayReminderInput: Equatable, Sendable {
+    public var now: Date
+    /// Minutes after midnight: start the top to-do, check on the important ones, plan tomorrow.
+    public var times: [Int]
+    public var checkOn: Bool
+    public var todayPending: Bool
+    public var connected: Bool
+    public var anyDone: Bool
+    public var sessionToday: Bool
+    public var tomorrowPlanned: Bool
+    /// Open to-dos, the next one first.
+    public var open: [String]
+    /// The open P1 and P2 ones.
+    public var important: [String]
+    public var topMinutes: Int
+    /// The end of a running session, which is not interrupted.
+    public var sessionEnd: Date?
+
+    public init(
+        now: Date, times: [Int], checkOn: Bool, todayPending: Bool, connected: Bool, anyDone: Bool,
+        sessionToday: Bool, tomorrowPlanned: Bool, open: [String], important: [String], topMinutes: Int,
+        sessionEnd: Date?
+    ) {
+        self.now = now
+        self.times = times
+        self.checkOn = checkOn
+        self.todayPending = todayPending
+        self.connected = connected
+        self.anyDone = anyDone
+        self.sessionToday = sessionToday
+        self.tomorrowPlanned = tomorrowPlanned
+        self.open = open
+        self.important = important
+        self.topMinutes = topMinutes
+        self.sessionEnd = sessionEnd
+    }
+}
+
+/// At most one of each a day, and only when there is still something to say.
+public enum DayReminders {
+    public static let ids = ["focus.day.plan", "focus.day.start", "focus.day.check", "focus.day.tomorrow"]
+    private static let morning = 9 * 60
+
+    public static func plan(_ input: DayReminderInput, calendar: Calendar) -> [Reminder] {
+        var reminders: [Reminder] = []
+        func time(_ minutes: Int, daysAhead: Int = 0) -> Date? {
+            calendar.date(byAdding: .day, value: daysAhead, to: input.now).flatMap {
+                calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: $0)
+            }
+        }
+        func add(_ id: String, at date: Date?, _ title: String, _ body: String, action: ReminderAction? = nil) {
+            guard let date, date > input.now, date > input.sessionEnd ?? input.now else { return }
+            reminders.append(
+                Reminder(id: id, delay: date.timeIntervalSince(input.now), title: title, body: body, action: action))
+        }
+
+        if input.checkOn {
+            let body = input.connected
+                ? "Only essentials work until today has a to-do."
+                : "Only essentials work until you confirm your to-dos."
+            if input.todayPending, let today = time(morning), today > input.now {
+                add(ids[0], at: today, "Plan your day", body)
+            } else if !input.tomorrowPlanned {
+                add(ids[0], at: time(morning, daysAhead: 1), "Plan your day", body)
+            }
+        }
+        guard input.connected, input.times.count == 3 else { return reminders }
+        if !input.anyDone, !input.sessionToday, let top = input.open.first {
+            add(
+                ids[1], at: time(input.times[0]), "Start with your top to-do",
+                "\(top), about \(FocusText.minutes(input.topMinutes)).",
+                action: ReminderAction(minutes: input.topMinutes, task: top))
+        }
+        if !input.important.isEmpty {
+            let count = input.important.count
+            add(
+                ids[2], at: time(input.times[1]),
+                count == 1 ? "1 important to-do still open" : "\(count) important to-dos still open",
+                input.important.joined(separator: ", ") + ".")
+        }
+        if !input.tomorrowPlanned {
+            add(
+                ids[3], at: time(input.times[2]), "Plan tomorrow",
+                input.checkOn
+                    ? "Write tomorrow's to-dos and 9am passes without a block."
+                    : "Write tomorrow's to-dos tonight.")
+        }
+        return reminders
+    }
+
+    /// A button on yesterday's reminder starts nothing.
+    public static func mayStart(deliveredAt: Date, now: Date, calendar: Calendar) -> Bool {
+        calendar.isDate(deliveredAt, inSameDayAs: now)
+    }
+}

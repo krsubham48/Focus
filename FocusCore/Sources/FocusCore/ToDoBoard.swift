@@ -47,6 +47,15 @@ public final class ToDoBoard {
         data.plannedAt.flatMap { TodoRules.day($0, calendar: calendar) == today ? $0 : nil }
     }
     public var tomorrowPlanned: Bool { data.plannedAhead == day(1) }
+    public var isConnected: Bool { notion.isConnected }
+
+    public var reminders: ReminderSettings {
+        get { data.reminders }
+        set {
+            data.reminders = newValue
+            save()
+        }
+    }
 
     /// Notices a new date.
     public func tick() {
@@ -92,11 +101,12 @@ public final class ToDoBoard {
 
     public func count(for day: String) -> DayCount? { data.counts[day] }
 
-    /// For a disconnected Notion. The daily counts are history and stay.
+    /// For a disconnected Notion. The daily counts are history, and the reminder times settings: both stay.
     public func clear() {
-        let counts = data.counts
+        let (counts, reminders) = (data.counts, data.reminders)
         data = ToDoData()
         data.counts = counts
+        data.reminders = reminders
         problem = nil
         lastAsked = nil
         save()

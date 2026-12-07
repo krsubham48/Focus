@@ -11,6 +11,17 @@ public struct DayCount: Codable, Equatable, Sendable {
     }
 }
 
+public struct ReminderSettings: Codable, Equatable, Sendable {
+    public var on: Bool
+    /// Minutes after midnight: start the top to-do, check the important ones, plan tomorrow.
+    public var times: [Int]
+
+    public init(on: Bool = true, times: [Int] = [11 * 60, 16 * 60, 21 * 60]) {
+        self.on = on
+        self.times = times
+    }
+}
+
 /// What Focus keeps about the to-dos. Nothing of it goes anywhere.
 public struct ToDoData: Codable, Equatable, Sendable {
     /// The last list read, for one date.
@@ -26,6 +37,7 @@ public struct ToDoData: Codable, Equatable, Sendable {
     public var chosen: String?
     /// By date.
     public var counts: [String: DayCount] = [:]
+    public var reminders = ReminderSettings()
 
     public init() {}
 
@@ -40,6 +52,7 @@ public struct ToDoData: Codable, Equatable, Sendable {
         estimates = try values.decodeIfPresent([String: Int].self, forKey: .estimates) ?? [:]
         chosen = try values.decodeIfPresent(String.self, forKey: .chosen)
         counts = try values.decodeIfPresent([String: DayCount].self, forKey: .counts) ?? [:]
+        reminders = try values.decodeIfPresent(ReminderSettings.self, forKey: .reminders) ?? ReminderSettings()
     }
 }
 

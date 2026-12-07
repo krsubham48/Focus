@@ -11,8 +11,11 @@ public struct Reminder: Equatable, Sendable {
     public let delay: TimeInterval
     public let title: String
     public let body: String
+    /// A button on the notification, if it has one.
+    public let action: ReminderAction?
 
-    public init(id: String, delay: TimeInterval, title: String, body: String) {
+    public init(id: String, delay: TimeInterval, title: String, body: String, action: ReminderAction? = nil) {
+        self.action = action
         self.id = id
         self.delay = delay
         self.title = title

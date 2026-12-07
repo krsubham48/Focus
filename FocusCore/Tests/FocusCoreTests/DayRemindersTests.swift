@@ -1,0 +1,125 @@
+import Foundation
+import Testing
+
+@testable import FocusCore
+
+private let calendar: Calendar = {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "Asia/Kolkata")!
+    return calendar
+}()
+
+private func at(_ hour: Int, _ minute: Int = 0, day: Int = 7) -> Date {
+    calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+}
+
+/// A morning with Notion connected, nothing planned and nothing done.
+private func input(_ change: (inout DayReminderInput) -> Void = { _ in }) -> DayReminderInput {
+    var input = DayReminderInput(
+        now: at(8), times: ReminderSettings().times, checkOn: true, todayPending: true, connected: true,
+        anyDone: false, sessionToday: false, tomorrowPlanned: false, open: ["Call the bank", "Review the draft"],
+        important: ["Call the bank"], topMinutes: 30, sessionEnd: nil)
+    change(&input)
+    return input
+}
+
+private func ids(_ input: DayReminderInput) -> [String] {
+    DayReminders.plan(input, calendar: calendar).map(\.id)
+}
+
+struct DayRemindersTests {
+    @Test func aFreshMorningPlansAllFour() {
+        let plan = DayReminders.plan(input(), calendar: calendar)
+        #expect(plan.map(\.id) == DayReminders.ids)
+        #expect(plan.map(\.delay) == [3600, 10800, 28800, 46800])
+        #expect(plan[1].title == "Start with your top to-do")
+        #expect(plan[1].body == "Call the bank, about 30 minutes.")
+        #expect(plan[1].action == ReminderAction(minutes: 30, task: "Call the bank"))
+    }
+
+    @Test func nothingPastIsScheduled() {
+        let plan = DayReminders.plan(input { $0.now = at(17) }, calendar: calendar)
+        #expect(plan.map(\.id) == ["focus.day.plan", "focus.day.tomorrow"])
+        // 9am the next morning.
+        #expect(plan[0].delay == 16 * 3600)
+    }
+
+    @Test func doneWorkAndPlansSilenceTheirReminders() {
+        #expect(ids(input { $0.anyDone = true; $0.important = []; $0.tomorrowPlanned = true }) == ["focus.day.plan"])
+    }
+
+    @Test func aRunningSessionIsNotInterrupted() {
+        #expect(ids(input { $0.sessionEnd = at(11, 30) }) == ["focus.day.check", "focus.day.tomorrow"])
+    }
+
+    @Test func withoutNotionOnlyTheMorningIsReminded() {
+        let plan = DayReminders.plan(input { $0.connected = false }, calendar: calendar)
+        #expect(plan.map(\.id) == ["focus.day.plan"])
+        #expect(plan[0].body == "Only essentials work until you confirm your to-dos.")
+    }
+
+    @Test func namesTheImportantOnes() {
+        let plan = DayReminders.plan(
+            input { $0.important = ["Call the bank", "Review the draft"] }, calendar: calendar)
+        let check = plan.first { $0.id == "focus.day.check" }
+        #expect(check?.title == "2 important to-dos still open")
+        #expect(check?.body == "Call the bank, Review the draft.")
+    }
+
+    @Test func aReminderFromAnotherDayStartsNothing() {
+        #expect(!DayReminders.mayStart(deliveredAt: at(11, day: 6), now: at(9), calendar: calendar))
+        #expect(DayReminders.mayStart(deliveredAt: at(11), now: at(12), calendar: calendar))
+    }
+}
+
+private func item(_ text: String, done: Bool = false) -> String {
+    #"{"id":"a","type":"to_do","has_children":false,"to_do":{"rich_text":[{"plain_text":"\#(text)"}],"checked":\#(done)}}"#
+}
+
+@MainActor private final class NoDayGate: DayGating {
+    func schedule(enabled: Bool) {}
+    func setBlocked(_ blocked: Bool) {}
+}
+
+@MainActor struct DayPlannerTests {
+    private let fake = notion(blocks([item("P1 Call the bank")]))
+    private let notifier = FakeNotifier()
+    private let folder = URL.temporaryDirectory.appending(path: "planner-\(UUID().uuidString)")
+    private let board: ToDoBoard
+    private let planner: DayPlanner
+
+    init() throws {
+        let clock: @Sendable () -> Date = { at(8) }
+        let vault = NotionVault(store: MemorySecretStore())
+        try vault.save(connection)
+        let check = TodoGate(
+            store: TodoStateStore(url: folder.appending(path: "todo.json")), platform: NoDayGate(),
+            calendar: calendar, clock: clock)
+        let gate = NotionGate(vault: vault, client: fake.client, calendar: calendar, clock: clock)
+        board = ToDoBoard(
+            store: ToDoStore(url: folder.appending(path: "todos.json")), notion: gate, check: check,
+            calendar: calendar, clock: clock)
+        let model = FocusModel(
+            store: FocusStore(url: folder.appending(path: "focus.json")),
+            vault: PINVault(store: MemorySecretStore(), iterations: 10), notifier: notifier, opener: FakeOpener(),
+            activity: FakeActivity(), blocker: FakeBlocker(), clock: clock)
+        planner = DayPlanner(
+            model: model, board: board, check: check, notifier: notifier, calendar: calendar, clock: clock)
+    }
+
+    @Test func syncingReadsAndReschedules() async {
+        await planner.sync()
+        #expect(notifier.pending.map(\.id).contains("focus.day.check"))
+        fake.replies["GET /v1/blocks/page/children?page_size=100"] = blocks([item("P1 Call the bank", done: true)])
+        await planner.sync()
+        #expect(!notifier.pending.map(\.id).contains("focus.day.check"))
+    }
+
+    @Test func switchedOffRemindersAreCancelled() async {
+        await planner.sync()
+        #expect(!notifier.pending.isEmpty)
+        board.reminders = ReminderSettings(on: false)
+        planner.reschedule()
+        #expect(notifier.pending.isEmpty)
+    }
+}

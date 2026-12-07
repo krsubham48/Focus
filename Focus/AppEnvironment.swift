@@ -58,6 +58,15 @@ enum AppEnvironment {
         return ToDoBoard(store: ToDoStore(url: url), notion: notion, check: todo)
     }
 
+    static let planner = DayPlanner(model: model, board: board, check: todo, notifier: makeNotifier())
+
+    private static func makeNotifier() -> any Notifying {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["FOCUS_UITEST"] == "1" { return SilentPlatform() }
+        #endif
+        return UserNotifier()
+    }
+
     private static func makeBlockingSetup() -> any BlockingSetup {
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment
