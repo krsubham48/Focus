@@ -45,6 +45,18 @@ public final class NotionGate {
         return await client.check(connection, day: today)
     }
 
+    /// The to-dos for those days, or nil when Notion is not connected.
+    public func read(days: [String]) async -> [String: DayRead]? {
+        refresh()
+        guard let connection = vault.connection else { return nil }
+        return await client.read(connection, days: days)
+    }
+
+    /// The linked page or database, to open it.
+    public var rootURL: URL? {
+        vault.connection.flatMap { URL(string: "https://www.notion.so/\($0.databaseID)") }
+    }
+
     public func refresh() {
         let connected = vault.connection != nil
         if isConnected != connected { isConnected = connected }

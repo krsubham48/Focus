@@ -6,12 +6,19 @@ import Foundation
 final class FakeNotion: @unchecked Sendable {
     var replies: [String: (Int, String)]
     var requests: [URLRequest] = []
+    /// A query whose body names one of these days gets that answer instead.
+    var byDay: [String: (Int, String)] = [:]
 
     init(_ replies: [String: (Int, String)]) { self.replies = replies }
 
     var client: NotionClient {
         NotionClient { [self] request in
             requests.append(request)
+            if let body = request.httpBody,
+                let match = byDay.first(where: { String(decoding: body, as: UTF8.self).contains($0.key) })
+            {
+                return (Data(match.value.1.utf8), match.value.0)
+            }
             let url = request.url!
             let key = "\(request.httpMethod!) \(url.path)" + (url.query.map { "?\($0)" } ?? "")
             guard let (status, body) = replies[key] else { throw URLError(.notConnectedToInternet) }
