@@ -1,8 +1,8 @@
 import Foundation
 
-/// The six apps offered on the countdown screen, in grid order.
+/// The apps offered on the countdown screen, in grid order.
 public enum QuickApp: String, CaseIterable, Identifiable, Sendable {
-    case phone, messages, whatsApp, safari, camera, spotify
+    case phone, messages, whatsApp, safari, camera, spotify, notion
 
     public var id: String { rawValue }
 
@@ -14,6 +14,7 @@ public enum QuickApp: String, CaseIterable, Identifiable, Sendable {
         case .safari: "Browser"
         case .camera: "Camera"
         case .spotify: "Spotify"
+        case .notion: "Notion"
         }
     }
 
@@ -25,6 +26,7 @@ public enum QuickApp: String, CaseIterable, Identifiable, Sendable {
         case .safari: "safari.fill"
         case .camera: "camera.fill"
         case .spotify: "music.note"
+        case .notion: "note.text"
         }
     }
 
@@ -40,13 +42,14 @@ public enum QuickApp: String, CaseIterable, Identifiable, Sendable {
             case .whatsApp: ["whatsapp://"]
             case .safari: ["https://www.google.com/"]
             case .spotify: ["spotify://"]
+            case .notion: ["notion://"]
             }
         return links.compactMap { URL(string: $0) }
     }
 
     public var failureMessage: String {
         switch self {
-        case .whatsApp, .spotify: "\(title) isn't installed."
+        case .whatsApp, .spotify, .notion: "\(title) isn't installed."
         default: "\(title) couldn't be opened."
         }
     }

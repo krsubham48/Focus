@@ -4,12 +4,12 @@ import Testing
 
 @Suite struct QuickAppTests {
     @Test func sixAppsInGridOrder() {
-        #expect(QuickApp.allCases == [.phone, .messages, .whatsApp, .safari, .camera, .spotify])
+        #expect(QuickApp.allCases == [.phone, .messages, .whatsApp, .safari, .camera, .spotify, .notion])
     }
 
     @Test func onlyPublicLinks() {
         #expect(QuickApp.allCases.map { $0.urls.map(\.absoluteString) } == [
-            [], ["sms:"], ["whatsapp://"], ["https://www.google.com/"], [], ["spotify://"],
+            [], ["sms:"], ["whatsapp://"], ["https://www.google.com/"], [], ["spotify://"], ["notion://"],
         ])
     }
 

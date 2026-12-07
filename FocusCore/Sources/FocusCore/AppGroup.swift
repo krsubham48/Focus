@@ -5,12 +5,16 @@ public enum AppGroup {
     public static let id = "group.io.github.krsubham48.focus"
     public static let storeName = "focus"
     public static let activityName = "focus.session"
+    /// The morning to-do block, kept apart from the session's so neither clears the other.
+    public static let todoStoreName = "focus.todo"
+    public static let todoActivityName = "focus.todo"
 
     private static var container: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id)
     }
 
     public static var stateURL: URL? { container?.appending(path: "block.json") }
+    public static var todoURL: URL? { container?.appending(path: "todo.json") }
     public static var essentialsURL: URL? { container?.appending(path: "essentials.plist") }
     public static var selectionURL: URL? { container?.appending(path: "allowed.plist") }
 }
