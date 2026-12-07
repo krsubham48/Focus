@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-07-focus-daily-loop-design.md`
 
-**Execution:** native, in this session; one fresh review of the whole change at the end.
+**Execution:** native, in this session; one fresh review of the whole change at the end. At the end of each stage, install on the iPhone (`scripts/install_on_phone.sh`) and say what to try.
 
 ## Global Constraints
 
