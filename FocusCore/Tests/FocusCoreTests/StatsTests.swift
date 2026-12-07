@@ -17,6 +17,18 @@ import Testing
                       plannedMinutes: minutes, outcome: outcome)
     }
 
+    @Test(arguments: [
+        (["2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"], 4),
+        (["2026-12-05", "2026-12-06"], 2), (["2026-12-04"], 0), (["2026-12-07", "2026-12-08"], 1),
+    ])
+    func countsPlannedDaysInARow(planned: [String], expected: Int) {
+        #expect(Stats.streak(planned: planned, today: "2026-12-07") == expected)
+    }
+
+    @Test func theStreakCrossesAMonth() {
+        #expect(Stats.streak(planned: ["2026-11-30", "2026-12-01"], today: "2026-12-01") == 2)
+    }
+
     @Test func countsCompletedAndQuitSeparately() {
         let history = [record("2026-11-26T09:00:00+09:00", 10), record("2026-11-26T11:00:00+09:00", 20),
                        record("2026-11-26T13:00:00+09:00", 60, .quitEarly)]

@@ -15,6 +15,7 @@ struct StatsView: View {
         let week = week
         NavigationStack {
             List {
+                streakSection
                 Section {
                     VStack(alignment: .leading, spacing: 12) {
                         header(week)
@@ -29,8 +30,9 @@ struct StatsView: View {
                     .padding(.vertical, 4)
                 }
                 .listRowBackground(Color.card)
+                toDoSection(week)
                 Section {
-                    let active = week.days.filter { $0.completed + $0.quitEarly > 0 }.reversed()
+                    let active = week.days.filter { $0.completed + $0.quitEarly > 0 || count($0) != nil }.reversed()
                     if active.isEmpty {
                         Text("No sessions this week.").foregroundStyle(.secondary)
                     } else {
@@ -42,6 +44,54 @@ struct StatsView: View {
             .scrollContentBackground(.hidden)
             .lavenderBackground()
             .navigationTitle("Progress")
+        }
+    }
+
+    /// What Focus saw of that day's list, if anything.
+    private func count(_ day: DayStats) -> DayCount? {
+        AppEnvironment.board.count(for: TodoRules.day(day.day, calendar: calendar)).flatMap {
+            $0.total > 0 ? $0 : nil
+        }
+    }
+
+    @ViewBuilder private var streakSection: some View {
+        let streak = Stats.streak(
+            planned: AppEnvironment.todo.plannedDays, today: TodoRules.day(.now, calendar: calendar))
+        if streak > 0 {
+            Section {
+                HStack(spacing: 14) {
+                    Image(systemName: "flame.fill")
+                        .font(.title)
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(streak)-day streak").font(.title3.weight(.bold))
+                        Text("Days in a row with a plan").font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .listRowBackground(Color.card)
+        }
+    }
+
+    @ViewBuilder private func toDoSection(_ week: WeekStats) -> some View {
+        let counts = week.days.compactMap { count($0) }
+        let total = counts.reduce(0) { $0 + $1.total }
+        if total > 0 {
+            let done = counts.reduce(0) { $0 + $1.done }
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("To-dos done")
+                        Spacer()
+                        Text("\(done) of \(total)")
+                    }
+                    .font(.headline)
+                    ProgressView(value: Double(done), total: Double(total))
+                        .accessibilityHidden(true)
+                }
+            }
+            .listRowBackground(Color.card)
         }
     }
 
@@ -86,6 +136,9 @@ struct StatsView: View {
             Text("\(FocusText.sessions(day.completed)) · \(FocusText.shortDuration(day.focusMinutes))")
             if day.quitEarly > 0 {
                 Text("\(day.quitEarly) quit early").foregroundStyle(.secondary)
+            }
+            if let count = count(day) {
+                Text("\(count.done) of \(count.total) to-dos").foregroundStyle(.secondary)
             }
         }
     }

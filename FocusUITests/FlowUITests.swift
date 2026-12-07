@@ -278,6 +278,15 @@ final class FlowUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Plan tomorrow"].exists)
     }
 
+    func testProgressShowsTheStreakAndToDos() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list"])
+        XCTAssertTrue(app.staticTexts["next-title"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Progress"].tap()
+        XCTAssertTrue(app.staticTexts["1-day streak"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["1 of 5 to-dos"].firstMatch.exists)
+        snapshot("progress")
+    }
+
     private func type(_ digits: String, in app: XCUIApplication) {
         for digit in digits { app.buttons["key-\(digit)"].tap() }
     }
