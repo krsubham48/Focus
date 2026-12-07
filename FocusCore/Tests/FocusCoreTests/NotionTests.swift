@@ -128,7 +128,7 @@ struct NotionClientTests {
     }
 
     @Test func onlyAFaultTheUserCannotFixTodayAllowsThePIN() {
-        let allowed: [NotionResult] = [.badKey, .noAccess, .noDateField, .unreachable]
+        let allowed: [NotionResult] = [.badKey, .noAccess, .noDatabase, .noDateField, .unreachable]
         let refused: [NotionResult] = [.ready, .noEntry, .noToDo]
         let all = allowed.filter { $0.allowsPIN }
         let none = refused.filter { $0.allowsPIN }
@@ -174,7 +174,7 @@ struct NotionVaultTests {
         let fake = FakeNotion([:])
         let gate = gate(fake)
         #expect(await gate.connect(key: "  ", link: database) == "Paste the access key.")
-        #expect(await gate.connect(key: "k", link: "hello") == "That doesn't look like a database link.")
+        #expect(await gate.connect(key: "k", link: "hello") == "That doesn't look like a Notion link.")
         #expect(fake.requests.isEmpty)
     }
 
@@ -204,5 +204,90 @@ struct NotionVaultTests {
         try vault.save(connection)
         #expect(await gate.verify() == .ready)
         #expect(gate.isConnected)
+    }
+}
+
+/// A "Streaks" page: month pages, each holding its own database.
+@MainActor struct NotionMonthPagesTests {
+    private let root = "ffffffffffffffffffffffffffffffff"
+    private let streaks = NotionConnection(key: "test-key", databaseID: "ffffffffffffffffffffffffffffffff")
+
+    private func list(_ items: [String], next: String? = nil) -> (Int, String) { blocks(items, next: next) }
+
+    private func month(_ id: String, _ title: String, created: String) -> String {
+        #"{"id":"\#(id)","type":"child_page","has_children":true,"created_time":"\#(created)","child_page":{"title":"\#(title)"}}"#
+    }
+
+    private func database(_ id: String) -> String {
+        #"{"id":"\#(id)","type":"child_database","has_children":false}"#
+    }
+
+    private func fake(_ months: [String]) -> FakeNotion {
+        FakeNotion([
+            "GET /v1/databases/\(root)": (400, "{}"),
+            "GET /v1/blocks/\(root)/children?page_size=100": list(months),
+            "GET /v1/blocks/dec/children?page_size=100": list([database("decdb"), database("decdb2")]),
+            "GET /v1/blocks/nov/children?page_size=100": list([database("novdb")]),
+            "GET /v1/databases/decdb": (200, #"{"data_sources":[{"id":"dec-source"}]}"#),
+            "GET /v1/databases/decdb2": (404, "{}"),
+            "GET /v1/databases/novdb": (200, #"{"data_sources":[{"id":"nov-source"}]}"#),
+            "POST /v1/data_sources/dec-source/query": onePage,
+            "POST /v1/data_sources/nov-source/query": noPage,
+            "GET /v1/blocks/page/children?page_size=100": list([todo("Plan December")]),
+        ])
+    }
+
+    private var months: [String] {
+        [
+            month("nov", "Nov'26", created: "2026-11-01T00:00:00.000Z"),
+            month("dec", "Dec'26", created: "2026-10-01T00:00:00.000Z"),
+        ]
+    }
+
+    @Test func findsTodaysEntryInThisMonthsDatabase() async {
+        let notion = fake(months)
+        #expect(await notion.client.check(streaks, day: "2026-12-07") == .ready)
+        // Only this month's page is opened.
+        let paths = notion.requests.compactMap { $0.url?.path }
+        #expect(!paths.contains("/v1/blocks/nov/children"))
+    }
+
+    @Test func monthPagesLaidOutInColumnsAreFound() async {
+        let notion = fake([#"{"id":"cols","type":"column_list","has_children":true}"#])
+        notion.replies["GET /v1/blocks/cols/children?page_size=100"] = list(months)
+        #expect(await notion.client.check(streaks, day: "2026-12-07") == .ready)
+    }
+
+    @Test func withoutAPageForThisMonthThereIsNoEntry() async {
+        let notion = fake([month("nov", "Nov'26", created: "2026-11-01T00:00:00.000Z")])
+        #expect(await notion.client.check(streaks, day: "2026-12-07") == .noEntry)
+    }
+
+    @Test func monthPagesWithOtherNamesAreTriedNewestFirst() async {
+        let notion = fake([
+            month("nov", "Eleventh", created: "2026-11-01T00:00:00.000Z"),
+            month("dec", "Twelfth", created: "2026-12-01T00:00:00.000Z"),
+        ])
+        #expect(await notion.client.check(streaks, day: "2026-12-07") == .ready)
+    }
+
+    @Test func aPageWithNoDatabaseUnderItSaysSo() async {
+        let notion = fake([])
+        #expect(await notion.client.check(streaks, day: "2026-12-07") == .noDatabase)
+    }
+
+    @Test func aPageTheKeyCannotOpenStillSaysSo() async {
+        let notion = FakeNotion([
+            "GET /v1/databases/\(root)": (404, "{}"),
+            "GET /v1/blocks/\(root)/children?page_size=100": (404, "{}"),
+        ])
+        #expect(await notion.client.check(streaks, day: "2026-12-07") == .noAccess)
+    }
+
+    @Test func theStreaksPageCanBeConnectedBeforeTodaysEntryExists() async {
+        let vault = NotionVault(store: MemorySecretStore())
+        let gate = NotionGate(vault: vault, client: fake(months).client)
+        #expect(await gate.connect(key: "test-key", link: "https://app.notion.com/p/me/Streaks-\(root)") == nil)
+        #expect(vault.connection == streaks)
     }
 }

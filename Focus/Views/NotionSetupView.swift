@@ -15,8 +15,8 @@ struct NotionSetupView: View {
             Form {
                 Section {
                     Text("1. On Notion's developer page, make a new connection and copy its API token.")
-                    Text("2. In your to-do database: ••• then Connections, and add that connection.")
-                    Text("3. Copy the database's link, and paste both below.")
+                    Text("2. On the page that holds your to-dos: ••• then Connections, and add that connection.")
+                    Text("3. Copy that page's link (or your database's, if you only have one) and paste both below.")
                     if let page = URL(string: "https://app.notion.com/developers/connections") {
                         Link("Open Notion's developer page", destination: page)
                     }
@@ -28,7 +28,7 @@ struct NotionSetupView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .accessibilityIdentifier("notion-key")
-                    TextField("Database link", text: $link)
+                    TextField("Page or database link", text: $link)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .accessibilityIdentifier("notion-link")

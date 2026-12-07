@@ -8,11 +8,12 @@
 - Connected, **My to-dos are created** asks Notion for the entry in the user's database whose **Date** is today, and unblocks only if its body has at least one to-do item with text. Items inside toggles or columns count. **(call)** The title and the checkbox fields are ignored.
 - No entry, or no to-do item: a message, and apps stay blocked.
 - Notion unreachable, key rejected, database not shared or no Date field: a message, and the PIN can unblock. **(call)**
-- Setup: paste an access key and the database link. Connecting checks that both work. Disconnecting takes the PIN. **(call)**
+- Setup: paste an access key and a link. Connecting checks that both work. Disconnecting takes the PIN. **(call)**
+- The link is a database, or a page holding databases. The user keeps one database per month, on month pages under one page ("Streaks"), so the app opens the month page named for today ("Dec'26"), or else the three newest pages. A single day's page is refused. **(call)**
 
 ## Network and privacy
 
-The only network use in Focus, and an exception to "no network calls" agreed by the user. Requests go to `api.notion.com` only, and only when connecting or confirming. The key and database ID are kept in the Keychain. Focus reads the database, its entry for today and that entry's body, and stores none of it. The developer receives nothing.
+The only network use in Focus, and an exception to "no network calls" agreed by the user. Requests go to `api.notion.com` only, and only when connecting or confirming. The key and the linked ID are kept in the Keychain. Focus reads the linked page's list of pages and databases, today's entry and that entry's body, and stores none of it. The developer receives nothing.
 
 ## Approaches
 
@@ -24,4 +25,4 @@ The only network use in Focus, and an exception to "no network calls" agreed by 
 
 ## How
 
-Requests and decisions are in `FocusCore`, with the transport passed in so they are tested without a network. Notion API version `2026-03-11`: database, its data sources, a date filter, then block children.
+Requests and decisions are in `FocusCore`, with the transport passed in so they are tested without a network. Notion API version `2026-03-11`: page blocks to find the database, its data sources, a date filter, then the entry's blocks.

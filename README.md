@@ -14,7 +14,7 @@ An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a d
 - Every app you have not allowed shows "Stay focused" instead of opening. Choose up to 50 allowed apps.
 - With blocking off: reminders after about 20 seconds away, at 2 minutes, then every 5 minutes. None after one of the quick buttons, a screen lock or during a call.
 - A morning check: from 9am only your essential apps work until you confirm the day's to-dos are written.
-- Optionally, connect your own Notion database: the morning check then unblocks only if the entry whose Date is today has at least one to-do.
+- Optionally, connect Notion (one database, or a page of monthly databases): the morning check then unblocks only if the entry whose Date is today has at least one to-do.
 - A countdown on the Lock Screen and Dynamic Island.
 - **Override** to quit early: 10-digit PIN, five easy sums, "are you sure", PIN again. The session is recorded as quit early.
 - A week-by-week view of completed sessions and focus time.

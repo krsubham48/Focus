@@ -27,10 +27,10 @@ public final class NotionGate {
     public func connect(key: String, link: String) async -> String? {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !key.isEmpty else { return "Paste the access key." }
-        guard let id = NotionLink.databaseID(from: link) else { return "That doesn't look like a database link." }
+        guard let id = NotionLink.databaseID(from: link) else { return "That doesn't look like a Notion link." }
         let connection = NotionConnection(key: key, databaseID: id)
         let result = await client.check(connection, day: today)
-        // Today's entry need not exist yet; the key and database only have to work.
+        // Today's entry need not exist yet; the key and link only have to work.
         guard !result.allowsPIN else { return result.message }
         guard (try? vault.save(connection)) != nil else { return "The key couldn't be saved." }
         isConnected = true
