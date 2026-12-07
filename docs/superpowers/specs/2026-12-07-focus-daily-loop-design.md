@@ -33,18 +33,28 @@ Three tabs: Today, To-dos, Progress (was Stats). Settings opens from a button on
 
 ## Morning check
 
-- With Notion connected, Focus checks each time it opens. The card stays until today's page has at least one to-do with text, then apps unblock without a tap.
+- With Notion connected, Focus checks each time it opens. The card stays until today's page has at least one to-do with text that is not struck through, then apps unblock without a tap.
 - A confirmation tapped before Notion was connected no longer counts.
 - If Notion can't be reached, the PIN unblocks, as now.
 - **Plan tonight (call):** every check also looks at tomorrow's page. If it has a to-do, tomorrow is not blocked. Confirmed days become a list, not one day.
+
+## The list changes through the day
+
+Added 2026-12-07 from the user: items are added and struck through, never deleted; a "?" at the end means the item needs more clarity.
+
+- Focus reads again every time you come back to it.
+- **Struck through** means not needed any more: shown dimmed as "Not needed", and left out of counts, reminders, Next up and the morning check. A partly struck item still counts. **(call)**
+- **Ending in "?"**: listed first under "Needs clarity", with a link to add detail in Notion. Still open. Next up takes clear to-dos first. **(call)** Removing the "?" puts it back in its group.
+- A new to-do has no priority yet, so it counts as "to sort".
 
 ## To-dos tab (view only)
 
 - Reads today's page. Done items show struck through. Nothing is written to Notion.
 - Groups: the page's own headings; without them, Work, Calls and messages, Money, Health, Learning, Errands, Other, chosen on the phone by keywords. **(call)**
-- Priority: tap the chip to go Set, P1, P2, P3. A to-do typed as "P1 ..." in Notion starts with it. **(call)** Kept on the phone, by Notion block ID.
+- **Priority can be set and changed at any time:** tap the chip and choose P1, P2, P3 or none. The same chip is on Next up and on the evening's still-open list.
+- A to-do typed as "P1 ..." in Notion starts with it; a priority changed in Notion later wins over one chosen in Focus. **(call)** Kept on the phone, by Notion block ID.
 - Filters All, Open, P1. "Focus on these" starts a session for a group. Refresh, and open today's page.
-- **Sort priorities:** one to-do at a time, an optional estimate (10, 20, 30 minutes, 1 hour) and P1, P2 or P3. Offered when a new plan has unsorted to-dos. A note, not a block, past three P1s. **(call)**
+- **Sort priorities:** one to-do at a time, an optional estimate (10, 20, 30 minutes, 1 hour) and P1, P2 or P3. Offered when a new plan has unsorted to-dos. A note, not a block, past three P1s. With nothing left unsorted, it can run again over all open ones. **(call)**
 - The last list is kept on the phone and shown offline with the time it was read.
 
 ## Sessions with a to-do
@@ -72,7 +82,7 @@ Keep the solid lavender. Darker secondary text in light mode, which is hard to r
 
 ## Limits
 
-- Notion is read only while Focus is open, so a reminder can mention something already ticked.
+- Notion is read only while Focus is open, so a reminder can mention something already ticked or struck, and miss something just added.
 - A to-do written before 9am unblocks only once Focus has seen it.
 - Priorities do not appear in Notion.
 

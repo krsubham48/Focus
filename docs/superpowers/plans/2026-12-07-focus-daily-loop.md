@@ -22,6 +22,7 @@
 - The two allowed-apps buttons keep red text.
 - One filled button per screen. Start is always reachable from Today.
 - Days are written `yyyy-MM-dd` in the Gregorian calendar, in the phone's time zone.
+- To-dos are added through the day and never deleted. Struck through means not needed; ending in "?" means it needs clarity. Priority can be changed at any time.
 - Commit after each task, ending with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Do not push.
 
 **Commands:** logic `cd FocusCore && swift test` (expect `Test run with N tests … passed`); build `scripts/test.sh` (expect `Build Succeeded`); screens `scripts/ui_test.sh [testName]` (expect `Test Succeeded`).
@@ -31,7 +32,7 @@
 1. A day page with columns, toggles or over 100 blocks: every to-do appears once, under the right heading (Task 1).
 2. Offline, rate-limited or a revoked key mid-day: the last list stays and no day gains or loses its unblock (Task 4).
 3. Midnight or a time-zone change with the app open: yesterday's list never shows or counts as today's (Task 4).
-4. A to-do edited or deleted after it was prioritised or chosen: Next up follows the current page (Task 4).
+4. A to-do edited, struck through or given a "?" after it was prioritised or chosen: Next up and priorities follow the current page (Tasks 2 and 4).
 5. A reminder action tapped while a session runs: nothing starts twice (Task 10).
 
 ---
@@ -48,13 +49,13 @@
 
 **Interfaces:**
 - Produces:
-  - `struct ToDoItem: Codable, Equatable, Identifiable, Sendable { let id: String; let text: String; let done: Bool; let heading: String? }`
+  - `struct ToDoItem: Codable, Equatable, Identifiable, Sendable { let id: String; let text: String; let done: Bool; let struck: Bool; let heading: String? }`
   - `struct DayPage: Codable, Equatable, Sendable { let day: String; let url: URL?; let items: [ToDoItem] }`
   - `enum DayRead: Equatable, Sendable { case page(DayPage), noEntry, failed(NotionResult) }`
   - `NotionClient.read(_ connection: NotionConnection, days: [String]) async -> [String: DayRead]`
-  - `NotionClient.check(_:day:)` keeps its signature and results, built on `read`.
+  - `NotionClient.check(_:day:)` keeps its signature, built on `read`; struck to-dos do not count as written.
 
-**Rules:** items are to-do blocks with non-blank text, in page order. A `heading_1/2/3` names the blocks after it; a toggle or toggle heading names what is inside it; columns, callouts and sub-tasks keep the current name. Entries from every database dated that day are joined; `url` is the first entry with items, else the first entry. One lookup per month and one request per database across all the days asked.
+**Rules:** items are to-do blocks with non-blank text, in page order. `struck` is true when every letter and digit is struck through (`annotations.strikethrough`, which may be absent); an unstruck leading P1, P2 or P3 tag is ignored. A `heading_1/2/3` names the blocks after it; a toggle or toggle heading names what is inside it; columns, callouts and sub-tasks keep the current name. Entries from every database dated that day are joined; `url` is the first entry with items, else the first entry. One lookup per month and one request per database across all the days asked.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -75,8 +76,25 @@ struct NotionDayTests {
                                   item("b", "Send it", done: true), item("c", "   ")]), query: entry)
         let read = await fake.client.read(connection, days: [day])
         #expect(read[day] == .page(DayPage(day: day, url: URL(string: "https://www.notion.so/page"), items: [
-            ToDoItem(id: "a", text: "Call the bank", done: false, heading: nil),
-            ToDoItem(id: "b", text: "Send it", done: true, heading: "Work")])))
+            ToDoItem(id: "a", text: "Call the bank", done: false, struck: false, heading: nil),
+            ToDoItem(id: "b", text: "Send it", done: true, struck: false, heading: "Work")])))
+    }
+
+    private func styled(_ id: String, _ parts: [(String, Bool)]) -> String {
+        let text = parts.map { #"{"plain_text":"\#($0.0)","annotations":{"strikethrough":\#($0.1)}}"# }.joined(separator: ",")
+        return #"{"id":"\#(id)","type":"to_do","has_children":false,"to_do":{"rich_text":[\#(text)],"checked":false}}"#
+    }
+
+    @Test func struckToDosAreReadAsStruck() async {
+        let fake = notion(blocks([styled("a", [("Old idea", true)]), styled("b", [("P1 ", false), ("Send it", true)]),
+                                  styled("c", [("Call ", false), ("Bob", true)])]), query: entry)
+        guard case .page(let page) = await fake.client.read(connection, days: [day])[day] else { Issue.record("no page"); return }
+        #expect(page.items.map(\.struck) == [true, true, false])
+    }
+
+    @Test func aDayOfOnlyStruckToDosIsNotWritten() async {
+        let fake = notion(blocks([styled("a", [("Old idea", true)])]), query: entry)
+        #expect(await fake.client.check(connection, day: day) == .noToDo)
     }
 
     @Test func aToggleNamesWhatIsInsideAndColumnsKeepTheName() async {
@@ -121,24 +139,27 @@ struct NotionDayTests {
 - Consumes: `ToDoItem` (Task 1).
 - Produces:
   - `enum Priority: Int, Codable, Comparable, CaseIterable, Sendable { case p1 = 1, p2, p3 }` with `label` "P1"…
-  - `struct ToDo: Equatable, Identifiable, Sendable { let id, title: String; let done: Bool; let priority: Priority?; let group: String }`
+  - `struct ToDo: Equatable, Identifiable, Sendable { let id, title: String; let done, dropped, unclear: Bool; let priority: Priority?; let group: String }`, with `isOpen` (neither done nor dropped)
+  - `struct PriorityMark: Codable, Equatable, Sendable { let level: Int; let typed: Int? }`: level 0 is "no priority"; `typed` is what the Notion text said when it was set
   - `enum ToDoFilter: String, CaseIterable, Sendable { case all, open, p1 }`
   - `ToDoList.typed(_ text: String) -> (priority: Priority?, title: String)`
   - `ToDoList.category(_ title: String) -> String` ("Work", "Calls and messages", "Money", "Health", "Learning", "Errands", "Other")
-  - `ToDoList.build(_ items: [ToDoItem], marks: [String: Int]) -> [ToDo]` (mark 0 means "no priority", overriding a typed one)
-  - `ToDoList.queue(_:) -> [ToDo]` (open, by priority then page order)
+  - `ToDoList.build(_ items: [ToDoItem], marks: [String: PriorityMark]) -> [ToDo]` (a mark beats the typed priority until the typed one changes)
+  - `ToDoList.queue(_:) -> [ToDo]` (open; clear before unclear; then priority, then page order)
   - `ToDoList.next(_ todos: [ToDo], chosen: String?) -> ToDo?` (`""` means no task)
   - `struct ToDoSection: Equatable, Identifiable, Sendable { let title: String; let todos: [ToDo] }`
-  - `ToDoList.groups(_ todos: [ToDo], filter: ToDoFilter) -> [ToDoSection]` (groups in first-appearance order; queue order, then done)
+  - `ToDoList.groups(_ todos: [ToDo], filter: ToDoFilter) -> [ToDoSection]` (open unclear ones under "Needs clarity", first; then groups in first-appearance order, each in queue order, then done, then dropped; `open` and `p1` leave done and dropped out)
 
-**Rules:** the group is the item's heading, else its category. The first word decides before any other word (call, reply, email, message → calls; pay, transfer → money; buy, order, pick, clean, repair → errands; read, study, learn, practice → learning; run, walk, exercise, meditate → health); then nouns anywhere.
+**Rules:** `dropped` is a struck item. `unclear` is an open one whose text ends in "?" or "？". The group is the item's heading, else its category. The first word decides before any other word (call, reply, email, message → calls; pay, transfer → money; buy, order, pick, clean, repair → errands; read, study, learn, practice → learning; run, walk, exercise, meditate → health); then nouns anywhere.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```swift
 struct ToDoListTests {
-    private func item(_ id: String, _ text: String, done: Bool = false, heading: String? = nil) -> ToDoItem {
-        ToDoItem(id: id, text: text, done: done, heading: heading)
+    private func item(
+        _ id: String, _ text: String, done: Bool = false, struck: Bool = false, heading: String? = nil
+    ) -> ToDoItem {
+        ToDoItem(id: id, text: text, done: done, struck: struck, heading: heading)
     }
 
     @Test(arguments: [("P1 Send it", 1, "Send it"), ("p2: Call", 2, "Call"), ("[P3] Read", 3, "Read")])
@@ -165,7 +186,7 @@ struct ToDoListTests {
     @Test func queueIsByPriorityThenPageAndAMarkWins() {
         let todos = ToDoList.build(
             [item("a", "One"), item("b", "P1 Two"), item("c", "Three"), item("d", "P2 Four", done: true), item("e", "P1 Five")],
-            marks: ["c": 2, "e": 0])
+            marks: ["c": PriorityMark(level: 2, typed: nil), "e": PriorityMark(level: 0, typed: 1)])
         #expect(ToDoList.queue(todos).map(\.id) == ["b", "c", "a", "e"])
         #expect(ToDoList.next(todos, chosen: nil)?.id == "b")
         #expect(ToDoList.next(todos, chosen: "a")?.id == "a")
@@ -181,6 +202,28 @@ struct ToDoListTests {
         #expect(all.map(\.title) == ["Calls and messages", "Launch"])
         #expect(all.map { $0.todos.map(\.id) } == [["a", "d"], ["c", "b"]])
         #expect(ToDoList.groups(todos, filter: .p1).map(\.title) == ["Launch"])
+    }
+
+    @Test func struckToDosAreOutOfTheWay() {
+        let todos = ToDoList.build([item("a", "P1 Old idea", struck: true), item("b", "Call mum")], marks: [:])
+        #expect(todos[0].dropped && !todos[0].isOpen)
+        #expect(ToDoList.queue(todos).map(\.id) == ["b"])
+        #expect(ToDoList.next(todos, chosen: "a")?.id == "b")
+        #expect(ToDoList.groups(todos, filter: .open).flatMap(\.todos).map(\.id) == ["b"])
+    }
+
+    @Test func questionsNeedClarityAndWaitTheirTurn() {
+        let todos = ToDoList.build(
+            [item("a", "P1 Which venue?"), item("b", "Call mum"), item("c", "Old plan?", done: true)], marks: [:])
+        #expect(todos.map(\.unclear) == [true, false, false])
+        #expect(ToDoList.queue(todos).map(\.id) == ["b", "a"])
+        #expect(ToDoList.groups(todos, filter: .all).map(\.title) == ["Needs clarity", "Calls and messages", "Other"])
+    }
+
+    @Test func aPriorityChangedInNotionBeatsAnOlderOne() {
+        let marks = ["a": PriorityMark(level: 3, typed: 2)]
+        #expect(ToDoList.build([item("a", "P2 Ship")], marks: marks)[0].priority == .p3)
+        #expect(ToDoList.build([item("a", "P1 Ship")], marks: marks)[0].priority == .p1)
     }
 }
 ```
@@ -262,8 +305,8 @@ and in `TodoGateTests`:
 - Consumes: Tasks 1–3.
 - Produces:
   - `NotionGate.read(days: [String]) async -> [String: DayRead]?` (nil when not connected), `day(_ offset: Int) -> String`, `rootURL: URL?` (`https://www.notion.so/<id>`)
-  - `struct DayCount: Codable, Equatable, Sendable { let done, total: Int }`
-  - `struct ToDoData: Codable, Equatable, Sendable { page: DayPage?; readAt, plannedAt: Date?; marks: [String: Int]; estimates: [String: Int]; chosen: String?; counts: [String: DayCount] }`, every field optional in the file
+  - `struct DayCount: Codable, Equatable, Sendable { let done, total: Int }` (struck to-dos left out)
+  - `struct ToDoData: Codable, Equatable, Sendable { page: DayPage?; readAt, plannedAt: Date?; marks: [String: PriorityMark]; estimates: [String: Int]; chosen: String?; counts: [String: DayCount] }`, every field optional in the file
   - `ToDoStore(url:)` with `read() throws` and `save(_:)`, behaving like `TodoStateStore`
   - `@MainActor @Observable final class ToDoBoard`, `init(store:notion:check:calendar:clock:)`:
     `todos: [ToDo]` (today's only), `next: ToDo?`, `readAt`, `plannedAt: Date?`, `problem: NotionResult?`, `isReading`, `tomorrowPlanned: Bool`, `todayURL`, `tomorrowURL: URL?`,
@@ -271,7 +314,8 @@ and in `TodoGateTests`:
 
 **Rules:**
 - `refresh` asks for today and tomorrow, and yesterday too on the first read of a new day. Without `force` it does nothing within 30 seconds of the last read, or while one is running.
-- Today with a to-do: `check.confirm(day:)`, and `plannedAt` set once. A confirmed today is never taken back.
+- Today with a to-do that is not struck: `check.confirm(day:)`, and `plannedAt` set once. A confirmed today is never taken back.
+- `setPriority` saves a `PriorityMark` with what the item's text says now.
 - Tomorrow with a to-do: confirm it. Read successfully with none: `check.unconfirm`.
 - A failed read keeps the last list and changes no day.
 - After a successful non-empty read, drop marks, estimates and `chosen` for IDs no longer there (`""` stays).
@@ -306,6 +350,10 @@ and in `TodoGateTests`:
 
 @Test func aDamagedFileIsLeftAlone() async
 // write "nonsense" to the store; refresh → file bytes unchanged
+
+@Test func toDosAddedAndStruckDuringTheDayShowAtTheNextRead() async
+// read "b", "c"; then "b" struck and "d" added; refresh(force: true)
+// expect: board.todos.map(\.id) == ["b","c","d"]; todos[0].dropped; count == DayCount(done: 0, total: 2); next?.id == "c"
 ```
 
 - [ ] **Step 2:** `swift test` — compile failure naming `ToDoBoard`.
@@ -376,12 +424,12 @@ and in `TodoGateTests`:
 
 **Files:**
 - Create: `Focus/Views/PriorityChip.swift`
-- Modify: `ToDosView.swift`, `AppEnvironment.swift` (`static let board`, file `todos.json` in Application Support, temporary in tests), `FocusApp.swift` and `RootView.swift` (refresh on becoming active), `NotionSetupView.swift` (after connecting: `todo.forget(from: today)`, `board.refresh(force: true)`), `SettingsView.swift` (after disconnecting: `board.clear()`), `Platform/NotionTransport.swift`
+- Modify: `ToDosView.swift`, `AppEnvironment.swift` (`static let board`, file `todos.json` in Application Support, temporary in tests), `FocusApp.swift` (`refresh(force: true)` every time the app comes back), `RootView.swift` (`refresh()` when it first shows), `NotionSetupView.swift` (after connecting: `todo.forget(from: today)`, `board.refresh(force: true)`), `SettingsView.swift` (after disconnecting: `board.clear()`), `Platform/NotionTransport.swift`
 - Test: `FlowUITests.swift`
 
 **Interfaces:**
 - Consumes: `ToDoBoard`, `ToDoList.groups`.
-- Produces: stand-in mode `list`: "Call the bank"; heading "Work"; "P1 Send the proposal", "Review the draft", "File notes" (done). Every day answers with this page.
+- Produces: stand-in mode `list`: "Call the bank", "Which venue?"; heading "Work"; "P1 Send the proposal", "Review the draft", "File notes" (done), "Old idea" (struck). Every day answers with this page.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -391,10 +439,16 @@ func testToDosAreListedByGroupAndTakeAPriority() {
     app.tabBars.buttons["To-dos"].tap()
     XCTAssertTrue(app.staticTexts["Send the proposal"].waitForExistence(timeout: 5))
     XCTAssertTrue(app.staticTexts["WORK"].exists)
-    XCTAssertTrue(app.staticTexts["1 of 4 done"].exists)
+    XCTAssertTrue(app.staticTexts["NEEDS CLARITY"].exists)
+    XCTAssertTrue(app.staticTexts["Not needed"].exists)
+    XCTAssertTrue(app.staticTexts["1 of 5 done"].exists)
     let chip = app.buttons["priority-Review the draft"]
     XCTAssertEqual(chip.label, "Set priority")
     chip.tap()
+    app.buttons["P2 · Should do"].tap()
+    XCTAssertEqual(chip.label, "P2")
+    chip.tap()
+    app.buttons["P1 · Must do today"].tap()
     XCTAssertEqual(chip.label, "P1")
     app.buttons["filter-p1"].tap()
     XCTAssertFalse(app.staticTexts["Call the bank"].exists)
@@ -403,7 +457,7 @@ func testToDosAreListedByGroupAndTakeAPriority() {
 ```
 
 - [ ] **Step 2:** `scripts/ui_test.sh testToDosAreListedByGroupAndTakeAPriority` — fails.
-- [ ] **Step 3:** Implement as on the design canvas: progress line and bar, "Read at h:mm", filters, groups headed by the title in capitals (the text itself uppercased) with "Focus on these" (starts `lastMinutes` with the group's name), chips cycling Set → P1 → P2 → P3, pull to refresh, refresh and open-today buttons. Rows keep their places while chips are tapped and re-order when the tab is next opened. States: not connected, reading, no to-do today, offline (list plus the message).
+- [ ] **Step 3:** Implement as on the design canvas: progress line and bar, "Read at h:mm", filters, groups headed by the title in capitals (the text itself uppercased) with "Focus on these" (starts `lastMinutes` with the group's name), pull to refresh, refresh and open-today buttons. `PriorityChip` is a menu: "P1 · Must do today", "P2 · Should do", "P3 · If there's time", "No priority". "Needs clarity" has "Add detail in Notion" in place of focus. Dropped rows are struck, dimmed and marked "Not needed", with no chip. Rows keep their places while priorities change and re-order when the tab is next opened. States: not connected, reading, no to-do today, offline (list plus the message).
 - [ ] **Step 4:** `scripts/ui_test.sh` — pass.
 - [ ] **Step 5:** Commit `feat: To-dos tab`.
 
@@ -451,7 +505,7 @@ func testNextUpStartsASessionForThatToDo() {
 ```
 
 - [ ] **Step 2:** Run both — fail.
-- [ ] **Step 3:** Implement. `planNeeded` is blocking ready and `todo.isPending`. With Notion the card has "Open today in Notion" (filled), "Check again" (`todo-check`), status "Checked h:mm. No to-do yet." and, on a fault, the message and `todo-pin` (`confirm(planned: false)`); Start below is pale. Without Notion the card is as now. In `work`: three tiles, Next up with Change (menu of open to-dos and "No task"), lengths preselected from the estimate until the user taps one, Start, "Then: …". Without Notion: no tiles or Next up; today's line stays. `wrapUp` shows the `work` screen until Task 12.
+- [ ] **Step 3:** Implement. `planNeeded` is blocking ready and `todo.isPending`. With Notion the card has "Open today in Notion" (filled), "Check again" (`todo-check`), status "Checked h:mm. No to-do yet." and, on a fault, the message and `todo-pin` (`confirm(planned: false)`); Start below is pale. Without Notion the card is as now. In `work`: three tiles, Next up with its `PriorityChip` and Change (menu of open to-dos and "No task"), lengths preselected from the estimate until the user taps one, Start, "Then: …". Without Notion: no tiles or Next up; today's line stays. `wrapUp` shows the `work` screen until Task 12.
 - [ ] **Step 4:** `swift test`, `scripts/ui_test.sh` — pass.
 - [ ] **Step 5:** Commit `feat: Today shows what to do next`.
 
@@ -474,17 +528,19 @@ func testSortingGivesEachToDoAPriority() {
     let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list"])
     app.tabBars.buttons["To-dos"].tap()
     app.buttons["sort"].tap()
-    XCTAssertTrue(app.staticTexts["1 of 2"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 5))
     app.buttons["time-20"].tap()
     app.buttons["sort-p2"].tap()
-    XCTAssertTrue(app.staticTexts["2 of 2"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["2 of 3"].waitForExistence(timeout: 5))
     app.buttons["sort-p1"].tap()
+    XCTAssertTrue(app.staticTexts["3 of 3"].waitForExistence(timeout: 5))
+    app.buttons["sort-skip"].tap()
     XCTAssertTrue(app.staticTexts["All sorted"].waitForExistence(timeout: 5))
 }
 ```
 
 - [ ] **Step 2:** Run it — fails.
-- [ ] **Step 3:** Implement: the open to-dos with no priority when the sheet opens, one at a time; estimates 10, 20, 30, 60; Skip leaves it unsorted. Footer "Up to three P1s keeps a day doable.", or "That's N P1s. Three is plenty for one day." past three. Entry points: the button on To-dos, and a row on Today while anything is unsorted.
+- [ ] **Step 3:** Implement: the open to-dos with no priority when the sheet opens (all open ones when none is unsorted), one at a time in queue order; estimates 10, 20, 30, 60; Skip leaves it unsorted. Footer "Up to three P1s keeps a day doable.", or "That's N P1s. Three is plenty for one day." past three. Entry points: the button on To-dos, and a row on Today while anything is unsorted.
 - [ ] **Step 4:** `scripts/ui_test.sh` — pass.
 - [ ] **Step 5:** Commit `feat: sort priorities one at a time`.
 
@@ -572,13 +628,13 @@ func countsPlannedDaysInARow(planned: [String], expected: Int) {
 func testTheEveningWrapsUpAndStillStarts() {
     let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list", "FOCUS_UITEST_HOUR": "21"])
     XCTAssertTrue(app.buttons["open-tomorrow"].waitForExistence(timeout: 5))
-    XCTAssertTrue(app.staticTexts["1 of 4 done"].exists)
+    XCTAssertTrue(app.staticTexts["1 of 5 done"].exists)
     XCTAssertTrue(app.buttons["start"].exists)
     snapshot("wrapup")
 }
 ```
 
 - [ ] **Step 2:** Run it — fails.
-- [ ] **Step 3:** Implement the wrap-up (totals, still open, "Open tomorrow in Notion" filled, whether tomorrow is planned; lengths and a pale Start below). Replace `.secondary` with `Color.muted`.
+- [ ] **Step 3:** Implement the wrap-up (totals, still open with their `PriorityChip`s, "Open tomorrow in Notion" filled, whether tomorrow is planned; lengths and a pale Start below). Replace `.secondary` with `Color.muted`.
 - [ ] **Step 4:** `scripts/test.sh`, `scripts/ui_test.sh` in light and dark; look at the screenshots.
-- [ ] **Step 5:** In the store-readiness task of `2026-12-01-focus-1.0.md`, add that the privacy page covers the to-dos, priorities and counts kept on the phone. README: the new tabs, what is kept on the phone. Device checks: to-dos match the real page; a to-do written the night before means no 9am block; each reminder arrives and "Focus 30 min" starts; the shield and Lock Screen show the to-do. Commit `feat: evening wrap-up and readable text`, install on the iPhone.
+- [ ] **Step 5:** In the store-readiness task of `2026-12-01-focus-1.0.md`, add that the privacy page covers the to-dos, priorities and counts kept on the phone. README: the new tabs, what is kept on the phone. Device checks: to-dos match the real page; adding and striking one in Notion shows on coming back; one ending in "?" sits under Needs clarity; a to-do written the night before means no 9am block; each reminder arrives and "Focus 30 min" starts; the shield and Lock Screen show the to-do. Commit `feat: evening wrap-up and readable text`, install on the iPhone.
