@@ -55,10 +55,7 @@ public final class NotionGate {
         isConnected = false
     }
 
-    /// The date as Notion writes it, in the phone's time zone.
     private var today: String {
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = calendar.timeZone
-        return TodoRules.day(clock(), calendar: gregorian)
+        TodoRules.day(clock(), calendar: calendar)
     }
 }

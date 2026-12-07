@@ -1,14 +1,49 @@
 import Foundation
 import Observation
 
-/// The morning to-do check: whether it is on, and the last day it was confirmed.
+/// The morning to-do check: whether it is on, and which days are not to be blocked.
 public struct TodoState: Codable, Equatable, Sendable {
-    public var enabled: Bool
-    public var confirmedDay: String?
+    /// More than a year, for the streak.
+    private static let kept = 400
 
-    public init(enabled: Bool = true, confirmedDay: String? = nil) {
+    public var enabled: Bool
+    /// Days that are not blocked, oldest first.
+    public private(set) var confirmedDays: [String]
+    /// Days with a plan of the user's own, not one passed with the PIN. Oldest first.
+    public private(set) var plannedDays: [String]
+
+    public init(enabled: Bool = true, confirmedDays: [String] = [], plannedDays: [String] = []) {
         self.enabled = enabled
-        self.confirmedDay = confirmedDay
+        self.confirmedDays = confirmedDays
+        self.plannedDays = plannedDays
+    }
+
+    private enum CodingKeys: String, CodingKey { case enabled, confirmedDays, plannedDays }
+    /// Written by the first version of the check, which kept only one day.
+    private enum EarlierKeys: String, CodingKey { case confirmedDay }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        let earlier = try decoder.container(keyedBy: EarlierKeys.self)
+            .decodeIfPresent(String.self, forKey: .confirmedDay).map { [$0] } ?? []
+        enabled = try values.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        confirmedDays = try values.decodeIfPresent([String].self, forKey: .confirmedDays) ?? earlier
+        plannedDays = try values.decodeIfPresent([String].self, forKey: .plannedDays) ?? earlier
+    }
+
+    mutating func add(_ day: String, planned: Bool) {
+        confirmedDays = Self.adding(day, to: confirmedDays)
+        if planned { plannedDays = Self.adding(day, to: plannedDays) }
+    }
+
+    mutating func remove(where unwanted: (String) -> Bool) {
+        confirmedDays.removeAll(where: unwanted)
+        plannedDays.removeAll(where: unwanted)
+    }
+
+    /// Dates written year first sort in the order they happen.
+    private static func adding(_ day: String, to days: [String]) -> [String] {
+        days.contains(day) ? days : Array((days + [day]).sorted().suffix(kept))
     }
 }
 
@@ -43,13 +78,16 @@ public enum TodoRules {
     /// The system may call a moment early.
     private static let tolerance: TimeInterval = 5
 
+    /// The date in the ordinary calendar, as Notion writes it, whatever the phone is set to.
     public static func day(_ date: Date, calendar: Calendar) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let parts = gregorian.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
     public static func isPending(now: Date, state: TodoState, calendar: Calendar) -> Bool {
-        state.enabled && state.confirmedDay != day(now, calendar: calendar)
+        state.enabled && !state.confirmedDays.contains(day(now, calendar: calendar))
     }
 
     public static func shouldBlock(now: Date, state: TodoState, calendar: Calendar) -> Bool {
@@ -79,6 +117,8 @@ public final class TodoGate {
     public private(set) var isPending = false
     /// Pending, and late enough that other apps are blocked.
     public private(set) var isLocked = false
+    /// Days with a plan, oldest first.
+    public private(set) var plannedDays: [String] = []
 
     @ObservationIgnored private let store: TodoStateStore
     @ObservationIgnored private let platform: any DayGating
@@ -109,8 +149,19 @@ public final class TodoGate {
         platform.setBlocked(isLocked)
     }
 
-    public func confirm() {
-        change { $0.confirmedDay = TodoRules.day(clock(), calendar: calendar) }
+    /// Today unless another day is given. `planned` is false when the PIN stood in for a plan.
+    public func confirm(day: String? = nil, planned: Bool = true) {
+        let day = day ?? TodoRules.day(clock(), calendar: calendar)
+        change { $0.add(day, planned: planned) }
+    }
+
+    public func unconfirm(_ day: String) {
+        change { $0.remove { $0 == day } }
+    }
+
+    /// Drops that day and every later one, so they have to be confirmed again.
+    public func forget(from day: String) {
+        change { $0.remove { $0 >= day } }
     }
 
     public func setEnabled(_ enabled: Bool) {
@@ -120,8 +171,9 @@ public final class TodoGate {
     private func change(_ edit: (inout TodoState) -> Void) {
         // An unreadable file is left alone rather than overwritten.
         guard var state = try? store.read() else { return }
+        let before = state
         edit(&state)
-        guard (try? store.save(state)) != nil else { return }
+        guard state != before, (try? store.save(state)) != nil else { return }
         refresh()
     }
 
@@ -134,6 +186,7 @@ public final class TodoGate {
         if isEnabled != state.enabled { isEnabled = state.enabled }
         if isPending != pending { isPending = pending }
         if isLocked != locked { isLocked = locked }
+        if plannedDays != state.plannedDays { plannedDays = state.plannedDays }
         return state
     }
 }

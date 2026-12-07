@@ -29,7 +29,7 @@ struct TodoRulesTests {
     }
 
     @Test func confirmingCountsForThatDayOnly() {
-        let state = TodoState(confirmedDay: TodoRules.day(at(7), calendar: calendar))
+        let state = TodoState(confirmedDays: [TodoRules.day(at(7), calendar: calendar)])
         #expect(!TodoRules.shouldBlock(now: at(10), state: state, calendar: calendar))
         #expect(TodoRules.shouldBlock(now: at(10, day: 8), state: state, calendar: calendar))
     }
@@ -40,9 +40,9 @@ struct TodoRulesTests {
 
     @Test func theCheckIsOnUntilSwitchedOffAndSurvivesSaving() throws {
         let store = temporaryStore()
-        #expect(try store.read() == TodoState(enabled: true, confirmedDay: nil))
-        try store.save(TodoState(enabled: false, confirmedDay: "2026-12-07"))
-        #expect(try store.read() == TodoState(enabled: false, confirmedDay: "2026-12-07"))
+        #expect(try store.read() == TodoState(enabled: true))
+        try store.save(TodoState(enabled: false, confirmedDays: ["2026-12-07"]))
+        #expect(try store.read() == TodoState(enabled: false, confirmedDays: ["2026-12-07"]))
     }
 
     @Test func aDamagedFileIsAnErrorNotAFreshState() throws {
@@ -50,6 +50,21 @@ struct TodoRulesTests {
         try store.save(TodoState())
         try Data("nonsense".utf8).write(to: store.url)
         #expect(throws: (any Error).self) { try store.read() }
+    }
+}
+
+struct PlannedDayTests {
+    @Test func anOlderFileKeepsItsConfirmedDay() throws {
+        let store = temporaryStore()
+        try store.save(TodoState())
+        try Data(#"{"enabled":true,"confirmedDay":"2026-12-07"}"#.utf8).write(to: store.url)
+        #expect(try store.read() == TodoState(confirmedDays: ["2026-12-07"], plannedDays: ["2026-12-07"]))
+    }
+
+    @Test func daysAreOrdinaryOnesWhateverThePhoneUses() {
+        var buddhist = Calendar(identifier: .buddhist)
+        buddhist.timeZone = calendar.timeZone
+        #expect(TodoRules.day(at(10), calendar: buddhist) == "2026-12-07")
     }
 }
 
@@ -88,7 +103,7 @@ private final class Clock: @unchecked Sendable {
         gate.confirm()
         #expect(!gate.isLocked && !gate.isPending)
         #expect(platform.blocked.last == false)
-        #expect(try store.read().confirmedDay == "2026-12-07")
+        #expect(try store.read().confirmedDays == ["2026-12-07"])
     }
 
     @Test func switchingOffRemovesTheScheduleAndUnblocks() throws {
@@ -121,5 +136,32 @@ private final class Clock: @unchecked Sendable {
         gate.refresh()
         #expect(platform.blocked.isEmpty && platform.scheduled == nil)
         #expect(!gate.isPending)
+    }
+
+    @Test func confirmingTomorrowLeavesTodayOpen() {
+        let gate = gate()
+        gate.refresh()
+        gate.confirm(day: "2026-12-08")
+        #expect(gate.isPending)
+        clock.now = at(10, day: 8)
+        gate.refresh()
+        #expect(!gate.isPending)
+        gate.unconfirm("2026-12-08")
+        #expect(gate.isPending)
+    }
+
+    @Test func thePINUnblocksWithoutCountingAsAPlan() {
+        let gate = gate()
+        gate.refresh()
+        gate.confirm(planned: false)
+        #expect(!gate.isPending && gate.plannedDays.isEmpty)
+    }
+
+    @Test func forgettingReopensTodayAndKeepsEarlierDays() throws {
+        try store.save(TodoState(confirmedDays: ["2026-12-06", "2026-12-07"], plannedDays: ["2026-12-06", "2026-12-07"]))
+        let gate = gate()
+        gate.refresh()
+        gate.forget(from: "2026-12-07")
+        #expect(gate.isPending && gate.plannedDays == ["2026-12-06"])
     }
 }
