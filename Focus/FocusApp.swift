@@ -13,6 +13,8 @@ struct FocusApp: App {
                 case .active:
                     model.becameActive()
                     AppEnvironment.todo.refresh()
+                    // Forced: the list may have changed in Notion while Focus was away.
+                    Task { await AppEnvironment.board.refresh(force: true) }
                 case .background:
                     model.enteredBackground(hasActiveCall: AppEnvironment.watcher.hasActiveCall)
                     if model.session != nil {

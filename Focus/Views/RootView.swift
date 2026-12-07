@@ -8,10 +8,12 @@ struct RootView: View {
     var body: some View {
         content
             .lavenderBackground()
+            .task { await AppEnvironment.board.refresh() }
             .task {
                 while !Task.isCancelled {
                     model.tick()
                     AppEnvironment.todo.tick()
+                    AppEnvironment.board.tick()
                     try? await Task.sleep(for: .milliseconds(500))
                 }
             }

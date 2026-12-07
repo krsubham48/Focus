@@ -178,9 +178,9 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Plan your day"].exists)
     }
 
-    func testWithNotionAWrittenToDoRemovesTheCard() {
+    func testWithNotionAWrittenToDoRemovesTheCardByItself() {
         let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on", "FOCUS_UITEST_NOTION": "ready"])
-        app.buttons["todo-confirm"].tap()
+        XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Plan your day"].waitForNonExistence(timeout: 5))
     }
 
@@ -209,6 +209,28 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForExistence(timeout: 5))
         type("1234567890", in: app)
         XCTAssertTrue(app.buttons["notion-connect"].waitForExistence(timeout: 10))
+    }
+
+    func testToDosAreListedByGroupAndTakeAPriority() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list"])
+        app.tabBars.buttons["To-dos"].tap()
+        XCTAssertTrue(app.staticTexts["Send the proposal"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["WORK"].exists)
+        XCTAssertTrue(app.staticTexts["NEEDS CLARITY"].exists)
+        XCTAssertTrue(app.staticTexts["Not needed"].exists)
+        XCTAssertTrue(app.staticTexts["1 of 5 done"].exists)
+        let chip = app.buttons["priority-Review the draft"]
+        XCTAssertEqual(chip.label, "Set priority")
+        chip.tap()
+        app.buttons["P2 · Should do"].tap()
+        XCTAssertEqual(chip.label, "P2")
+        chip.tap()
+        app.buttons["P1 · Must do today"].tap()
+        XCTAssertEqual(chip.label, "P1")
+        snapshot("todos")
+        app.buttons["filter-p1"].tap()
+        XCTAssertFalse(app.staticTexts["Call the bank"].exists)
+        XCTAssertTrue(app.staticTexts["Review the draft"].exists)
     }
 
     private func type(_ digits: String, in app: XCUIApplication) {

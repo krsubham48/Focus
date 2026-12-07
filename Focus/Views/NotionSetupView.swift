@@ -42,7 +42,12 @@ struct NotionSetupView: View {
                         Task {
                             problem = await gate.connect(key: key, link: link)
                             checking = false
-                            if problem == nil { dismiss() }
+                            if problem == nil {
+                                // A tap on the old button no longer counts: Notion is asked instead.
+                                AppEnvironment.todo.forget(from: TodoRules.day(.now, calendar: .current))
+                                Task { await AppEnvironment.board.refresh(force: true) }
+                                dismiss()
+                            }
                         }
                     }
                     .disabled(checking)

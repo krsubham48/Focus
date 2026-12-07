@@ -119,7 +119,10 @@ struct SettingsView: View {
                 PINSheet { AppEnvironment.todo.setEnabled(false) }
             }
             .sheet(isPresented: $disconnecting) {
-                PINSheet { AppEnvironment.notion.disconnect() }
+                PINSheet {
+                    AppEnvironment.notion.disconnect()
+                    AppEnvironment.board.clear()
+                }
             }
             .sheet(isPresented: $connecting) {
                 NotionSetupView(gate: AppEnvironment.notion)

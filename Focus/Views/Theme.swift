@@ -6,6 +6,17 @@ extension Color {
     /// Behind white text. The accent colour is too pale for that in dark mode.
     static let fill = Color("Fill")
     static let backdrop = Color("Background")
+
+    /// For colours used in one place only, with light and dark values.
+    static func adapting(light: Int, dark: Int) -> Color {
+        Color(
+            uiColor: UIColor { traits in
+                let hex = traits.userInterfaceStyle == .dark ? dark : light
+                return UIColor(
+                    red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+                    blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+            })
+    }
 }
 
 extension View {

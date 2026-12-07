@@ -60,6 +60,19 @@ final class TestClock: @unchecked Sendable {
         #expect(model.completedSession?.task == "Send the proposal")
     }
 
+    @Test func aNotionPageOpensInTheAppFirst() async {
+        opener.openable = ["notion://www.notion.so/page"]
+        let model = makeModel()
+        await model.openNotion(URL(string: "https://www.notion.so/page"))
+        #expect(opener.attempts == ["notion://www.notion.so/page"] && model.openFailureMessage == nil)
+    }
+
+    @Test func withoutAPageNotionItselfOpens() async {
+        let model = makeModel()
+        await model.openNotion(nil)
+        #expect(opener.attempts == ["notion://"] && model.openFailureMessage == "Notion isn't installed.")
+    }
+
     @Test func aSessionSavedBeforeToDosStillLoads() throws {
         let old = #"{"active":{"id":"00000000-0000-0000-0000-000000000001","startedAt":800000000,"endsAt":800001200,"plannedMinutes":20},"onboarded":true}"#
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

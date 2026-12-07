@@ -126,6 +126,22 @@ public final class FocusModel {
         openFailureMessage = app.failureMessage
     }
 
+    /// A page in the Notion app, falling back to its web link and then the app itself.
+    public func openNotion(_ page: URL?) async {
+        leavingForQuickApp = true
+        openFailureMessage = nil
+        var links: [URL] = []
+        if let page {
+            let inApp = URL(string: page.absoluteString.replacingOccurrences(of: "https://", with: "notion://"))
+            links = [inApp, page].compactMap { $0 }
+        }
+        for url in links + QuickApp.notion.urls {
+            if await opener.open(url) { return }
+        }
+        leavingForQuickApp = false
+        openFailureMessage = QuickApp.notion.failureMessage
+    }
+
     /// A call started from the dialer in Focus. Leaving for it is expected, so no reminders.
     public func call(_ number: String) async {
         guard let url = Dialer.url(for: number) else { return }

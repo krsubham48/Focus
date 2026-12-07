@@ -45,6 +45,19 @@ enum AppEnvironment {
         return NotionGate(vault: NotionVault(store: KeychainStore(account: "notion")), client: .live)
     }
 
+    static let board = makeBoard()
+
+    private static func makeBoard() -> ToDoBoard {
+        var url = URL.applicationSupportDirectory.appending(path: "todos.json")
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["FOCUS_UITEST"] == "1" {
+            url = URL.temporaryDirectory.appending(path: "todos-uitest.json")
+            try? FileManager.default.removeItem(at: url)
+        }
+        #endif
+        return ToDoBoard(store: ToDoStore(url: url), notion: notion, check: todo)
+    }
+
     private static func makeBlockingSetup() -> any BlockingSetup {
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment

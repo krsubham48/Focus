@@ -10,7 +10,8 @@ extension NotionClient {
     }
 
     #if DEBUG
-    /// Screen tests never touch the network: "unreachable", "noToDo", or anything else for a written to-do.
+    /// Screen tests never touch the network: "unreachable", "noToDo", "list" for a varied page,
+    /// or anything else for one written to-do. Every date answers alike.
     static func standIn(_ mode: String?) -> NotionClient {
         NotionClient { request in
             if mode == "unreachable" { throw URLError(.notConnectedToInternet) }
@@ -19,13 +20,33 @@ extension NotionClient {
                 if path.contains("/databases/") {
                     #"{"data_sources":[{"id":"source"}]}"#
                 } else if path.hasSuffix("/query") {
-                    #"{"results":[{"id":"page"}]}"#
-                } else if mode == "noToDo" {
-                    #"{"results":[],"has_more":false}"#
+                    #"{"results":[{"id":"page","url":"https://www.notion.so/page"}]}"#
                 } else {
-                    #"{"results":[{"id":"t","type":"to_do","has_children":false,"to_do":{"rich_text":[{"plain_text":"x"}]}}],"has_more":false}"#
+                    #"{"results":[\#(standInBlocks(mode))],"has_more":false}"#
                 }
             return (Data(body.utf8), 200)
+        }
+    }
+
+    private static func standInBlocks(_ mode: String?) -> String {
+        func toDo(_ id: String, _ text: String, done: Bool = false, struck: Bool = false) -> String {
+            let style = #"{"strikethrough":\#(struck)}"#
+            let written = #"{"plain_text":"\#(text)","annotations":\#(style)}"#
+            return #"{"id":"\#(id)","type":"to_do","has_children":false,"to_do":{"rich_text":[\#(written)],"checked":\#(done)}}"#
+        }
+        switch mode {
+        case "noToDo":
+            return ""
+        case "list":
+            let heading =
+                #"{"id":"h","type":"heading_2","has_children":false,"heading_2":{"rich_text":[{"plain_text":"Work"}]}}"#
+            return [
+                toDo("a", "Call the bank"), toDo("b", "Which venue?"), heading,
+                toDo("c", "P1 Send the proposal"), toDo("d", "Review the draft"),
+                toDo("e", "File notes", done: true), toDo("f", "Old idea", struck: true),
+            ].joined(separator: ",")
+        default:
+            return toDo("t", "x")
         }
     }
     #endif
