@@ -3,7 +3,8 @@ import SwiftUI
 
 struct TodayView: View {
     let model: FocusModel
-    @State private var minutes: Int
+    /// A length tapped here. Until then the to-do's estimate, or the last length, is offered.
+    @State private var picked: Int?
     @State private var choosingCustom = false
     @State private var remindersDenied = false
     @State private var settingUpBlocking = false
@@ -12,19 +13,24 @@ struct TodayView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(model: FocusModel) {
-        self.model = model
-        _minutes = State(initialValue: model.data.lastMinutes)
-    }
-
+    private var board: ToDoBoard { AppEnvironment.board }
+    private var next: ToDo? { AppEnvironment.notion.isConnected ? board.next : nil }
+    private var minutes: Int { picked ?? next.flatMap { board.estimate(for: $0.id) } ?? model.data.lastMinutes }
     private var isCustom: Bool { !SessionRules.presets.contains(minutes) }
+
+    private var planNeeded: Bool { AppEnvironment.blockingSetup.isReady && AppEnvironment.todo.isPending }
+    private var showsToDos: Bool { !planNeeded && AppEnvironment.notion.isConnected && !board.todos.isEmpty }
 
     private var startTitle: String {
         "Start " + (minutes < 60 ? FocusText.minutes(minutes) : FocusText.shortDuration(minutes))
     }
 
+    private var todayStats: DayStats {
+        Stats.day(.now, history: model.data.history, calendar: .current)
+    }
+
     private var todayText: String {
-        let today = Stats.day(.now, history: model.data.history, calendar: .current)
+        let today = todayStats
         guard today.completed > 0 else { return "Today: no sessions yet" }
         return "Today: \(FocusText.sessions(today.completed)) · \(FocusText.shortDuration(today.focusMinutes))"
     }
@@ -39,67 +45,26 @@ struct TodayView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    if remindersDenied {
-                        HStack {
-                            Text("Reminders are off.")
-                            Spacer()
-                            Button("Turn on") {
-                                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-                                    openURL(url)
-                                }
-                            }
-                            .frame(minHeight: 44)
-                        }
-                        .padding(.horizontal)
-                        .background(Color.card, in: RoundedRectangle(cornerRadius: 14))
-                    }
-                    if !AppEnvironment.blockingSetup.isReady {
-                        HStack {
-                            Text("Blocking is off.")
-                            Spacer()
-                            Button("Turn on") { settingUpBlocking = true }
-                                .frame(minHeight: 44)
-                                .accessibilityIdentifier("blocking-turn-on")
-                        }
-                        .padding(.horizontal)
-                        .background(Color.card, in: RoundedRectangle(cornerRadius: 14))
-                    }
-                    if AppEnvironment.blockingSetup.isReady && AppEnvironment.todo.isPending {
+                VStack(alignment: .leading, spacing: 16) {
+                    banners
+                    if planNeeded {
                         TodoCard(model: model, gate: AppEnvironment.todo)
+                        Text("Or focus right away").font(.headline)
+                    } else if showsToDos {
+                        tiles
+                        NextUpCard(board: board)
+                    } else {
+                        Text("How long?").font(.title3.weight(.medium))
                     }
-                    Text("How long?").font(.title3.weight(.medium))
-                    LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(SessionRules.presets, id: \.self) { preset in
-                            LengthButton(title: SessionRules.presetLabel(preset), selected: minutes == preset) {
-                                minutes = preset
-                            }
-                            .accessibilityIdentifier("preset-\(preset)")
-                        }
-                        LengthButton(
-                            title: isCustom ? FocusText.shortDuration(minutes) : "Custom", selected: isCustom
-                        ) {
-                            choosingCustom = true
-                        }
-                        .accessibilityIdentifier("preset-custom")
+                    lengths
+                    start
+                    if showsToDos {
+                        then
+                    } else {
+                        Text(todayText)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
                     }
-                    Button {
-                        Task {
-                            await model.requestReminderPermission()
-                            try? model.start(minutes: minutes)
-                        }
-                    } label: {
-                        Text(startTitle)
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.pill)
-                    .accessibilityIdentifier("start")
-                    .padding(.top, 12)
-                    Text(todayText)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
                 }
                 .padding()
             }
@@ -118,6 +83,7 @@ struct TodayView: View {
                 AppEnvironment.blockingSetup.refresh()
                 AppEnvironment.todo.refresh()
                 remindersDenied = await NotificationStatus.current() == .denied
+                await board.refresh()
             }
             .sheet(isPresented: $settingUpBlocking) {
                 BlockingSetupView(setup: AppEnvironment.blockingSetup) {
@@ -126,9 +92,103 @@ struct TodayView: View {
                 }
             }
             .sheet(isPresented: $choosingCustom) {
-                CustomDurationSheet(minutes: $minutes)
+                CustomDurationSheet(minutes: Binding(get: { minutes }, set: { picked = $0 }))
                     .presentationDetents([.medium])
             }
+            // A new to-do brings its own length.
+            .onChange(of: next?.id) { picked = nil }
+        }
+    }
+
+    @ViewBuilder private var banners: some View {
+        if remindersDenied {
+            banner("Reminders are off.", id: "reminders-turn-on") {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                    openURL(url)
+                }
+            }
+        }
+        if !AppEnvironment.blockingSetup.isReady {
+            banner("Blocking is off.", id: "blocking-turn-on") { settingUpBlocking = true }
+        }
+    }
+
+    private func banner(_ message: String, id: String, action: @escaping () -> Void) -> some View {
+        HStack {
+            Text(message)
+            Spacer()
+            Button("Turn on", action: action)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier(id)
+        }
+        .padding(.horizontal)
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var tiles: some View {
+        let counted = board.todos.filter { !$0.dropped }
+        return HStack(spacing: 10) {
+            tile(board.plannedAt?.formatted(date: .omitted, time: .shortened) ?? "–", "Planned")
+            tile(FocusText.shortDuration(todayStats.focusMinutes), "Focused")
+            tile("\(counted.filter(\.done).count) of \(counted.count)", "To-dos done")
+        }
+    }
+
+    private func tile(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var lengths: some View {
+        LazyVGrid(columns: columns, spacing: 12) {
+            ForEach(SessionRules.presets, id: \.self) { preset in
+                LengthButton(title: SessionRules.presetLabel(preset), selected: minutes == preset) {
+                    picked = preset
+                }
+                .accessibilityIdentifier("preset-\(preset)")
+            }
+            LengthButton(title: isCustom ? FocusText.shortDuration(minutes) : "Custom", selected: isCustom) {
+                choosingCustom = true
+            }
+            .accessibilityIdentifier("preset-custom")
+        }
+    }
+
+    /// Pale while the card above has the main button.
+    private var start: some View {
+        Button {
+            let (length, task) = (minutes, next?.title)
+            Task {
+                await model.requestReminderPermission()
+                try? model.start(minutes: length, task: task)
+            }
+        } label: {
+            Text(startTitle)
+                .font(.headline)
+                .foregroundStyle(planNeeded ? Color.accentColor : Color.white)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(PillButtonStyle(pale: planNeeded))
+        .accessibilityIdentifier("start")
+    }
+
+    @ViewBuilder private var then: some View {
+        let later = ToDoList.queue(board.todos).filter { $0.id != next?.id }.prefix(2).map(\.title)
+        if !later.isEmpty {
+            Text("Then: \(later.joined(separator: ", "))")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
         }
     }
 }

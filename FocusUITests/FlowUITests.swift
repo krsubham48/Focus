@@ -170,12 +170,13 @@ final class FlowUITests: XCTestCase {
 
     func testWithNotionAMissingToDoKeepsTheCard() {
         let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on", "FOCUS_UITEST_NOTION": "noToDo"])
-        app.buttons["todo-confirm"].tap()
-        let message = app.staticTexts["Today's entry has no to-do yet. Add at least one in the page."]
-        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["todo-check"].waitForExistence(timeout: 5))
+        let status = app.staticTexts["todo-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 5))
+        XCTAssertTrue(status.label.hasSuffix("No to-do yet."), status.label)
         XCTAssertFalse(app.buttons["todo-pin"].exists)
+        XCTAssertFalse(app.buttons["todo-confirm"].exists)
         snapshot("todo-missing")
-        XCTAssertTrue(app.staticTexts["Plan your day"].exists)
     }
 
     func testWithNotionAWrittenToDoRemovesTheCardByItself() {
@@ -186,12 +187,23 @@ final class FlowUITests: XCTestCase {
 
     func testWhenNotionCannotBeReachedThePINUnblocks() {
         let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on", "FOCUS_UITEST_NOTION": "unreachable"])
-        app.buttons["todo-confirm"].tap()
         XCTAssertTrue(app.buttons["todo-pin"].waitForExistence(timeout: 5))
         app.buttons["todo-pin"].tap()
         XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForExistence(timeout: 5))
         type("1234567890", in: app)
         XCTAssertTrue(app.staticTexts["Plan your day"].waitForNonExistence(timeout: 10))
+    }
+
+    func testNextUpStartsASessionForThatToDo() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list", "FOCUS_SECONDS_PER_MINUTE": "3"])
+        XCTAssertTrue(app.staticTexts["next-title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["next-title"].label, "Send the proposal")
+        XCTAssertTrue(app.staticTexts["Then: Call the bank, Review the draft"].exists)
+        snapshot("today")
+        app.buttons["preset-1"].tap()
+        app.buttons["start"].tap()
+        XCTAssertEqual(app.staticTexts["countdown-task"].label, "Send the proposal")
+        XCTAssertTrue(app.staticTexts["Done. 1 minute on Send the proposal."].waitForExistence(timeout: 20))
     }
 
     func testNotionIsConnectedInSettingsAndDisconnectingNeedsThePIN() {
