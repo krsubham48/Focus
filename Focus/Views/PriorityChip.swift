@@ -24,14 +24,14 @@ struct PriorityChip: View {
     private var label: some View {
         Text(todo.priority?.label ?? "Set")
             .font(.footnote.weight(.heavy))
-            .foregroundStyle(todo.priority?.ink ?? Color.secondary)
+            .foregroundStyle(todo.priority?.ink ?? Color.muted)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(todo.priority?.paper ?? Color.clear, in: RoundedRectangle(cornerRadius: 8))
             .overlay {
                 if todo.priority == nil {
                     RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [3]))
+                        .strokeBorder(Color.muted, style: StrokeStyle(lineWidth: 1, dash: [3]))
                 }
             }
             .frame(minWidth: 52, minHeight: 44)

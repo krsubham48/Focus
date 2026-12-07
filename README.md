@@ -4,9 +4,9 @@ An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a d
 
 **Status:** 1.0 in progress. Blocking was tried on an iPhone; the finished app is still being checked ([checklist](docs/device-checks.md)). Not yet on the App Store.
 
-| Home | Countdown | Stats |
+| Today | To-dos | Countdown |
 |---|---|---|
-| <img src="docs/screenshots/home.png" width="240"> | <img src="docs/screenshots/countdown.png" width="240"> | <img src="docs/screenshots/stats.png" width="240"> |
+| <img src="docs/screenshots/home.png" width="240"> | <img src="docs/screenshots/todos.png" width="240"> | <img src="docs/screenshots/countdown.png" width="240"> |
 
 ## What it does
 
@@ -14,10 +14,14 @@ An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a d
 - Every app you have not allowed shows "Stay focused" instead of opening. Choose up to 50 allowed apps.
 - With blocking off: reminders after about 20 seconds away, at 2 minutes, then every 5 minutes. None after one of the quick buttons, a screen lock or during a call.
 - A morning check: from 9am only your essential apps work until you confirm the day's to-dos are written.
-- Optionally, connect Notion (one database, or a page of monthly databases): the morning check then unblocks only if the entry whose Date is today has at least one to-do.
+- Optionally, connect Notion (one database, or a page of monthly databases). Today's page then drives the app:
+  - the morning block lifts once the entry whose Date is today has a to-do, and a plan written the night before means no block;
+  - to-dos are grouped, take a priority (P1, P2, P3), and ones ending in "?" are set aside for clarity; struck-through ones count as not needed;
+  - Today shows the next one to do, and a session can be for it;
+  - at most four reminders a day, each only if still needed.
 - A countdown on the Lock Screen and Dynamic Island.
 - **Override** to quit early: 10-digit PIN, five easy sums, "are you sure", PIN again. The session is recorded as quit early.
-- A week-by-week view of completed sessions and focus time.
+- Progress: a streak of planned days, focus time and to-dos done, week by week.
 
 ## Install on your iPhone
 
@@ -40,9 +44,10 @@ scripts/ui_test.sh   # screen tests in the "iPhone 17" Simulator
 - Focus cannot stop itself being minimized; it blocks what you try to open next.
 - Turning off Screen Time access or deleting Focus ends the blocking.
 - Websites are not blocked.
-- Reminders apply only when blocking is off. Do Not Disturb and other Focus modes can hold them back.
+- "Come back" reminders during a session apply only when blocking is off. Do Not Disturb and other Focus modes can hold reminders back.
+- Notion is only read, and only while Focus is open or when iOS wakes it in the background. To-do text, priorities and daily counts are kept on the phone.
 - Phone is a dialer and Camera a photos-only camera inside Focus; recents, voicemail and video are in Apple's own apps.
 
 ## More
 
-[Design](docs/superpowers/specs/2026-11-27-focus-design.md) · [Build plan](docs/superpowers/plans/2026-11-27-focus-v1.md) · [What iOS allows](docs/research/2026-11-27-ios-blocking-feasibility.md)
+[Design](docs/superpowers/specs/2026-11-27-focus-design.md) · [Daily loop](docs/superpowers/specs/2026-12-07-focus-daily-loop-design.md) · [Build plan](docs/superpowers/plans/2026-12-07-focus-daily-loop.md) · [What iOS allows](docs/research/2026-11-27-ios-blocking-feasibility.md)

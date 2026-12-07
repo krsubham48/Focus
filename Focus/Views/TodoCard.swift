@@ -13,7 +13,7 @@ struct TodoCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Plan your day").font(.title3.weight(.semibold))
-            Text(explanation).foregroundStyle(.secondary)
+            Text(explanation).foregroundStyle(Color.muted)
             if notion.isConnected {
                 checked
             } else {
@@ -57,7 +57,7 @@ struct TodoCard: View {
         HStack {
             Text(status)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
                 .accessibilityIdentifier("todo-status")
             Spacer()
             Button("Check again") { Task { await board.refresh(force: true) } }

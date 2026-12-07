@@ -79,6 +79,17 @@ enum AppEnvironment {
         return screenTime
     }
 
+    /// The hour of the day. Screen tests set it, so they do not depend on when they run.
+    static var hour: Int {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if environment["FOCUS_UITEST"] == "1" {
+            return environment["FOCUS_UITEST_HOUR"].flatMap(Int.init) ?? 10
+        }
+        #endif
+        return Calendar.current.component(.hour, from: .now)
+    }
+
     static var initialTab: AppTab {
         #if DEBUG
         if let screen = ProcessInfo.processInfo.environment["FOCUS_UITEST_SCREEN"], let tab = AppTab(rawValue: screen) {

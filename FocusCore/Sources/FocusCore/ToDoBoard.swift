@@ -10,6 +10,8 @@ public final class ToDoBoard {
 
     public private(set) var problem: NotionResult?
     public private(set) var isReading = false
+    /// Tomorrow's entry, to open it.
+    public private(set) var tomorrowURL: URL?
     private var data = ToDoData()
     /// Kept here so that screens redraw when the date changes.
     private var today = ""
@@ -108,6 +110,7 @@ public final class ToDoBoard {
         data.counts = counts
         data.reminders = reminders
         problem = nil
+        tomorrowURL = nil
         lastAsked = nil
         save()
     }
@@ -134,9 +137,15 @@ public final class ToDoBoard {
         switch results[ahead] {
         case .page(let page) where Self.isPlanned(page):
             data.plannedAhead = ahead
+            tomorrowURL = page.url
             check.confirm(day: ahead)
-        case .page, .noEntry:
+        case .page(let page):
             data.plannedAhead = nil
+            tomorrowURL = page.url
+            check.unconfirm(ahead)
+        case .noEntry:
+            data.plannedAhead = nil
+            tomorrowURL = nil
             check.unconfirm(ahead)
         default:
             break

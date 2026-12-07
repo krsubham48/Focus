@@ -22,6 +22,17 @@ struct TodayView: View {
     private var planNeeded: Bool { AppEnvironment.blockingSetup.isReady && AppEnvironment.todo.isPending }
     private var showsToDos: Bool { !planNeeded && AppEnvironment.notion.isConnected && !board.todos.isEmpty }
 
+    private var wrappingUp: Bool {
+        guard showsToDos else { return false }
+        let counted = board.todos.filter { !$0.dropped }
+        return TodayRules.phase(
+            planNeeded: false, hour: AppEnvironment.hour, done: counted.filter(\.done).count,
+            total: counted.count) == .wrapUp
+    }
+
+    /// A card above has the main button.
+    private var startIsPale: Bool { planNeeded || wrappingUp }
+
     private var startTitle: String {
         "Start " + (minutes < 60 ? FocusText.minutes(minutes) : FocusText.shortDuration(minutes))
     }
@@ -51,6 +62,9 @@ struct TodayView: View {
                     if planNeeded {
                         TodoCard(model: model, gate: AppEnvironment.todo)
                         Text("Or focus right away").font(.headline)
+                    } else if wrappingUp {
+                        WrapUpView(model: model, board: board)
+                        Text("Or focus a little more").font(.headline)
                     } else if showsToDos {
                         tiles
                         NextUpCard(board: board)
@@ -59,19 +73,19 @@ struct TodayView: View {
                     }
                     lengths
                     start
-                    if showsToDos {
+                    if showsToDos && !wrappingUp {
                         then
                         sortRow
-                    } else {
+                    } else if !showsToDos {
                         Text(todayText)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.muted)
                             .frame(maxWidth: .infinity)
                     }
                 }
                 .padding()
             }
             .lavenderBackground()
-            .navigationTitle("Today")
+            .navigationTitle(wrappingUp ? "Wrap up" : "Today")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Settings", systemImage: "slider.horizontal.3") { showingSettings = true }
@@ -147,7 +161,7 @@ struct TodayView: View {
                 .font(.system(.title3, design: .rounded).weight(.bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(.caption).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -170,10 +184,10 @@ struct TodayView: View {
         }
     }
 
-    /// Pale while the card above has the main button.
     private var start: some View {
         Button {
-            let (length, task) = (minutes, next?.title)
+            // The evening screen names no to-do, so none is attached.
+            let (length, task) = (minutes, wrappingUp ? nil : next?.title)
             Task {
                 await model.requestReminderPermission()
                 try? model.start(minutes: length, task: task)
@@ -181,10 +195,10 @@ struct TodayView: View {
         } label: {
             Text(startTitle)
                 .font(.headline)
-                .foregroundStyle(planNeeded ? Color.accentColor : Color.white)
+                .foregroundStyle(startIsPale ? Color.accentColor : Color.white)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(PillButtonStyle(pale: planNeeded))
+        .buttonStyle(PillButtonStyle(pale: startIsPale))
         .accessibilityIdentifier("start")
     }
 
@@ -204,7 +218,7 @@ struct TodayView: View {
         if !later.isEmpty {
             Text("Then: \(later.joined(separator: ", "))")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }

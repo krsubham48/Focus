@@ -24,7 +24,7 @@ struct StatsView: View {
                             .accessibilityIdentifier("stats-total")
                         Text(selectedText(week))
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.muted)
                         chart(week)
                     }
                     .padding(.vertical, 4)
@@ -34,7 +34,7 @@ struct StatsView: View {
                 Section {
                     let active = week.days.filter { $0.completed + $0.quitEarly > 0 || count($0) != nil }.reversed()
                     if active.isEmpty {
-                        Text("No sessions this week.").foregroundStyle(.secondary)
+                        Text("No sessions this week.").foregroundStyle(Color.muted)
                     } else {
                         ForEach(Array(active)) { row($0) }
                     }
@@ -66,7 +66,7 @@ struct StatsView: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(streak)-day streak").font(.title3.weight(.bold))
-                        Text("Days in a row with a plan").font(.footnote).foregroundStyle(.secondary)
+                        Text("Days in a row with a plan").font(.footnote).foregroundStyle(Color.muted)
                     }
                 }
             }
@@ -135,10 +135,10 @@ struct StatsView: View {
                 .font(.headline)
             Text("\(FocusText.sessions(day.completed)) · \(FocusText.shortDuration(day.focusMinutes))")
             if day.quitEarly > 0 {
-                Text("\(day.quitEarly) quit early").foregroundStyle(.secondary)
+                Text("\(day.quitEarly) quit early").foregroundStyle(Color.muted)
             }
             if let count = count(day) {
-                Text("\(count.done) of \(count.total) to-dos").foregroundStyle(.secondary)
+                Text("\(count.done) of \(count.total) to-dos").foregroundStyle(Color.muted)
             }
         }
     }

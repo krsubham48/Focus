@@ -39,7 +39,7 @@ struct BlockingSetupView: View {
                 Text("Block other apps").font(.largeTitle.weight(.bold))
                 Text("During a session, every app you don't choose shows \"Stay focused\" instead of opening.")
                     .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                 if setup.hasAccess {
                     chooser
                 } else {
@@ -48,7 +48,7 @@ struct BlockingSetupView: View {
                     }
                     if refused {
                         Text("Screen Time access wasn't given. You can try again later.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.muted)
                     }
                 }
                 Button("Not now", action: onDone)
@@ -94,7 +94,7 @@ struct BlockingSetupView: View {
             selection: others)
         pickerButton("Choose other apps", id: "choose-others") { pickingOthers = true }
         .familyActivityPicker(isPresented: $pickingOthers, selection: $others)
-        Text(summary).foregroundStyle(.secondary)
+        Text(summary).foregroundStyle(Color.muted)
         primary("Done", id: "blocking-done") {
             setup.save(essentials: essentials, others: others)
             // A morning block in place takes the new list at once.
@@ -108,7 +108,7 @@ struct BlockingSetupView: View {
     private func section(_ title: String, note: String, selection: FamilyActivitySelection) -> some View {
         VStack(spacing: 8) {
             Text(title).font(.title3.weight(.semibold))
-            Text(note).font(.footnote).foregroundStyle(.secondary)
+            Text(note).font(.footnote).foregroundStyle(Color.muted)
             ForEach(Array(selection.applicationTokens), id: \.self) { token in
                 Label(token).frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -64,6 +64,7 @@ struct SettingsView: View {
                     Text("Morning")
                 } footer: {
                     Text("Only essential apps work from 9am until you confirm your to-dos. Needs blocking on.")
+                        .foregroundStyle(Color.muted)
                 }
                 .listRowBackground(Color.card)
                 Section {
@@ -76,7 +77,8 @@ struct SettingsView: View {
                             .accessibilityIdentifier("notion-connect")
                     }
                 } footer: {
-                    Text("Optional. Checks that today's Notion entry has a to-do before unblocking.")
+                    Text("Optional. Shows today's to-dos, and unblocks once there is one.")
+                        .foregroundStyle(Color.muted)
                 }
                 .listRowBackground(Color.card)
                 Section("Reminders") {
@@ -93,17 +95,17 @@ struct SettingsView: View {
                     }
                     Text("If you use Do Not Disturb or another Focus mode, allow this app's notifications in it.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                     if !hasPasscode {
                         Text("Set an iPhone passcode so Focus can tell locking from leaving.")
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.muted)
                     }
                 }
                 .listRowBackground(Color.card)
                 Section {
-                    Text("Your data stays on this phone. The only network use is the optional Notion check.")
-                    Text("Version \(version)").foregroundStyle(.secondary)
+                    Text("Your data stays on this phone. The only network use is the optional Notion connection.")
+                    Text("Version \(version)").foregroundStyle(Color.muted)
                 }
                 .listRowBackground(Color.card)
             }

@@ -8,7 +8,7 @@ struct QuickAppGrid: View {
     @State private var showingCamera = false
 
     var body: some View {
-        let count = typeSize.isAccessibilitySize ? 2 : 3
+        let count = typeSize.isAccessibilitySize ? 2 : 4
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: count), spacing: 12) {
             ForEach(QuickApp.allCases) { app in
                 Button {

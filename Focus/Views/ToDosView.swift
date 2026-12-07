@@ -42,7 +42,7 @@ struct ToDosView: View {
         if !notion.isConnected {
             VStack(spacing: 16) {
                 Text("Connect Notion to see your to-dos.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                 Button {
                     connecting = true
                 } label: {
@@ -79,7 +79,7 @@ struct ToDosView: View {
     private var empty: some View {
         VStack(spacing: 16) {
             Text(board.isReading ? "Reading Notion…" : "No to-do on today's page yet.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
             Button("Open today in Notion") { openToday() }
                 .frame(minHeight: 44)
         }
@@ -97,7 +97,7 @@ struct ToDosView: View {
                 if let readAt = board.readAt {
                     Text("Read at \(readAt.formatted(date: .omitted, time: .shortened))")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
             }
             ProgressView(value: Double(done), total: Double(max(counted.count, 1)))
@@ -146,7 +146,7 @@ struct ToDosView: View {
             HStack {
                 Text(section.title.uppercased())
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(unclear ? Priority.p2.ink : Color.secondary)
+                    .foregroundStyle(unclear ? Priority.p2.ink : Color.muted)
                 Spacer()
                 Group {
                     if unclear {
@@ -172,13 +172,13 @@ struct ToDosView: View {
             status(todo)
             Text(todo.title)
                 .strikethrough(!todo.isOpen)
-                .foregroundStyle(todo.isOpen ? Color.primary : Color.secondary)
+                .foregroundStyle(todo.isOpen ? Color.primary : Color.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 10)
             if todo.dropped {
                 Text("Not needed")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .padding(.trailing, 8)
             }
             if todo.isOpen {
@@ -193,11 +193,11 @@ struct ToDosView: View {
             if todo.done {
                 ("checkmark.circle.fill", "Done", .accentColor)
             } else if todo.dropped {
-                ("minus.circle", "Not needed", .secondary)
+                ("minus.circle", "Not needed", .muted)
             } else if todo.unclear {
                 ("questionmark.circle", "Needs clarity", Priority.p2.ink)
             } else {
-                ("circle", "Open", .secondary)
+                ("circle", "Open", .muted)
             }
         return Image(systemName: symbol)
             .font(.title3)

@@ -57,7 +57,7 @@ struct OnboardingView: View {
         ScrollView {
             VStack(spacing: 20) {
                 Text(title).font(.largeTitle.weight(.bold))
-                Text(text).font(.title3).foregroundStyle(.secondary)
+                Text(text).font(.title3).foregroundStyle(Color.muted)
                 VStack(spacing: 8) { buttons() }.padding(.top, 20)
             }
             .multilineTextAlignment(.center)

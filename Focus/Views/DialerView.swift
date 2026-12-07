@@ -14,7 +14,7 @@ struct DialerView: View {
                 VStack(spacing: 20) {
                     Text(number.isEmpty ? "Enter a number" : number)
                         .font(.largeTitle.weight(.medium))
-                        .foregroundStyle(number.isEmpty ? .secondary : .primary)
+                        .foregroundStyle(number.isEmpty ? Color.muted : Color.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .accessibilityIdentifier("dialer-number")

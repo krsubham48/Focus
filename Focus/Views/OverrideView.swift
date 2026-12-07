@@ -47,7 +47,7 @@ struct OverrideView: View {
         ScrollView {
             VStack(spacing: 20) {
                 Text("Question \(solved + 1) of \(OverrideFlow.sumsRequired)")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                 Text(sum.text)
                     .font(.system(.largeTitle, design: .rounded).weight(.semibold))
                     .accessibilityIdentifier("sum-text")
@@ -57,7 +57,7 @@ struct OverrideView: View {
                     .frame(minWidth: 100)
                     .overlay(alignment: .bottom) { Divider() }
                     .accessibilityLabel("Your answer: \(typed)")
-                Text(message ?? " ").foregroundStyle(.secondary)
+                Text(message ?? " ").foregroundStyle(Color.muted)
                 NumberPad(
                     onDigit: { if typed.count < 3 { typed += String($0) } },
                     onDelete: { if !typed.isEmpty { typed.removeLast() } },

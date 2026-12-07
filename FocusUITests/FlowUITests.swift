@@ -287,6 +287,14 @@ final class FlowUITests: XCTestCase {
         snapshot("progress")
     }
 
+    func testTheEveningWrapsUpAndStillStarts() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list", "FOCUS_UITEST_HOUR": "21"])
+        XCTAssertTrue(app.buttons["open-tomorrow"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["1 of 5 done"].exists)
+        XCTAssertTrue(app.buttons["start"].exists)
+        snapshot("wrapup")
+    }
+
     private func type(_ digits: String, in app: XCUIApplication) {
         for digit in digits { app.buttons["key-\(digit)"].tap() }
     }

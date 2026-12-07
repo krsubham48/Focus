@@ -21,7 +21,7 @@ struct CountdownView: View {
             VStack(spacing: 24) {
                 if let task = model.session?.task {
                     VStack(spacing: 6) {
-                        Text("Focusing on").foregroundStyle(.secondary)
+                        Text("Focusing on").foregroundStyle(Color.muted)
                         Text(task)
                             .font(.title2.weight(.semibold))
                             .multilineTextAlignment(.center)
@@ -44,7 +44,7 @@ struct CountdownView: View {
                 .frame(width: 260, height: 260)
                 if let session = model.session {
                     Text("ends at \(session.endsAt.formatted(date: .omitted, time: .shortened))")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
                 QuickAppGrid(model: model)
                 Button("Override") { showingOverride = true }

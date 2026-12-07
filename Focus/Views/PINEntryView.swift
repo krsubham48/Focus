@@ -15,7 +15,7 @@ struct PINEntryView: View {
                     .font(.title2.weight(.semibold))
                     .multilineTextAlignment(.center)
                 Text(message ?? " ")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .multilineTextAlignment(.center)
                 HStack(spacing: 10) {
                     ForEach(0..<PINRules.length, id: \.self) { index in

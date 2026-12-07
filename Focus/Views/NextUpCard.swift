@@ -8,7 +8,7 @@ struct NextUpCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("NEXT UP").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                Text("NEXT UP").font(.footnote.weight(.semibold)).foregroundStyle(Color.muted)
                 Spacer()
                 Menu("Change") {
                     ForEach(ToDoList.queue(board.todos)) { todo in
@@ -29,7 +29,7 @@ struct NextUpCard: View {
                     .accessibilityIdentifier("next-title")
                 HStack(spacing: 4) {
                     PriorityChip(todo: next, board: board)
-                    Text(detail(next)).font(.footnote).foregroundStyle(.secondary)
+                    Text(detail(next)).font(.footnote).foregroundStyle(Color.muted)
                 }
             } else {
                 Text("No to-do for this session").font(.title3.weight(.medium))

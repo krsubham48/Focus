@@ -6,6 +6,8 @@ extension Color {
     /// Behind white text. The accent colour is too pale for that in dark mode.
     static let fill = Color("Fill")
     static let backdrop = Color("Background")
+    /// Secondary text. The system's grey is hard to read on lavender.
+    static let muted = Color("Muted")
 
     /// For colours used in one place only, with light and dark values.
     static func adapting(light: Int, dark: Int) -> Color {

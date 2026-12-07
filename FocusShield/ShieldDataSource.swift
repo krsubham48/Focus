@@ -26,6 +26,11 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
             ? UIColor(red: 0xC8 / 255, green: 0x9D / 255, blue: 0xEE / 255, alpha: 1)
             : lavender
     }
+    private static let muted = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xB9 / 255, green: 0xA9 / 255, blue: 0xD6 / 255, alpha: 1)
+            : UIColor(red: 0x4D / 255, green: 0x3B / 255, blue: 0x6B / 255, alpha: 1)
+    }
     private static let backdrop = UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0x1D / 255, green: 0x11 / 255, blue: 0x30 / 255, alpha: 1)
@@ -54,7 +59,7 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
             backgroundColor: Self.backdrop,
             icon: UIImage(systemName: "timer")?.withTintColor(Self.iconColor, renderingMode: .alwaysOriginal),
             title: ShieldConfiguration.Label(text: title, color: .label),
-            subtitle: ShieldConfiguration.Label(text: subtitle, color: .secondaryLabel),
+            subtitle: ShieldConfiguration.Label(text: subtitle, color: Self.muted),
             primaryButtonLabel: ShieldConfiguration.Label(text: "Return to Focus", color: .white),
             primaryButtonBackgroundColor: Self.lavender)
     }

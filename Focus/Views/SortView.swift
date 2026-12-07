@@ -97,7 +97,7 @@ struct SortView: View {
             .accessibilityIdentifier("sort-skip")
         Text(advice)
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
             .frame(maxWidth: .infinity)
     }
 
@@ -108,7 +108,7 @@ struct SortView: View {
                 .foregroundStyle(Color.accentColor)
                 .accessibilityHidden(true)
             Text("All sorted").font(.title.weight(.bold))
-            Text("Your top to-do is ready on Today.").foregroundStyle(.secondary)
+            Text("Your top to-do is ready on Today.").foregroundStyle(Color.muted)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 60)
