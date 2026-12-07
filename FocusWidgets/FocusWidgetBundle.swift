@@ -12,8 +12,9 @@ struct FocusLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: FocusActivityAttributes.self) { context in
             HStack {
-                Label("Stay focused", systemImage: "hourglass")
+                Label(context.attributes.task ?? "Stay focused", systemImage: "hourglass")
                     .font(.headline)
+                    .lineLimit(2)
                     .foregroundStyle(Color.accentColor)
                 Spacer()
                 Countdown(context: context)
@@ -26,7 +27,7 @@ struct FocusLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
                     VStack {
-                        Text("Stay focused").font(.footnote)
+                        Text(context.attributes.task ?? "Stay focused").font(.footnote).lineLimit(1)
                         Countdown(context: context)
                             .font(.system(.title, design: .rounded).weight(.semibold))
                             .multilineTextAlignment(.center)

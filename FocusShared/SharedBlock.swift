@@ -9,6 +9,10 @@ enum SharedBlock {
         return try? BlockStateStore(url: url).read()
     }
 
+    static var task: String? {
+        AppGroup.stateURL.flatMap { BlockStateStore(url: $0).task() }
+    }
+
     /// Clears the block only when the shared file says the session is over.
     static func liftIfOver() {
         guard let url = AppGroup.stateURL, BlockStateStore(url: url).isOver(now: Date()) else { return }

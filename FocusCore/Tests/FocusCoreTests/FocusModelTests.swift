@@ -23,7 +23,9 @@ import Testing
     var works = true
     private(set) var blockedUntil: Date?
     private(set) var unblockCount = 0
-    func block(now: Date, until end: Date) -> Bool {
+    private(set) var task: String?
+    func block(now: Date, until end: Date, task: String?) -> Bool {
+        self.task = task
         blockedUntil = works ? end : nil
         return works
     }
@@ -46,6 +48,24 @@ final class TestClock: @unchecked Sendable {
     func makeModel() -> FocusModel {
         FocusModel(store: FocusStore(url: url), vault: PINVault(store: MemorySecretStore(), iterations: 10),
                    notifier: notifier, opener: opener, activity: activity, blocker: blocker, clock: { [clock] in clock.now })
+    }
+
+    @Test func aSessionCarriesItsToDoToTheBlockAndTheRecord() throws {
+        blocker.works = true
+        let model = makeModel()
+        try model.start(minutes: 20, task: "Send the proposal")
+        #expect(blocker.task == "Send the proposal" && activity.shown?.task == "Send the proposal")
+        clock.advance(1200)
+        model.tick()
+        #expect(model.completedSession?.task == "Send the proposal")
+    }
+
+    @Test func aSessionSavedBeforeToDosStillLoads() throws {
+        let old = #"{"active":{"id":"00000000-0000-0000-0000-000000000001","startedAt":800000000,"endsAt":800001200,"plannedMinutes":20},"onboarded":true}"#
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(old.utf8).write(to: url)
+        let model = makeModel()
+        #expect(model.session?.plannedMinutes == 20 && model.session?.task == nil)
     }
 
     @Test func startingSchedulesTheCompletionNoticeAndShowsTheActivity() throws {

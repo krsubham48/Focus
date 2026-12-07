@@ -56,15 +56,15 @@ public final class FocusModel {
         await notifier.requestPermissionIfNeeded()
     }
 
-    public func start(minutes: Int) throws {
+    public func start(minutes: Int, task: String? = nil) throws {
         tick()
-        let session = try data.start(minutes: minutes, now: now, secondsPerMinute: secondsPerMinute)
+        let session = try data.start(minutes: minutes, task: task, now: now, secondsPerMinute: secondsPerMinute)
         leavingForQuickApp = false
         save()
         notifier.cancel(ids: ReminderPlan.nudgeIDs + [ReminderPlan.completionID])
         notifier.schedule([ReminderPlan.completion(minutes: minutes, delay: session.endsAt.timeIntervalSince(now))])
         activity.show(session)
-        isBlocking = blocker.block(now: now, until: session.endsAt)
+        isBlocking = blocker.block(now: now, until: session.endsAt, task: session.task)
     }
 
     public func tick() {
@@ -95,7 +95,7 @@ public final class FocusModel {
         if let session {
             activity.show(session)
             // Again each time: access may have been granted or turned off meanwhile.
-            isBlocking = blocker.block(now: now, until: session.endsAt)
+            isBlocking = blocker.block(now: now, until: session.endsAt, task: session.task)
         } else {
             activity.end()
             unblock()

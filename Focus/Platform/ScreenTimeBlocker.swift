@@ -51,13 +51,13 @@ final class ScreenTimeBlocker: Blocking, BlockingSetup {
         Self.write(others, to: AppGroup.selectionURL)
     }
 
-    func block(now: Date, until end: Date) -> Bool {
+    func block(now: Date, until end: Date, task: String?) -> Bool {
         refresh()
         // Not cleared here: just after launch iOS can report access late, over a block that still holds.
         guard isReady, let url = AppGroup.stateURL else { return false }
         do {
             // The end is saved first: stopping the old timer makes the monitor read it.
-            try BlockStateStore(url: url).save(sessionEnd: end)
+            try BlockStateStore(url: url).save(sessionEnd: end, task: task)
             center.stopMonitoring([activity])
             let window = BlockingRules.window(now: now, end: end)
             try center.startMonitoring(

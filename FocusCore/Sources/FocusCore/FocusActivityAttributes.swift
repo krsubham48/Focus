@@ -10,6 +10,10 @@ public struct FocusActivityAttributes: ActivityAttributes {
     }
 
     public var startedAt: Date
-    public init(startedAt: Date) { self.startedAt = startedAt }
+    public var task: String?
+    public init(startedAt: Date, task: String?) {
+        self.startedAt = startedAt
+        self.task = task
+    }
 }
 #endif

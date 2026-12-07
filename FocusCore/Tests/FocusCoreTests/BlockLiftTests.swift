@@ -19,6 +19,13 @@ import Testing
         #expect(!store.isOver(now: now))
     }
 
+    @Test func theBlockedScreenCanReadTheToDo() throws {
+        try store.save(sessionEnd: now + 600, task: "Send it")
+        #expect(store.task() == "Send it")
+        try store.save(sessionEnd: nil)
+        #expect(store.task() == nil)
+    }
+
     @Test func anUnreadableFileIsNotOver() throws {
         try store.save(sessionEnd: now)
         try Data("nonsense".utf8).write(to: store.url)

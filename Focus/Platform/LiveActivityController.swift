@@ -12,7 +12,8 @@ final class LiveActivityController: ActivityPresenting {
         let content = ActivityContent(
             state: FocusActivityAttributes.ContentState(endsAt: session.endsAt), staleDate: session.endsAt)
         _ = try? Activity.request(
-            attributes: FocusActivityAttributes(startedAt: session.startedAt), content: content, pushType: nil)
+            attributes: FocusActivityAttributes(startedAt: session.startedAt, task: session.task), content: content,
+            pushType: nil)
     }
 
     /// Ends only what exists now, so it cannot end an activity requested afterwards.

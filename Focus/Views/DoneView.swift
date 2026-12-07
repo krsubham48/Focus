@@ -7,6 +7,11 @@ struct DoneView: View {
     let record: SessionRecord
     @Environment(\.scenePhase) private var scenePhase
 
+    private var message: String {
+        let length = FocusText.minutes(record.plannedMinutes)
+        return record.task.map { "Done. \(length) on \($0)." } ?? "Done. You focused for \(length)."
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
@@ -14,7 +19,7 @@ struct DoneView: View {
                     .font(.system(size: 72))
                     .foregroundStyle(Color.accentColor)
                     .accessibilityHidden(true)
-                Text("Done. You focused for \(FocusText.minutes(record.plannedMinutes)).")
+                Text(message)
                     .font(.title2.weight(.semibold))
                     .multilineTextAlignment(.center)
             }

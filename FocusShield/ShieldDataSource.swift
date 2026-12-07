@@ -40,7 +40,8 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
         let subtitle: String
         if let end = SharedBlock.sessionEnd, end > Date() {
             title = "Stay focused"
-            subtitle = "Focus session ends at \(end.formatted(date: .omitted, time: .shortened))."
+            let ends = "Focus session ends at \(end.formatted(date: .omitted, time: .shortened))."
+            subtitle = SharedBlock.task.map { "\($0)\n\(ends)" } ?? ends
         } else if SharedTodo.isBlocking {
             title = "Plan your day"
             subtitle = "Write today's to-dos, then confirm in Focus."

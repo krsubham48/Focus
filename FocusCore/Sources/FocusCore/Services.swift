@@ -15,7 +15,7 @@ import Foundation
 @MainActor public protocol Blocking: AnyObject {
     /// Safe to call again for the same session.
     /// False when nothing could be blocked: no access, or no allowed apps chosen.
-    func block(now: Date, until end: Date) -> Bool
+    func block(now: Date, until end: Date, task: String?) -> Bool
     func unblock()
 }
 

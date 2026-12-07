@@ -6,12 +6,15 @@ public struct ActiveSession: Codable, Equatable, Sendable {
     public let startedAt: Date
     public let endsAt: Date
     public let plannedMinutes: Int
+    /// The to-do this session is for, if any.
+    public let task: String?
 
-    public init(id: UUID, startedAt: Date, endsAt: Date, plannedMinutes: Int) {
+    public init(id: UUID, startedAt: Date, endsAt: Date, plannedMinutes: Int, task: String? = nil) {
         self.id = id
         self.startedAt = startedAt
         self.endsAt = endsAt
         self.plannedMinutes = plannedMinutes
+        self.task = task
     }
 }
 
@@ -26,8 +29,12 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     public let endedAt: Date
     public let plannedMinutes: Int
     public let outcome: SessionOutcome
+    public let task: String?
 
-    public init(id: UUID, startedAt: Date, endedAt: Date, plannedMinutes: Int, outcome: SessionOutcome) {
+    public init(
+        id: UUID, startedAt: Date, endedAt: Date, plannedMinutes: Int, outcome: SessionOutcome, task: String? = nil
+    ) {
+        self.task = task
         self.id = id
         self.startedAt = startedAt
         self.endedAt = endedAt

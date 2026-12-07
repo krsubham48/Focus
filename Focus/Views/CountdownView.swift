@@ -19,7 +19,17 @@ struct CountdownView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                Text("Stay focused").font(.title2.weight(.semibold))
+                if let task = model.session?.task {
+                    VStack(spacing: 6) {
+                        Text("Focusing on").foregroundStyle(.secondary)
+                        Text(task)
+                            .font(.title2.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                            .accessibilityIdentifier("countdown-task")
+                    }
+                } else {
+                    Text("Stay focused").font(.title2.weight(.semibold))
+                }
                 ZStack {
                     ProgressRing(fraction: fractionLeft)
                     Text(FocusText.clock(model.remaining))

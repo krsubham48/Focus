@@ -6,14 +6,16 @@ public enum SessionError: Error, Equatable {
 
 extension FocusData {
     @discardableResult
-    public mutating func start(minutes: Int, now: Date, secondsPerMinute: TimeInterval = 60) throws -> ActiveSession {
+    public mutating func start(
+        minutes: Int, task: String? = nil, now: Date, secondsPerMinute: TimeInterval = 60
+    ) throws -> ActiveSession {
         guard SessionRules.allowedMinutes.contains(minutes) else { throw SessionError.invalidDuration }
         settle(now: now)
         guard active == nil else { throw SessionError.alreadyRunning }
         let session = ActiveSession(
             id: UUID(), startedAt: now,
             endsAt: now.addingTimeInterval(Double(minutes) * secondsPerMinute),
-            plannedMinutes: minutes)
+            plannedMinutes: minutes, task: task)
         active = session
         lastMinutes = minutes
         unseenCompletion = nil
@@ -39,7 +41,7 @@ extension FocusData {
     private mutating func finish(_ session: ActiveSession, at end: Date, outcome: SessionOutcome) -> SessionRecord {
         let record = SessionRecord(
             id: session.id, startedAt: session.startedAt, endedAt: end,
-            plannedMinutes: session.plannedMinutes, outcome: outcome)
+            plannedMinutes: session.plannedMinutes, outcome: outcome, task: session.task)
         history.append(record)
         active = nil
         return record
