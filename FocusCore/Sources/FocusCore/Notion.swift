@@ -78,41 +78,96 @@ public struct NotionClient: Sendable {
     public init(send: @escaping Transport) { self.send = send }
 
     public func check(_ connection: NotionConnection, day: String) async -> NotionResult {
+        switch await read(connection, days: [day])[day] ?? .failed(.unreachable) {
+        // A to-do struck out and never ticked is not a plan.
+        case .page(let page): page.items.contains { $0.done || !$0.struck } ? .ready : .noToDo
+        case .noEntry: .noEntry
+        case .failed(let result): result
+        }
+    }
+
+    /// The to-dos of each day asked for. Lookups are shared between the days.
+    public func read(_ connection: NotionConnection, days: [String]) async -> [String: DayRead] {
+        var lookup = Lookup()
+        var results: [String: DayRead] = [:]
+        var fault: NotionResult?
+        for day in days {
+            // A rejected key or no connection would fail every day the same way.
+            if let fault {
+                results[day] = .failed(fault)
+                continue
+            }
+            let result = await read(connection, day: day, lookup: &lookup)
+            results[day] = result
+            if case .failed(let cause) = result, cause == .badKey || cause == .unreachable { fault = cause }
+        }
+        return results
+    }
+
+    /// What has been looked up already during one `read`.
+    private struct Lookup {
+        var isDatabase: Bool?
+        var months: [String: [String]] = [:]
+        var sources: [String: [String]] = [:]
+    }
+
+    private struct Entry: Decodable {
+        let id: String
+        let url: String?
+    }
+
+    private func read(_ connection: NotionConnection, day: String, lookup: inout Lookup) async -> DayRead {
         do {
-            var found = false
+            var found: [Entry] = []
             var readable = false
             var fault: NotionResult?
-            for database in try await databases(connection, day: day) {
+            for database in try await databases(connection, day: day, lookup: &lookup) {
                 // A page can also hold databases that are not the daily one; those are passed over.
                 do {
-                    for entry in try await entries(connection, in: database, day: day) {
-                        found = true
-                        if try await hasToDo(connection, in: entry, depth: 1) { return .ready }
-                    }
+                    found += try await entries(connection, in: database, day: day, lookup: &lookup)
                     readable = true
                 } catch let failure as Failure where [.noAccess, .noDateField].contains(failure.result) {
                     fault = failure.result
                 }
             }
-            if found { return .noToDo }
-            if !readable, let fault { return fault }
-            return .noEntry
+            guard !found.isEmpty else {
+                if !readable, let fault { return .failed(fault) }
+                return .noEntry
+            }
+            var items: [ToDoItem] = []
+            var link: String?
+            for entry in found {
+                let toDos = try await toDos(connection, in: entry.id, heading: nil, depth: 1)
+                if link == nil, !toDos.isEmpty { link = entry.url }
+                items += toDos
+            }
+            let url = (link ?? found.first?.url).flatMap { URL(string: $0) }
+            return .page(DayPage(day: day, url: url, items: items))
         } catch let failure as Failure {
-            return failure.result
+            return .failed(failure.result)
         } catch {
-            return .unreachable
+            return .failed(.unreachable)
         }
     }
 
     /// The link is either one database, or a page with databases on it or on its month pages.
-    private func databases(_ connection: NotionConnection, day: String) async throws -> [String] {
+    private func databases(
+        _ connection: NotionConnection, day: String, lookup: inout Lookup
+    ) async throws -> [String] {
         let id = connection.databaseID
-        do {
-            let _: Database = try await ask(connection, "databases/\(id)", badRequest: .noAccess)
-            return [id]
-        } catch let failure as Failure where failure.result == .noAccess {
-            // Not a database. Perhaps a page.
+        if lookup.isDatabase == nil {
+            do {
+                let details: Database = try await ask(connection, "databases/\(id)", badRequest: .noAccess)
+                lookup.isDatabase = true
+                lookup.sources[id] = details.data_sources.map(\.id)
+            } catch let failure as Failure where failure.result == .noAccess {
+                // Not a database. Perhaps a page.
+                lookup.isDatabase = false
+            }
         }
+        if lookup.isDatabase == true { return [id] }
+        let month = String(day.prefix(7))
+        if let known = lookup.months[month] { return known }
         let top = try await holdings(connection, of: id, depth: 1)
         var found: [String] = []
         for page in Self.likely(top.pages, day: day) {
@@ -120,6 +175,7 @@ public struct NotionClient: Sendable {
         }
         found += top.databases
         guard !found.isEmpty || !top.pages.isEmpty else { throw Failure(result: .noDatabase) }
+        lookup.months[month] = found
         return found
     }
 
@@ -166,16 +222,21 @@ public struct NotionClient: Sendable {
         return (databases, pages)
     }
 
-    /// The IDs of the entries dated `day`.
-    private func entries(_ connection: NotionConnection, in database: String, day: String) async throws -> [String] {
-        let details: Database = try await ask(connection, "databases/\(database)", badRequest: .noAccess)
+    /// The entries dated `day`.
+    private func entries(
+        _ connection: NotionConnection, in database: String, day: String, lookup: inout Lookup
+    ) async throws -> [Entry] {
+        if lookup.sources[database] == nil {
+            let details: Database = try await ask(connection, "databases/\(database)", badRequest: .noAccess)
+            lookup.sources[database] = details.data_sources.map(\.id)
+        }
         let filter: [String: Any] = ["filter": ["property": "Date", "type": "date", "date": ["equals": day]]]
-        var found: [String] = []
-        for source in details.data_sources {
+        var found: [Entry] = []
+        for source in lookup.sources[database] ?? [] {
             let reply: Entries = try await ask(
-                connection, "data_sources/\(source.id)/query",
+                connection, "data_sources/\(source)/query",
                 body: JSONSerialization.data(withJSONObject: filter), badRequest: .noDateField)
-            found += reply.results.map(\.id)
+            found += reply.results
         }
         return found
     }
@@ -193,17 +254,27 @@ public struct NotionClient: Sendable {
         return all
     }
 
-    private func hasToDo(_ connection: NotionConnection, in id: String, depth: Int) async throws -> Bool {
+    /// Every to-do on a page in order, named by the heading or toggle above or around it.
+    private func toDos(
+        _ connection: NotionConnection, in id: String, heading: String?, depth: Int
+    ) async throws -> [ToDoItem] {
+        var current = heading
+        var items: [ToDoItem] = []
         for block in try await children(connection, of: id) {
-            let text = block.to_do?.rich_text.map(\.plain_text).joined() ?? ""
-            if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
             // A linked page or database is not part of this day's body.
-            let nested = block.has_children && !["child_page", "child_database"].contains(block.type)
-            if nested, depth < Self.depthLimit, try await hasToDo(connection, in: block.id, depth: depth + 1) {
-                return true
+            if ["child_page", "child_database"].contains(block.type) { continue }
+            let isHeading = block.type.hasPrefix("heading_")
+            var inside = current
+            if isHeading || block.type == "toggle" { inside = block.title ?? current }
+            if block.type == "to_do", let item = block.item(heading: current) { items.append(item) }
+            if block.has_children, depth < Self.depthLimit {
+                items += try await toDos(connection, in: block.id, heading: inside, depth: depth + 1)
+            } else if isHeading {
+                // A plain heading names what follows it; a toggle heading only what it holds.
+                current = inside
             }
         }
-        return false
+        return items
     }
 
     private func ask<Reply: Decodable>(
@@ -236,13 +307,19 @@ public struct NotionClient: Sendable {
 
     private struct Item: Decodable { let id: String }
     private struct Database: Decodable { let data_sources: [Item] }
-    private struct Entries: Decodable { let results: [Item] }
+    private struct Entries: Decodable { let results: [Entry] }
 
     private struct Blocks: Decodable {
         struct Block: Decodable {
+            struct Text: Decodable {
+                struct Annotations: Decodable { let strikethrough: Bool? }
+                let plain_text: String
+                let annotations: Annotations?
+            }
+            struct Titled: Decodable { let rich_text: [Text] }
             struct ToDo: Decodable {
-                struct Text: Decodable { let plain_text: String }
                 let rich_text: [Text]
+                let checked: Bool?
             }
             struct ChildPage: Decodable { let title: String }
             let id: String
@@ -251,6 +328,37 @@ public struct NotionClient: Sendable {
             let child_page: ChildPage?
             let has_children: Bool
             let to_do: ToDo?
+            let heading_1: Titled?
+            let heading_2: Titled?
+            let heading_3: Titled?
+            let toggle: Titled?
+
+            /// What a heading or toggle says.
+            var title: String? {
+                let text = (heading_1 ?? heading_2 ?? heading_3 ?? toggle)?.rich_text.map(\.plain_text).joined()
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                return text?.isEmpty == false ? text : nil
+            }
+
+            func item(heading: String?) -> ToDoItem? {
+                guard let to_do else { return nil }
+                let text = to_do.rich_text.map(\.plain_text).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !text.isEmpty else { return nil }
+                return ToDoItem(
+                    id: id, text: text, done: to_do.checked ?? false, struck: Self.isStruck(to_do.rich_text),
+                    heading: heading)
+            }
+
+            /// Every letter and digit struck through. A priority tag in front may be left unstruck.
+            private static func isStruck(_ parts: [Text]) -> Bool {
+                let marked = parts.flatMap { part in
+                    part.plain_text.map { (letter: $0, struck: part.annotations?.strikethrough ?? false) }
+                }
+                let whole = String(marked.map(\.letter))
+                let tag = PriorityTag.split(whole).map { whole.count - $0.rest.count } ?? 0
+                let words = marked.dropFirst(tag).filter { $0.letter.isLetter || $0.letter.isNumber }
+                return !words.isEmpty && words.allSatisfy(\.struck)
+            }
         }
         let results: [Block]
         let has_more: Bool

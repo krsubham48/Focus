@@ -3,48 +3,6 @@ import Testing
 
 @testable import FocusCore
 
-/// Answers by "METHOD path", and remembers what was asked.
-private final class FakeNotion: @unchecked Sendable {
-    var replies: [String: (Int, String)]
-    var requests: [URLRequest] = []
-
-    init(_ replies: [String: (Int, String)]) { self.replies = replies }
-
-    var client: NotionClient {
-        NotionClient { [self] request in
-            requests.append(request)
-            let url = request.url!
-            let key = "\(request.httpMethod!) \(url.path)" + (url.query.map { "?\($0)" } ?? "")
-            guard let (status, body) = replies[key] else { throw URLError(.notConnectedToInternet) }
-            return (Data(body.utf8), status)
-        }
-    }
-}
-
-private let database = "0123456789abcdef0123456789abcdef"
-private let connection = NotionConnection(key: "test-key", databaseID: database)
-
-private let databaseReply = (200, #"{"data_sources":[{"id":"source"}]}"#)
-private let onePage = (200, #"{"results":[{"id":"page"}],"has_more":false,"next_cursor":null}"#)
-private let noPage = (200, #"{"results":[],"has_more":false,"next_cursor":null}"#)
-
-private func todo(_ text: String) -> String {
-    #"{"id":"t","type":"to_do","has_children":false,"to_do":{"rich_text":[{"plain_text":"\#(text)"}],"checked":false}}"#
-}
-
-private func blocks(_ items: [String], next: String? = nil) -> (Int, String) {
-    let cursor = next.map { "\"\($0)\"" } ?? "null"
-    return (200, "{\"results\":[\(items.joined(separator: ","))],\"has_more\":\(next != nil),\"next_cursor\":\(cursor)}")
-}
-
-private func notion(_ page: (Int, String), query: (Int, String) = onePage) -> FakeNotion {
-    FakeNotion([
-        "GET /v1/databases/\(database)": databaseReply,
-        "POST /v1/data_sources/source/query": query,
-        "GET /v1/blocks/page/children?page_size=100": page,
-    ])
-}
-
 struct NotionLinkTests {
     @Test(arguments: [
         "https://www.notion.so/me/0123456789abcdef0123456789abcdef?v=ffffffffffffffffffffffffffffffff",
@@ -289,5 +247,73 @@ struct NotionVaultTests {
         let gate = NotionGate(vault: vault, client: fake(months).client)
         #expect(await gate.connect(key: "test-key", link: "https://app.notion.com/p/me/Streaks-\(root)") == nil)
         #expect(vault.connection == streaks)
+    }
+}
+
+struct NotionDayTests {
+    private let day = "2026-12-07"
+    private let entry = (200, #"{"results":[{"id":"page","url":"https://www.notion.so/page"}],"has_more":false,"next_cursor":null}"#)
+
+    private func item(_ id: String, _ text: String, done: Bool = false) -> String {
+        #"{"id":"\#(id)","type":"to_do","has_children":false,"to_do":{"rich_text":[{"plain_text":"\#(text)"}],"checked":\#(done)}}"#
+    }
+    private func titled(_ type: String, _ id: String, _ text: String, children: Bool = false) -> String {
+        #"{"id":"\#(id)","type":"\#(type)","has_children":\#(children),"\#(type)":{"rich_text":[{"plain_text":"\#(text)"}]}}"#
+    }
+    private func styled(_ id: String, _ parts: [(String, Bool)]) -> String {
+        let text = parts.map { #"{"plain_text":"\#($0.0)","annotations":{"strikethrough":\#($0.1)}}"# }.joined(separator: ",")
+        return #"{"id":"\#(id)","type":"to_do","has_children":false,"to_do":{"rich_text":[\#(text)],"checked":false}}"#
+    }
+
+    @Test func readsToDosWithTheirHeadingsAndTicks() async {
+        let fake = notion(blocks([item("a", "Call the bank"), titled("heading_2", "h", "Work"),
+                                  item("b", "Send it", done: true), item("c", "   ")]), query: entry)
+        let read = await fake.client.read(connection, days: [day])
+        #expect(read[day] == .page(DayPage(day: day, url: URL(string: "https://www.notion.so/page"), items: [
+            ToDoItem(id: "a", text: "Call the bank", done: false, struck: false, heading: nil),
+            ToDoItem(id: "b", text: "Send it", done: true, struck: false, heading: "Work")])))
+    }
+
+    @Test func aToggleNamesWhatIsInsideAndColumnsKeepTheName() async {
+        let fake = notion(blocks([titled("toggle", "t", "Home", children: true),
+                                  #"{"id":"cols","type":"column_list","has_children":true}"#], next: "more"), query: entry)
+        fake.replies["GET /v1/blocks/t/children?page_size=100"] = blocks([item("a", "Water plants")])
+        fake.replies["GET /v1/blocks/cols/children?page_size=100"] = blocks([item("b", "Read")])
+        fake.replies["GET /v1/blocks/page/children?page_size=100&start_cursor=more"] = blocks([item("c", "Later")])
+        guard case .page(let page) = await fake.client.read(connection, days: [day])[day] else {
+            Issue.record("no page")
+            return
+        }
+        #expect(page.items.map(\.heading) == ["Home", nil, nil])
+        #expect(page.items.map(\.id) == ["a", "b", "c"])
+    }
+
+    @Test func severalDaysShareTheLookup() async {
+        let fake = notion(blocks([item("a", "x")]), query: entry)
+        let read = await fake.client.read(connection, days: ["2026-12-07", "2026-12-08"])
+        #expect(read.count == 2)
+        let lookups = fake.requests.filter { $0.url?.path == "/v1/databases/\(database)" }
+        #expect(lookups.count == 1)
+    }
+
+    @Test func aRejectedKeyFailsEveryDay() async {
+        let fake = notion(blocks([]), query: (401, "{}"))
+        let read = await fake.client.read(connection, days: ["2026-12-07", "2026-12-08"])
+        #expect(read == ["2026-12-07": .failed(.badKey), "2026-12-08": .failed(.badKey)])
+    }
+
+    @Test func struckToDosAreReadAsStruck() async {
+        let fake = notion(blocks([styled("a", [("Old idea", true)]), styled("b", [("P1 ", false), ("Send it", true)]),
+                                  styled("c", [("Call ", false), ("Bob", true)])]), query: entry)
+        guard case .page(let page) = await fake.client.read(connection, days: [day])[day] else {
+            Issue.record("no page")
+            return
+        }
+        #expect(page.items.map(\.struck) == [true, true, false])
+    }
+
+    @Test func aDayOfOnlyStruckToDosIsNotWritten() async {
+        let fake = notion(blocks([styled("a", [("Old idea", true)])]), query: entry)
+        #expect(await fake.client.check(connection, day: day) == .noToDo)
     }
 }
