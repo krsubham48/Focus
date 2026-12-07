@@ -64,6 +64,9 @@ struct HomeView: View {
                         .padding(.horizontal)
                         .background(Color.card, in: RoundedRectangle(cornerRadius: 14))
                     }
+                    if AppEnvironment.blockingSetup.isReady && AppEnvironment.todo.isPending {
+                        TodoCard(model: model, gate: AppEnvironment.todo)
+                    }
                     Text("How long?").font(.title3.weight(.medium))
                     LazyVGrid(columns: columns, spacing: 12) {
                         ForEach(SessionRules.presets, id: \.self) { preset in
@@ -103,10 +106,14 @@ struct HomeView: View {
             .navigationTitle("Focus")
             .task(id: scenePhase) {
                 AppEnvironment.blockingSetup.refresh()
+                AppEnvironment.todo.refresh()
                 remindersDenied = await NotificationStatus.current() == .denied
             }
             .sheet(isPresented: $settingUpBlocking) {
-                BlockingSetupView(setup: AppEnvironment.blockingSetup) { settingUpBlocking = false }
+                BlockingSetupView(setup: AppEnvironment.blockingSetup) {
+                    settingUpBlocking = false
+                    AppEnvironment.todo.refresh()
+                }
             }
             .sheet(isPresented: $choosingCustom) {
                 CustomDurationSheet(minutes: $minutes)

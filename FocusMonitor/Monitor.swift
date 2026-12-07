@@ -3,10 +3,16 @@ import FocusCore
 import Foundation
 import ManagedSettings
 
-/// Lifts the block when the session's window ends, even with Focus closed.
+/// Runs the timed parts of blocking, even with Focus closed.
 final class Monitor: DeviceActivityMonitor {
+    override func intervalDidStart(for activity: DeviceActivityName) {
+        super.intervalDidStart(for: activity)
+        SharedTodo.sync()
+    }
+
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
         SharedBlock.liftIfOver()
+        SharedTodo.sync()
     }
 }

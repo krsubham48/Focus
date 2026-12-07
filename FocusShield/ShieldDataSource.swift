@@ -1,4 +1,5 @@
 import FocusCore
+import Foundation
 import ManagedSettings
 import ManagedSettingsUI
 import UIKit
@@ -34,15 +35,25 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
     private func shield() -> ShieldConfiguration {
         // A block that outlived its session is lifted the next time it is seen.
         SharedBlock.liftIfOver()
-        let ends = SharedBlock.sessionEnd.map {
-            "Focus session ends at \($0.formatted(date: .omitted, time: .shortened))."
-        } ?? "Your focus session has ended. Open this app again."
+        SharedTodo.sync()
+        let title: String
+        let subtitle: String
+        if let end = SharedBlock.sessionEnd, end > Date() {
+            title = "Stay focused"
+            subtitle = "Focus session ends at \(end.formatted(date: .omitted, time: .shortened))."
+        } else if SharedTodo.isBlocking {
+            title = "Plan your day"
+            subtitle = "Write today's to-dos, then confirm in Focus."
+        } else {
+            title = "Stay focused"
+            subtitle = "This block has ended. Open this app again."
+        }
         return ShieldConfiguration(
             backgroundBlurStyle: .systemMaterial,
             backgroundColor: Self.backdrop,
             icon: UIImage(systemName: "timer")?.withTintColor(Self.iconColor, renderingMode: .alwaysOriginal),
-            title: ShieldConfiguration.Label(text: "Stay focused", color: .label),
-            subtitle: ShieldConfiguration.Label(text: ends, color: .secondaryLabel),
+            title: ShieldConfiguration.Label(text: title, color: .label),
+            subtitle: ShieldConfiguration.Label(text: subtitle, color: .secondaryLabel),
             primaryButtonLabel: ShieldConfiguration.Label(text: "Return to Focus", color: .white),
             primaryButtonBackgroundColor: Self.lavender)
     }

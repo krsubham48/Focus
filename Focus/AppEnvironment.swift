@@ -13,11 +13,26 @@ enum AppEnvironment {
     static let screenTime = ScreenTimeBlocker()
     static let blockingSetup: any BlockingSetup = makeBlockingSetup()
 
+    static let todo = makeTodoGate()
+
+    private static func makeTodoGate() -> TodoGate {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["FOCUS_UITEST"] == "1" {
+            let store = TodoStateStore(url: URL.temporaryDirectory.appending(path: "todo-uitest.json"))
+            try? FileManager.default.removeItem(at: store.url)
+            return TodoGate(store: store, platform: StandInDayGate())
+        }
+        #endif
+        // The shared folder is missing only if the app is signed wrongly; then nothing blocks anyway.
+        let url = AppGroup.todoURL ?? URL.applicationSupportDirectory.appending(path: "todo.json")
+        return TodoGate(store: TodoStateStore(url: url), platform: ScreenTimeDayGate())
+    }
+
     private static func makeBlockingSetup() -> any BlockingSetup {
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment
         if environment["FOCUS_UITEST"] == "1" {
-            return StandInSetup(locked: environment["FOCUS_UITEST_BLOCKING"] == "locked")
+            return StandInSetup(environment["FOCUS_UITEST_BLOCKING"])
         }
         #endif
         return screenTime

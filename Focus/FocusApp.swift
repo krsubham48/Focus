@@ -12,6 +12,7 @@ struct FocusApp: App {
                 switch phase {
                 case .active:
                     model.becameActive()
+                    AppEnvironment.todo.refresh()
                 case .background:
                     model.enteredBackground(hasActiveCall: AppEnvironment.watcher.hasActiveCall)
                     if model.session != nil {

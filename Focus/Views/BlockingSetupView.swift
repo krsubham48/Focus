@@ -76,7 +76,7 @@ struct BlockingSetupView: View {
         Text("Tick single apps, not categories.").font(.headline)
         section(
             "Essential apps",
-            note: "Phone, Messages, WhatsApp, Safari, Camera and Spotify. They always stay usable; changing them takes your PIN.",
+            note: "Phone, Messages, WhatsApp, Safari, Camera, Spotify and Notion. They always stay usable; changing them takes your PIN.",
             selection: essentials
         )
         pickerButton(setup.essentialsLocked ? "Change essentials" : "Choose essentials", id: "change-essentials") {
@@ -97,6 +97,8 @@ struct BlockingSetupView: View {
         Text(summary).foregroundStyle(.secondary)
         primary("Done", id: "blocking-done") {
             setup.save(essentials: essentials, others: others)
+            // A morning block in place takes the new list at once.
+            AppEnvironment.todo.refresh()
             onDone()
         }
         .disabled(problem != nil || essentials.applicationTokens.isEmpty)

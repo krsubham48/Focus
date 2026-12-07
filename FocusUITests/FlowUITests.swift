@@ -2,13 +2,13 @@ import XCTest
 
 @MainActor
 final class FlowUITests: XCTestCase {
-    func testStartingShowsTheCountdownWithSixApps() {
+    func testStartingShowsTheCountdownWithTheQuickApps() {
         let app = launch("ready")
         snapshot("home")
         app.buttons["preset-20"].tap()
         app.buttons["start"].tap()
         XCTAssertTrue(app.staticTexts["countdown-time"].waitForExistence(timeout: 10))
-        for id in ["phone", "messages", "whatsApp", "safari", "camera", "spotify"] {
+        for id in ["phone", "messages", "whatsApp", "safari", "camera", "spotify", "notion"] {
             XCTAssertTrue(app.buttons["quick-\(id)"].exists, id)
         }
         XCTAssertFalse(app.tabBars.firstMatch.exists)
@@ -139,6 +139,30 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["That PIN isn't right."].waitForExistence(timeout: 5))
         type("1234567890", in: app)
         XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForNonExistence(timeout: 10))
+    }
+
+    func testConfirmingTodosRemovesTheMorningCard() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on"])
+        XCTAssertTrue(app.staticTexts["Plan your day"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["todo-notion"].exists)
+        snapshot("todo-card")
+        app.buttons["todo-confirm"].tap()
+        XCTAssertTrue(app.staticTexts["Plan your day"].waitForNonExistence(timeout: 5))
+    }
+
+    func testTurningTheTodoCheckOffNeedsThePIN() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on"])
+        app.tabBars.buttons["Settings"].tap()
+        let toggle = app.switches["todo-toggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "1")
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForExistence(timeout: 5))
+        type("1234567890", in: app)
+        XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForNonExistence(timeout: 10))
+        XCTAssertEqual(toggle.value as? String, "0")
+        app.tabBars.buttons["Focus"].tap()
+        XCTAssertFalse(app.staticTexts["Plan your day"].exists)
     }
 
     private func type(_ digits: String, in app: XCUIApplication) {

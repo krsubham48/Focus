@@ -10,6 +10,8 @@ struct SettingsView: View {
     @State private var pinChange: PINChange?
     @State private var notificationsOn = false
     @State private var choosingApps = false
+    @State private var askingPIN = false
+    @State private var pinMessage: String?
 
     private struct PINChange: Identifiable {
         let requireCurrent: Bool
@@ -41,6 +43,28 @@ struct SettingsView: View {
                         .accessibilityIdentifier("allowed-apps")
                 }
                 .listRowBackground(Color.card)
+                Section {
+                    Toggle(
+                        "To-do check at 9am",
+                        isOn: Binding(
+                            get: { AppEnvironment.todo.isEnabled },
+                            set: { on in
+                                // Turning it off is a way out, so it takes the PIN.
+                                if on {
+                                    AppEnvironment.todo.setEnabled(true)
+                                } else {
+                                    pinMessage = nil
+                                    askingPIN = true
+                                }
+                            })
+                    )
+                    .accessibilityIdentifier("todo-toggle")
+                } header: {
+                    Text("Morning")
+                } footer: {
+                    Text("Only essential apps work from 9am until you confirm your to-dos. Needs blocking on.")
+                }
+                .listRowBackground(Color.card)
                 Section("Reminders") {
                     Text("Notifications: \(notificationsOn ? "On" : "Off")")
                     Button("Open iOS Settings") {
@@ -66,13 +90,27 @@ struct SettingsView: View {
             .lavenderBackground()
             .navigationTitle("Settings")
             .sheet(isPresented: $choosingApps) {
-                BlockingSetupView(setup: AppEnvironment.blockingSetup) { choosingApps = false }
+                BlockingSetupView(setup: AppEnvironment.blockingSetup) {
+                    choosingApps = false
+                    AppEnvironment.todo.refresh()
+                }
+            }
+            .sheet(isPresented: $askingPIN) {
+                PINEntryView(title: "Enter your PIN", message: pinMessage) { pin in
+                    if model.vault.matches(pin) {
+                        AppEnvironment.todo.setEnabled(false)
+                        askingPIN = false
+                    } else {
+                        pinMessage = "That PIN isn't right."
+                    }
+                }
             }
             .sheet(item: $pinChange) { change in
                 ChangePINView(model: model, requireCurrent: change.requireCurrent)
             }
             .task(id: scenePhase) {
                 AppEnvironment.blockingSetup.refresh()
+                AppEnvironment.todo.refresh()
                 notificationsOn = await NotificationStatus.current() == .authorized
             }
         }

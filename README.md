@@ -1,6 +1,6 @@
 # Focus
 
-An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a dialer, Messages, WhatsApp, the browser, a camera and Spotify one tap away, block every other app while you focus, and make quitting early deliberate. Everything stays on the phone, and the app makes no network requests.
+An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a dialer, Messages, WhatsApp, the browser, a camera, Spotify and Notion one tap away, block every other app while you focus, and make quitting early deliberate. Everything stays on the phone, and the app makes no network requests.
 
 **Status:** 1.0 in progress. Blocking was tried on an iPhone; the finished app is still being checked ([checklist](docs/device-checks.md)). Not yet on the App Store.
 
@@ -12,7 +12,8 @@ An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a d
 
 - Sessions of 1, 5, 10, 20, 30 or 60 minutes, or any length up to 2 hours.
 - Every app you have not allowed shows "Stay focused" instead of opening. Choose up to 50 allowed apps.
-- With blocking off: reminders after about 20 seconds away, at 2 minutes, then every 5 minutes. None after one of the six buttons, a screen lock or during a call.
+- With blocking off: reminders after about 20 seconds away, at 2 minutes, then every 5 minutes. None after one of the quick buttons, a screen lock or during a call.
+- A morning check: from 9am only your essential apps work until you confirm the day's to-dos are written.
 - A countdown on the Lock Screen and Dynamic Island.
 - **Override** to quit early: 10-digit PIN, five easy sums, "are you sure", PIN again. The session is recorded as quit early.
 - A week-by-week view of completed sessions and focus time.

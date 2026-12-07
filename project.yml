@@ -20,7 +20,7 @@ targets:
   Focus:
     type: application
     platform: iOS
-    sources: [Focus]
+    sources: [Focus, FocusShared]
     dependencies:
       - package: FocusCore
       - target: FocusWidgets
