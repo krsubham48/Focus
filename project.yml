@@ -9,7 +9,6 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -51,6 +50,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krsubham48.focus
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   FocusWidgets:
     type: app-extension
@@ -71,6 +71,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krsubham48.focus.widgets
+        TARGETED_DEVICE_FAMILY: "1"
   FocusMonitor:
     type: app-extension
     platform: iOS
@@ -94,6 +95,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krsubham48.focus.monitor
+        TARGETED_DEVICE_FAMILY: "1"
   FocusShield:
     type: app-extension
     platform: iOS
@@ -117,6 +119,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krsubham48.focus.shield
+        TARGETED_DEVICE_FAMILY: "1"
   FocusShieldAction:
     type: app-extension
     platform: iOS
@@ -140,6 +143,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krsubham48.focus.shieldaction
+        TARGETED_DEVICE_FAMILY: "1"
   FocusUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -149,6 +153,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krsubham48.focus.uitests
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
 schemes:
   Focus:
