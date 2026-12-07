@@ -53,7 +53,7 @@
   - `struct DayPage: Codable, Equatable, Sendable { let day: String; let url: URL?; let items: [ToDoItem] }`
   - `enum DayRead: Equatable, Sendable { case page(DayPage), noEntry, failed(NotionResult) }`
   - `NotionClient.read(_ connection: NotionConnection, days: [String]) async -> [String: DayRead]`
-  - `NotionClient.check(_:day:)` keeps its signature, built on `read`; struck to-dos do not count as written.
+  - `NotionClient.check(_:day:)` keeps its signature, built on `read`; a to-do struck and not ticked does not count as written.
 
 **Rules:** items are to-do blocks with non-blank text, in page order. `struck` is true when every letter and digit is struck through (`annotations.strikethrough`, which may be absent); an unstruck leading P1, P2 or P3 tag is ignored. A `heading_1/2/3` names the blocks after it; a toggle or toggle heading names what is inside it; columns, callouts and sub-tasks keep the current name. Entries from every database dated that day are joined; `url` is the first entry with items, else the first entry. One lookup per month and one request per database across all the days asked.
 
@@ -150,7 +150,7 @@ struct NotionDayTests {
   - `struct ToDoSection: Equatable, Identifiable, Sendable { let title: String; let todos: [ToDo] }`
   - `ToDoList.groups(_ todos: [ToDo], filter: ToDoFilter) -> [ToDoSection]` (open unclear ones under "Needs clarity", first; then groups in first-appearance order, each in queue order, then done, then dropped; `open` and `p1` leave done and dropped out)
 
-**Rules:** `dropped` is a struck item. `unclear` is an open one whose text ends in "?" or "？". The group is the item's heading, else its category. The first word decides before any other word (call, reply, email, message → calls; pay, transfer → money; buy, order, pick, clean, repair → errands; read, study, learn, practice → learning; run, walk, exercise, meditate → health); then nouns anywhere.
+**Rules:** `dropped` is a struck item that is not ticked; a ticked one is done whatever its style. `unclear` is an open one whose text ends in "?" or "？". The group is the item's heading, else its category. The first word decides before any other word (call, reply, email, message → calls; pay, transfer → money; buy, order, pick, clean, repair → errands; read, study, learn, practice → learning; run, walk, exercise, meditate → health); then nouns anywhere.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -210,6 +210,8 @@ struct ToDoListTests {
         #expect(ToDoList.queue(todos).map(\.id) == ["b"])
         #expect(ToDoList.next(todos, chosen: "a")?.id == "b")
         #expect(ToDoList.groups(todos, filter: .open).flatMap(\.todos).map(\.id) == ["b"])
+        let ticked = ToDoList.build([item("c", "Shipped", done: true, struck: true)], marks: [:])[0]
+        #expect(ticked.done && !ticked.dropped)
     }
 
     @Test func questionsNeedClarityAndWaitTheirTurn() {
@@ -305,7 +307,7 @@ and in `TodoGateTests`:
 - Consumes: Tasks 1–3.
 - Produces:
   - `NotionGate.read(days: [String]) async -> [String: DayRead]?` (nil when not connected), `day(_ offset: Int) -> String`, `rootURL: URL?` (`https://www.notion.so/<id>`)
-  - `struct DayCount: Codable, Equatable, Sendable { let done, total: Int }` (struck to-dos left out)
+  - `struct DayCount: Codable, Equatable, Sendable { let done, total: Int }` (dropped to-dos left out)
   - `struct ToDoData: Codable, Equatable, Sendable { page: DayPage?; readAt, plannedAt: Date?; marks: [String: PriorityMark]; estimates: [String: Int]; chosen: String?; counts: [String: DayCount] }`, every field optional in the file
   - `ToDoStore(url:)` with `read() throws` and `save(_:)`, behaving like `TodoStateStore`
   - `@MainActor @Observable final class ToDoBoard`, `init(store:notion:check:calendar:clock:)`:
@@ -314,7 +316,7 @@ and in `TodoGateTests`:
 
 **Rules:**
 - `refresh` asks for today and tomorrow, and yesterday too on the first read of a new day. Without `force` it does nothing within 30 seconds of the last read, or while one is running.
-- Today with a to-do that is not struck: `check.confirm(day:)`, and `plannedAt` set once. A confirmed today is never taken back.
+- Today with a to-do that is not dropped: `check.confirm(day:)`, and `plannedAt` set once. A confirmed today is never taken back.
 - `setPriority` saves a `PriorityMark` with what the item's text says now.
 - Tomorrow with a to-do: confirm it. Read successfully with none: `check.unconfirm`.
 - A failed read keeps the last list and changes no day.

@@ -43,7 +43,7 @@ Three tabs: Today, To-dos, Progress (was Stats). Settings opens from a button on
 Added 2026-12-07 from the user: items are added and struck through, never deleted; a "?" at the end means the item needs more clarity.
 
 - Focus reads again every time you come back to it.
-- **Struck through** means not needed any more: shown dimmed as "Not needed", and left out of counts, reminders, Next up and the morning check. A partly struck item still counts. **(call)**
+- **Struck through** and not ticked means not needed any more (a ticked item is done): shown dimmed as "Not needed", and left out of counts, reminders, Next up and the morning check. A partly struck item still counts. **(call)**
 - **Ending in "?"**: listed first under "Needs clarity", with a link to add detail in Notion. Still open. Next up takes clear to-dos first. **(call)** Removing the "?" puts it back in its group.
 - A new to-do has no priority yet, so it counts as "to sort".
 
