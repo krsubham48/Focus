@@ -42,7 +42,9 @@ enum AppEnvironment {
             return NotionGate(vault: vault, client: .standIn(mode))
         }
         #endif
-        return NotionGate(vault: NotionVault(store: KeychainStore(account: "notion")), client: .live)
+        let keychain = KeychainStore(account: "notion", access: .afterFirstUnlock)
+        keychain.applyAccess()
+        return NotionGate(vault: NotionVault(store: keychain), client: .live)
     }
 
     static let board = makeBoard()

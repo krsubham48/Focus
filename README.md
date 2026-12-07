@@ -1,6 +1,6 @@
 # Focus
 
-An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a dialer, Messages, WhatsApp, the browser, a camera, Spotify and Notion one tap away, block every other app while you focus, and make quitting early deliberate. Your data stays on the phone. The only network use is an optional check with Notion.
+An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a dialer, Messages, WhatsApp, the browser, a camera, Spotify and Notion one tap away, block every other app while you focus, and make quitting early deliberate. Your data stays on the phone. The only network use is the optional Notion connection, read when Focus is open and now and then in the background.
 
 **Status:** 1.0 in progress. Blocking was tried on an iPhone; the finished app is still being checked ([checklist](docs/device-checks.md)). Not yet on the App Store.
 

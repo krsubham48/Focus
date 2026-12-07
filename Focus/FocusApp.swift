@@ -21,6 +21,7 @@ struct FocusApp: App {
                 case .background:
                     model.enteredBackground(hasActiveCall: AppEnvironment.watcher.hasActiveCall)
                     AppEnvironment.planner.reschedule()
+                    BackgroundRead.schedule()
                     if model.session != nil {
                         AppEnvironment.watcher.watchForLock { model.deviceLocked() }
                     }
@@ -28,5 +29,6 @@ struct FocusApp: App {
                     break
                 }
             }
+            .backgroundTask(.appRefresh(BackgroundRead.id)) { await BackgroundRead.run() }
     }
 }

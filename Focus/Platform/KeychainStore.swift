@@ -4,7 +4,21 @@ import Security
 
 /// One secret in the Keychain, on this device only: the hashed PIN, or the Notion key.
 struct KeychainStore: SecretStore {
+    enum Access {
+        case whenUnlocked
+        /// Also with the screen locked, for reading in the background.
+        case afterFirstUnlock
+    }
+
     var account = "pin"
+    var access = Access.whenUnlocked
+
+    private var accessibility: CFString {
+        switch access {
+        case .whenUnlocked: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        case .afterFirstUnlock: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        }
+    }
 
     private var query: [String: Any] {
         [
@@ -26,9 +40,14 @@ struct KeychainStore: SecretStore {
         delete()
         var item = query
         item[kSecValueData as String] = data
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        item[kSecAttrAccessible as String] = accessibility
         let status = SecItemAdd(item as CFDictionary, nil)
         guard status == errSecSuccess else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
+    }
+
+    /// Brings a secret saved earlier to this access. Works only while the phone is unlocked.
+    func applyAccess() {
+        SecItemUpdate(query as CFDictionary, [kSecAttrAccessible as String: accessibility] as CFDictionary)
     }
 
     func delete() {

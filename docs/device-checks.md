@@ -55,3 +55,16 @@ Add Notion to the essential apps first.
 | N3 | Entry without a to-do: the card says so | not run |
 | N4 | Entry with a written to-do: apps unblock | not run |
 | N5 | In Airplane Mode: "Unblock with PIN" works | not run |
+
+## Daily loop
+
+| # | Check | Result |
+|---|---|---|
+| D1 | The To-dos tab matches today's page: headings, ticks, struck items as "Not needed", "?" items under Needs clarity | not run |
+| D2 | Adding and striking a to-do in Notion shows on coming back to Focus | not run |
+| D3 | A ticked to-do shows as done, not as "Not needed" | not run |
+| D4 | A priority chosen in Focus stays after reopening | not run |
+| D5 | The countdown, blocked screen and Lock Screen show the to-do's name | not run |
+| D6 | Tomorrow's to-do written the night before, Focus opened once: no 9am block | not run |
+| D7 | The same with Focus left closed for some hours (background read) | not run |
+| D8 | Reminders arrive at their times; "Focus 30 min" starts the session | not run |
