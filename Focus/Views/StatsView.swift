@@ -41,7 +41,7 @@ struct StatsView: View {
             }
             .scrollContentBackground(.hidden)
             .lavenderBackground()
-            .navigationTitle("Stats")
+            .navigationTitle("Progress")
         }
     }
 

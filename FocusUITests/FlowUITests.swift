@@ -4,6 +4,9 @@ import XCTest
 final class FlowUITests: XCTestCase {
     func testStartingShowsTheCountdownWithTheQuickApps() {
         let app = launch("ready")
+        for tab in ["Today", "To-dos", "Progress"] {
+            XCTAssertTrue(app.tabBars.buttons[tab].exists, tab)
+        }
         snapshot("home")
         app.buttons["preset-20"].tap()
         app.buttons["start"].tap()
@@ -30,7 +33,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["blocking-turn-on"].tap()
         XCTAssertTrue(app.buttons["blocking-allow"].waitForExistence(timeout: 5))
         app.buttons["blocking-skip"].tap()
-        app.tabBars.buttons["Settings"].tap()
+        app.buttons["settings"].tap()
         app.buttons["allowed-apps"].tap()
         XCTAssertTrue(app.buttons["blocking-allow"].waitForExistence(timeout: 5))
     }
@@ -52,7 +55,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["confirm-yes"].tap()
         type("1234567890", in: app)
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["Stats"].tap()
+        app.tabBars.buttons["Progress"].tap()
         XCTAssertTrue(app.staticTexts["1 quit early"].waitForExistence(timeout: 5))
     }
 
@@ -76,19 +79,19 @@ final class FlowUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Close"].exists)
         // Home comes back by itself.
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 15))
-        app.tabBars.buttons["Stats"].tap()
+        app.tabBars.buttons["Progress"].tap()
         XCTAssertTrue(app.staticTexts["stats-total"].label.contains("1 session"))
         snapshot("stats")
     }
 
     func testAChangedPINIsTheOneOverrideAsksFor() {
         let app = launch("ready")
-        app.tabBars.buttons["Settings"].tap()
+        app.buttons["settings"].tap()
         app.buttons["change-pin"].tap()
         type("1234567890", in: app)
         type("0987654321", in: app)
         type("0987654321", in: app)
-        app.tabBars.buttons["Focus"].tap()
+        app.buttons["settings-done"].tap()
         app.buttons["preset-20"].tap()
         app.buttons["start"].tap()
         app.buttons["override"].tap()
@@ -130,7 +133,7 @@ final class FlowUITests: XCTestCase {
 
     func testChangingEssentialAppsNeedsThePIN() {
         let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "locked"])
-        app.tabBars.buttons["Settings"].tap()
+        app.buttons["settings"].tap()
         app.buttons["allowed-apps"].tap()
         snapshot("allowed-apps")
         app.buttons["change-essentials"].tap()
@@ -152,7 +155,7 @@ final class FlowUITests: XCTestCase {
 
     func testTurningTheTodoCheckOffNeedsThePIN() {
         let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on"])
-        app.tabBars.buttons["Settings"].tap()
+        app.buttons["settings"].tap()
         let toggle = app.switches["todo-toggle"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "1")
@@ -161,7 +164,7 @@ final class FlowUITests: XCTestCase {
         type("1234567890", in: app)
         XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForNonExistence(timeout: 10))
         XCTAssertEqual(toggle.value as? String, "0")
-        app.tabBars.buttons["Focus"].tap()
+        app.buttons["settings-done"].tap()
         XCTAssertFalse(app.staticTexts["Plan your day"].exists)
     }
 
@@ -193,7 +196,7 @@ final class FlowUITests: XCTestCase {
 
     func testNotionIsConnectedInSettingsAndDisconnectingNeedsThePIN() {
         let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "new"])
-        app.tabBars.buttons["Settings"].tap()
+        app.buttons["settings"].tap()
         app.buttons["notion-connect"].tap()
         app.textFields["notion-key"].tap()
         app.textFields["notion-key"].typeText("test-key")

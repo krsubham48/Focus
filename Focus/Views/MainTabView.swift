@@ -7,14 +7,14 @@ struct MainTabView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Focus", systemImage: "timer", value: AppTab.focus) {
-                HomeView(model: model)
+            Tab("Today", systemImage: "timer", value: AppTab.today) {
+                TodayView(model: model)
             }
-            Tab("Stats", systemImage: "chart.bar.fill", value: AppTab.stats) {
+            Tab("To-dos", systemImage: "checklist", value: AppTab.todos) {
+                ToDosView(model: model)
+            }
+            Tab("Progress", systemImage: "chart.bar.fill", value: AppTab.progress) {
                 StatsView(model: model)
-            }
-            Tab("Settings", systemImage: "gearshape.fill", value: AppTab.settings) {
-                SettingsView(model: model)
             }
         }
     }

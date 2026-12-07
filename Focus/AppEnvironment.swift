@@ -2,7 +2,7 @@ import FocusCore
 import Foundation
 
 enum AppTab: String {
-    case focus, stats, settings
+    case today, todos, progress
 }
 
 /// Builds the one model and the services it needs.
@@ -61,7 +61,15 @@ enum AppEnvironment {
             return tab
         }
         #endif
-        return .focus
+        return .today
+    }
+
+    /// Screenshots can start on Settings.
+    static var opensSettings: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["FOCUS_UITEST_SCREEN"] == "settings" { return true }
+        #endif
+        return false
     }
 
     private static func makeModel() -> FocusModel {
@@ -85,7 +93,7 @@ enum AppEnvironment {
         if environment["FOCUS_UITEST_STATE"] == "ready" {
             var data = FocusData()
             data.onboarded = true
-            if screen == "stats" { data.history = sampleHistory() }
+            if screen == "progress" { data.history = sampleHistory() }
             try? store.save(data)
             try? vault.set("1234567890")
         }

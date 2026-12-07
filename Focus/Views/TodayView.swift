@@ -1,12 +1,13 @@
 import FocusCore
 import SwiftUI
 
-struct HomeView: View {
+struct TodayView: View {
     let model: FocusModel
     @State private var minutes: Int
     @State private var choosingCustom = false
     @State private var remindersDenied = false
     @State private var settingUpBlocking = false
+    @State private var showingSettings = AppEnvironment.opensSettings
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -103,7 +104,16 @@ struct HomeView: View {
                 .padding()
             }
             .lavenderBackground()
-            .navigationTitle("Focus")
+            .navigationTitle("Today")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Settings", systemImage: "slider.horizontal.3") { showingSettings = true }
+                        .accessibilityIdentifier("settings")
+                }
+            }
+            .sheet(isPresented: $showingSettings) {
+                SettingsView(model: model)
+            }
             .task(id: scenePhase) {
                 AppEnvironment.blockingSetup.refresh()
                 AppEnvironment.todo.refresh()
