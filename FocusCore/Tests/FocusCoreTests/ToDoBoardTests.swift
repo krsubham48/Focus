@@ -21,6 +21,11 @@ private func item(_ id: String, done: Bool = false, struck: Bool = false) -> Str
     #"{"id":"\#(id)","type":"to_do","has_children":false,"to_do":{"rich_text":[{"plain_text":"Task \#(id)","annotations":{"strikethrough":\#(struck)}}],"checked":\#(done)}}"#
 }
 
+private final class Zone: @unchecked Sendable {
+    var calendar: Calendar
+    init(_ calendar: Calendar) { self.calendar = calendar }
+}
+
 private final class BoardClock: @unchecked Sendable {
     var now = at(10)
 }
@@ -144,6 +149,29 @@ private final class BoardClock: @unchecked Sendable {
         #expect(board.todos.map(\.id) == ["b", "c", "d"])
         #expect(board.todos[0].dropped && board.next?.id == "c")
         #expect(board.count(for: "2026-12-07") == DayCount(done: 0, total: 2))
+    }
+
+    @Test func noTaskLastsOnlyForThatDay() async {
+        let board = board()
+        await board.refresh()
+        board.choose("")
+        #expect(board.next == nil)
+        clock.now = at(10, day: 8)
+        await board.refresh(force: true)
+        #expect(board.next?.id == "b")
+    }
+
+    @Test func aNewTimeZoneNeverShowsAnotherDatesList() async {
+        let zone = Zone(calendar)
+        let board = ToDoBoard(
+            store: ToDoStore(url: boardFile), notion: gate, check: check, calendar: zone.calendar,
+            clock: { [clock] in clock.now })
+        await board.refresh()
+        #expect(!board.todos.isEmpty)
+        // 10:00 on the 7th in India is still the 6th in Los Angeles.
+        zone.calendar.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        board.tick()
+        #expect(board.todos.isEmpty)
     }
 
     @Test func withoutNotionThereIsNothingToShow() async {

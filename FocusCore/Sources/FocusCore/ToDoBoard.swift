@@ -19,21 +19,24 @@ public final class ToDoBoard {
     @ObservationIgnored private let store: ToDoStore
     @ObservationIgnored private let notion: NotionGate
     @ObservationIgnored private let check: TodoGate
-    @ObservationIgnored private let calendar: Calendar
+    /// Read each time, so that a change of time zone is followed.
+    @ObservationIgnored private let currentCalendar: @Sendable () -> Calendar
     @ObservationIgnored private let clock: @Sendable () -> Date
     /// False while the saved file cannot be read. Nothing is saved until it can.
     @ObservationIgnored private var isLoaded = false
     @ObservationIgnored private var lastAsked: Date?
     @ObservationIgnored private var askedAgain = false
 
+    private var calendar: Calendar { currentCalendar() }
+
     public init(
-        store: ToDoStore, notion: NotionGate, check: TodoGate, calendar: Calendar = .current,
+        store: ToDoStore, notion: NotionGate, check: TodoGate, calendar: @autoclosure @escaping @Sendable () -> Calendar = .current,
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.store = store
         self.notion = notion
         self.check = check
-        self.calendar = calendar
+        currentCalendar = calendar
         self.clock = clock
         tick()
     }
@@ -158,6 +161,8 @@ public final class ToDoBoard {
     }
 
     private func keep(_ page: DayPage) {
+        // A to-do picked by hand, or "No task", was for that day.
+        if data.page?.day != page.day { data.chosen = nil }
         data.page = page
         data.readAt = clock()
         problem = nil

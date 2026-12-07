@@ -68,3 +68,4 @@ Add Notion to the essential apps first.
 | D6 | Tomorrow's to-do written the night before, Focus opened once: no 9am block | not run |
 | D7 | The same with Focus left closed for some hours (background read) | not run |
 | D8 | Reminders arrive at their times; "Focus 30 min" starts the session | not run |
+| D9 | Turning off Screen Time access during a block frees the apps | not run |

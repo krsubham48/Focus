@@ -75,6 +75,11 @@ struct PlannedDayTests {
     func setBlocked(_ blocked: Bool) { self.blocked.append(blocked) }
 }
 
+private final class Zone: @unchecked Sendable {
+    var calendar: Calendar
+    init(_ calendar: Calendar) { self.calendar = calendar }
+}
+
 private final class Clock: @unchecked Sendable {
     var now: Date
     init(_ now: Date) { self.now = now }
@@ -136,6 +141,19 @@ private final class Clock: @unchecked Sendable {
         gate.refresh()
         #expect(platform.blocked.isEmpty && platform.scheduled == nil)
         #expect(!gate.isPending)
+    }
+
+    /// Travel must not block apps by the old clock.
+    @Test func aNewTimeZoneIsFollowed() {
+        let zone = Zone(calendar)
+        let gate = TodoGate(store: store, platform: platform, calendar: zone.calendar, clock: { at(10) })
+        gate.refresh()
+        #expect(gate.isLocked)
+        // 10:00 in India is 04:30 in London.
+        zone.calendar.timeZone = TimeZone(identifier: "Europe/London")!
+        gate.tick()
+        #expect(!gate.isLocked)
+        #expect(platform.blocked.last == false)
     }
 
     @Test func confirmingTomorrowLeavesTodayOpen() {

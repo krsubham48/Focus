@@ -122,16 +122,19 @@ public final class TodoGate {
 
     @ObservationIgnored private let store: TodoStateStore
     @ObservationIgnored private let platform: any DayGating
-    @ObservationIgnored private let calendar: Calendar
+    /// Read each time, so that a change of time zone is followed.
+    @ObservationIgnored private let currentCalendar: @Sendable () -> Calendar
     @ObservationIgnored private let clock: @Sendable () -> Date
 
+    private var calendar: Calendar { currentCalendar() }
+
     public init(
-        store: TodoStateStore, platform: any DayGating, calendar: Calendar = .current,
+        store: TodoStateStore, platform: any DayGating, calendar: @autoclosure @escaping @Sendable () -> Calendar = .current,
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.store = store
         self.platform = platform
-        self.calendar = calendar
+        currentCalendar = calendar
         self.clock = clock
     }
 

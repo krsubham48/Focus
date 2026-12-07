@@ -9,16 +9,19 @@ public final class NotionGate {
 
     @ObservationIgnored private let vault: NotionVault
     @ObservationIgnored private let client: NotionClient
-    @ObservationIgnored private let calendar: Calendar
+    /// Read each time, so that a change of time zone is followed.
+    @ObservationIgnored private let currentCalendar: @Sendable () -> Calendar
     @ObservationIgnored private let clock: @Sendable () -> Date
 
+    private var calendar: Calendar { currentCalendar() }
+
     public init(
-        vault: NotionVault, client: NotionClient, calendar: Calendar = .current,
+        vault: NotionVault, client: NotionClient, calendar: @autoclosure @escaping @Sendable () -> Calendar = .current,
         clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.vault = vault
         self.client = client
-        self.calendar = calendar
+        currentCalendar = calendar
         self.clock = clock
         isConnected = vault.connection != nil
     }

@@ -110,8 +110,9 @@ struct NotionVaultTests {
     private let vault = NotionVault(store: MemorySecretStore())
 
     private func gate(_ fake: FakeNotion, now: Date = Date(timeIntervalSince1970: 1_796_587_200)) -> NotionGate {
-        var calendar = Calendar(identifier: .buddhist)
-        calendar.timeZone = TimeZone(identifier: "Asia/Kolkata")!
+        var buddhist = Calendar(identifier: .buddhist)
+        buddhist.timeZone = TimeZone(identifier: "Asia/Kolkata")!
+        let calendar = buddhist
         return NotionGate(vault: vault, client: fake.client, calendar: calendar, clock: { now })
     }
 
@@ -234,6 +235,19 @@ struct NotionVaultTests {
         #expect(await notion.client.check(streaks, day: "2026-12-07") == .noDatabase)
     }
 
+    /// Sub-pages alone are not enough: writing in Notion could never lift the block.
+    @Test func aPageWithSubPagesButNoDatabaseIsRefused() async {
+        let notion = fake([month("other", "Old notes", created: "2026-11-01T00:00:00.000Z")])
+        notion.replies["GET /v1/blocks/other/children?page_size=100"] = list([])
+        #expect(await notion.client.check(streaks, day: "2026-12-07") == .noDatabase)
+    }
+
+    @Test func aNewMonthPageWithoutItsDatabaseYetMeansNoEntry() async {
+        let notion = fake(months)
+        notion.replies["GET /v1/blocks/dec/children?page_size=100"] = list([])
+        #expect(await notion.client.check(streaks, day: "2026-12-07") == .noEntry)
+    }
+
     @Test func aPageTheKeyCannotOpenStillSaysSo() async {
         let notion = FakeNotion([
             "GET /v1/databases/\(root)": (404, "{}"),
@@ -286,6 +300,30 @@ struct NotionDayTests {
         }
         #expect(page.items.map(\.heading) == ["Home", nil, nil])
         #expect(page.items.map(\.id) == ["a", "b", "c"])
+    }
+
+    @Test func aToggleInsideAColumnIsRead() async {
+        let fake = notion(blocks([#"{"id":"cols","type":"column_list","has_children":true}"#]), query: entry)
+        fake.replies["GET /v1/blocks/cols/children?page_size=100"] =
+            blocks([#"{"id":"col","type":"column","has_children":true}"#])
+        fake.replies["GET /v1/blocks/col/children?page_size=100"] = blocks([titled("toggle", "t", "Home", children: true)])
+        fake.replies["GET /v1/blocks/t/children?page_size=100"] = blocks([item("a", "Water plants")])
+        guard case .page(let page) = await fake.client.read(connection, days: [day])[day] else {
+            Issue.record("no page")
+            return
+        }
+        #expect(page.items.map(\.id) == ["a"] && page.items.first?.heading == "Home")
+    }
+
+    @Test func aSyncedCopyIsListedOnce() async {
+        let fake = notion(
+            blocks([item("a", "Call"), #"{"id":"copy","type":"synced_block","has_children":true}"#]), query: entry)
+        fake.replies["GET /v1/blocks/copy/children?page_size=100"] = blocks([item("a", "Call")])
+        guard case .page(let page) = await fake.client.read(connection, days: [day])[day] else {
+            Issue.record("no page")
+            return
+        }
+        #expect(page.items.map(\.id) == ["a"])
     }
 
     @Test func severalDaysShareTheLookup() async {

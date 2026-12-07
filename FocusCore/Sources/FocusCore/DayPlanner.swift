@@ -7,18 +7,21 @@ public final class DayPlanner {
     private let board: ToDoBoard
     private let check: TodoGate
     private let notifier: any Notifying
-    private let calendar: Calendar
+    /// Read each time, so that a change of time zone is followed.
+    private let currentCalendar: @Sendable () -> Calendar
     private let clock: @Sendable () -> Date
+
+    private var calendar: Calendar { currentCalendar() }
 
     public init(
         model: FocusModel, board: ToDoBoard, check: TodoGate, notifier: any Notifying,
-        calendar: Calendar = .current, clock: @escaping @Sendable () -> Date = { Date() }
+        calendar: @autoclosure @escaping @Sendable () -> Calendar = .current, clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.model = model
         self.board = board
         self.check = check
         self.notifier = notifier
-        self.calendar = calendar
+        currentCalendar = calendar
         self.clock = clock
     }
 

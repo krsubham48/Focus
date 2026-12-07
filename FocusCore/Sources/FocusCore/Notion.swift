@@ -70,8 +70,9 @@ public struct NotionClient: Sendable {
     public typealias Transport = @Sendable (URLRequest) async throws -> (Data, Int)
 
     private static let version = "2026-03-11"
-    /// Toggles and columns can hold to-dos; deeper than this is not looked at.
+    /// Toggles can hold to-dos; deeper than this is not looked at. Columns do not count: they are layout.
     private static let depthLimit = 3
+    private static let layout: Set<String> = ["column_list", "column"]
 
     private let send: Transport
 
@@ -142,7 +143,9 @@ public struct NotionClient: Sendable {
                 items += toDos
             }
             let url = (link ?? found.first?.url).flatMap { URL(string: $0) }
-            return .page(DayPage(day: day, url: url, items: items))
+            // A synced copy of a block carries the same ID as the original.
+            var seen: Set<String> = []
+            return .page(DayPage(day: day, url: url, items: items.filter { seen.insert($0.id).inserted }))
         } catch let failure as Failure {
             return .failed(failure.result)
         } catch {
@@ -170,11 +173,20 @@ public struct NotionClient: Sendable {
         if let known = lookup.months[month] { return known }
         let top = try await holdings(connection, of: id, depth: 1)
         var found: [String] = []
-        for page in Self.likely(top.pages, day: day) {
+        let likely = Self.likely(top.pages, day: day)
+        for page in likely {
             found += try await holdings(connection, of: page.id, depth: 1).databases
         }
+        if found.isEmpty, top.databases.isEmpty {
+            // This month's page may not have its database yet. Older ones show that the link is right.
+            let tried = Set(likely.map(\.id))
+            for page in Self.newest(top.pages) where !tried.contains(page.id) {
+                found += try await holdings(connection, of: page.id, depth: 1).databases
+            }
+        }
         found += top.databases
-        guard !found.isEmpty || !top.pages.isEmpty else { throw Failure(result: .noDatabase) }
+        // Without any database, writing in Notion could never lift the block.
+        guard !found.isEmpty else { throw Failure(result: .noDatabase) }
         lookup.months[month] = found
         return found
     }
@@ -195,7 +207,11 @@ public struct NotionClient: Sendable {
             let title = $0.title.lowercased()
             return title.contains(names[month - 1]) && title.contains(year)
         }
-        return named.isEmpty ? Array(pages.sorted { $0.created > $1.created }.prefix(3)) : named
+        return named.isEmpty ? newest(pages) : named
+    }
+
+    private static func newest(_ pages: [Subpage]) -> [Subpage] {
+        Array(pages.sorted { $0.created > $1.created }.prefix(3))
     }
 
     /// The databases and pages directly on a page, including those set out in columns or toggles.
@@ -212,8 +228,9 @@ public struct NotionClient: Sendable {
                 pages.append(
                     Subpage(id: block.id, title: block.child_page?.title ?? "", created: block.created_time ?? ""))
             default:
-                if block.has_children, depth < Self.depthLimit {
-                    let nested = try await holdings(connection, of: block.id, depth: depth + 1)
+                let isLayout = Self.layout.contains(block.type)
+                if block.has_children, isLayout || depth < Self.depthLimit {
+                    let nested = try await holdings(connection, of: block.id, depth: isLayout ? depth : depth + 1)
                     databases += nested.databases
                     pages += nested.pages
                 }
@@ -267,8 +284,10 @@ public struct NotionClient: Sendable {
             var inside = current
             if isHeading || block.type == "toggle" { inside = block.title ?? current }
             if block.type == "to_do", let item = block.item(heading: current) { items.append(item) }
-            if block.has_children, depth < Self.depthLimit {
-                items += try await toDos(connection, in: block.id, heading: inside, depth: depth + 1)
+            let isLayout = Self.layout.contains(block.type)
+            if block.has_children, isLayout || depth < Self.depthLimit {
+                items += try await toDos(
+                    connection, in: block.id, heading: inside, depth: isLayout ? depth : depth + 1)
             } else if isHeading {
                 // A plain heading names what follows it; a toggle heading only what it holds.
                 current = inside
