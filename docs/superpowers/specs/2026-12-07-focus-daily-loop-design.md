@@ -72,6 +72,13 @@ The to-do's name (or the group's) shows on the countdown, the blocked screen, th
 
 None during a session. A switch and the times are in Settings.
 
+## Background reading
+
+Added 2026-12-07, agreed by the user.
+
+- Now and then iOS lets Focus read Notion while closed, so reminders, planned days and the morning block follow the latest list. iOS decides when; nothing depends on it happening.
+- For that, the Notion key becomes readable after the phone's first unlock, even with the screen locked. The PIN's protection is unchanged.
+
 ## Progress
 
 Streak of planned days, the existing weekly focus chart, to-dos done, sessions quit early, and a line per day. To-do counts are those seen when Focus last read that day; yesterday is read once more.
@@ -82,7 +89,7 @@ Keep the solid lavender. Darker secondary text in light mode, which is hard to r
 
 ## Limits
 
-- Notion is read only while Focus is open, so a reminder can mention something already ticked or struck, and miss something just added.
+- Notion is read while Focus is open and, in the background, only when iOS allows, so a reminder can mention something already ticked or struck, and miss something just added.
 - A to-do written before 9am unblocks only once Focus has seen it.
 - Priorities do not appear in Notion.
 

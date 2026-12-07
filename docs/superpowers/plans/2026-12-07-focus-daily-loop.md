@@ -559,6 +559,7 @@ func testSortingGivesEachToDoAPriority() {
   - `struct DayReminderInput: Equatable, Sendable { now: Date; times: [Int]; checkOn, todayPending, connected, anyDone, sessionToday, tomorrowPlanned: Bool; open, important: [String]; topMinutes: Int; sessionEnd: Date? }`
   - `DayReminders.ids = ["focus.day.plan", "focus.day.start", "focus.day.check", "focus.day.tomorrow"]`
   - `DayReminders.plan(_ input: DayReminderInput, calendar: Calendar) -> [Reminder]`
+  - `@MainActor final class DayPlanner` with `init(model: FocusModel, board: ToDoBoard, check: TodoGate, notifier: any Notifying, calendar:clock:)`, `reschedule()` (builds the input, cancels `ids`, schedules) and `sync() async` (`check.refresh()`, a forced read, then `reschedule()`)
 
 **Rules and copy:** each at its time today, only if still ahead and after `sessionEnd`.
 
@@ -584,12 +585,31 @@ func testSortingGivesEachToDoAPriority() {
 }
 ```
 
+`DayPlanner` gets one test, on a connected board at 08:00:
+
+```swift
+@Test func syncingReadsAndReschedules() async
+// an open "P1 Call the bank" → pending ids contain "focus.day.check"; tick it, sync() → they do not
+```
+
 `DayReminders.mayStart(deliveredAt: Date, now: Date, calendar: Calendar) -> Bool` is true on the same day. Starting twice is already refused by the model (`startingTwiceKeepsOneSession`).
 
 - [ ] **Step 2:** `swift test` — compile failure.
 - [ ] **Step 3:** Implement the planner; reschedule (cancel `ids`, add) after every board refresh, session start and end, and settings change. The action registers one category whose button reads "Focus N min"; `didReceive` starts only when no session runs. Settings: "Daily reminders" switch (`reminders-toggle`) and three times.
 - [ ] **Step 4:** `swift test`, `scripts/ui_test.sh` — pass.
 - [ ] **Step 5:** Commit `feat: daily reminders`.
+
+### Task 10b: Read in the background
+
+**Files:** Modify `project.yml` (`UIBackgroundModes: [fetch]`, `BGTaskSchedulerPermittedIdentifiers: [io.github.krsubham48.focus.refresh]`), `Focus/FocusApp.swift`, `Focus/AppEnvironment.swift`, `Focus/Platform/KeychainStore.swift`, `docs/device-checks.md`, `README.md`.
+
+**Interfaces:** Consumes `DayPlanner.sync()`.
+
+**Rules:** ask for a refresh (earliest in 30 minutes) each time the app leaves the screen and at the start of each background run, only while Notion is connected. The Notion key uses `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, applied to a saved key at the next launch with `SecItemUpdate`; the PIN item is unchanged. System glue, so no unit test; `DayPlanner` is already tested.
+
+- [ ] **Step 1:** Implement.
+- [ ] **Step 2:** `scripts/test.sh` — builds; the built `Info.plist` has both keys.
+- [ ] **Step 3:** Device check row: with Focus closed for some hours, a to-do written for tomorrow means no 9am block. README: Focus also reads Notion in the background. Commit `feat: read Notion in the background`.
 
 ## Stage 3
 
