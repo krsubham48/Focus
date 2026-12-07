@@ -165,6 +165,49 @@ final class FlowUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Plan your day"].exists)
     }
 
+    func testWithNotionAMissingToDoKeepsTheCard() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on", "FOCUS_UITEST_NOTION": "noToDo"])
+        app.buttons["todo-confirm"].tap()
+        let message = app.staticTexts["Today's entry has no to-do yet. Add at least one in the page."]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["todo-pin"].exists)
+        snapshot("todo-missing")
+        XCTAssertTrue(app.staticTexts["Plan your day"].exists)
+    }
+
+    func testWithNotionAWrittenToDoRemovesTheCard() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on", "FOCUS_UITEST_NOTION": "ready"])
+        app.buttons["todo-confirm"].tap()
+        XCTAssertTrue(app.staticTexts["Plan your day"].waitForNonExistence(timeout: 5))
+    }
+
+    func testWhenNotionCannotBeReachedThePINUnblocks() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on", "FOCUS_UITEST_NOTION": "unreachable"])
+        app.buttons["todo-confirm"].tap()
+        XCTAssertTrue(app.buttons["todo-pin"].waitForExistence(timeout: 5))
+        app.buttons["todo-pin"].tap()
+        XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForExistence(timeout: 5))
+        type("1234567890", in: app)
+        XCTAssertTrue(app.staticTexts["Plan your day"].waitForNonExistence(timeout: 10))
+    }
+
+    func testNotionIsConnectedInSettingsAndDisconnectingNeedsThePIN() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "new"])
+        app.tabBars.buttons["Settings"].tap()
+        app.buttons["notion-connect"].tap()
+        app.textFields["notion-key"].tap()
+        app.textFields["notion-key"].typeText("test-key")
+        app.textFields["notion-link"].tap()
+        app.textFields["notion-link"].typeText("0123456789abcdef0123456789abcdef")
+        snapshot("notion-setup")
+        app.buttons["notion-save"].tap()
+        XCTAssertTrue(app.buttons["notion-disconnect"].waitForExistence(timeout: 5))
+        app.buttons["notion-disconnect"].tap()
+        XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForExistence(timeout: 5))
+        type("1234567890", in: app)
+        XCTAssertTrue(app.buttons["notion-connect"].waitForExistence(timeout: 10))
+    }
+
     private func type(_ digits: String, in app: XCUIApplication) {
         for digit in digits { app.buttons["key-\(digit)"].tap() }
     }

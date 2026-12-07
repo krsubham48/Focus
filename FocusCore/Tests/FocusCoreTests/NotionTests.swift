@@ -195,4 +195,14 @@ struct NotionVaultTests {
         gate.disconnect()
         #expect(!gate.isConnected && vault.connection == nil)
     }
+
+    /// The Keychain cannot be read while the phone is locked, so what was seen at launch may be wrong.
+    @Test func looksForTheKeyAgainWhenAsked() async throws {
+        let gate = gate(notion(blocks([todo("x")])))
+        #expect(!gate.isConnected)
+        #expect(await gate.verify() == nil)
+        try vault.save(connection)
+        #expect(await gate.verify() == .ready)
+        #expect(gate.isConnected)
+    }
 }

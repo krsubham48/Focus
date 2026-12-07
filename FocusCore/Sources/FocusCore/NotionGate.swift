@@ -37,10 +37,17 @@ public final class NotionGate {
         return nil
     }
 
-    public func verify() async -> NotionResult {
-        // Unreadable while the phone is locked, which cannot happen with the button on screen.
-        guard let connection = vault.connection else { return .badKey }
+    /// Nil when Notion is not connected.
+    public func verify() async -> NotionResult? {
+        // Read again each time: at launch on a locked phone the Keychain gives nothing.
+        refresh()
+        guard let connection = vault.connection else { return nil }
         return await client.check(connection, day: today)
+    }
+
+    public func refresh() {
+        let connected = vault.connection != nil
+        if isConnected != connected { isConnected = connected }
     }
 
     public func disconnect() {

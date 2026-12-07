@@ -28,6 +28,23 @@ enum AppEnvironment {
         return TodoGate(store: TodoStateStore(url: url), platform: ScreenTimeDayGate())
     }
 
+    static let notion = makeNotionGate()
+
+    private static func makeNotionGate() -> NotionGate {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if environment["FOCUS_UITEST"] == "1" {
+            let mode = environment["FOCUS_UITEST_NOTION"]
+            let vault = NotionVault(store: MemorySecretStore())
+            if let mode, mode != "new" {
+                try? vault.save(NotionConnection(key: "test-key", databaseID: String(repeating: "0", count: 32)))
+            }
+            return NotionGate(vault: vault, client: .standIn(mode))
+        }
+        #endif
+        return NotionGate(vault: NotionVault(store: KeychainStore(account: "notion")), client: .live)
+    }
+
     private static func makeBlockingSetup() -> any BlockingSetup {
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment

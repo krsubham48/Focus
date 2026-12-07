@@ -2,13 +2,15 @@ import FocusCore
 import Foundation
 import Security
 
-/// Keeps the hashed PIN in the Keychain, on this device only.
+/// One secret in the Keychain, on this device only: the hashed PIN, or the Notion key.
 struct KeychainStore: SecretStore {
+    var account = "pin"
+
     private var query: [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: "io.github.krsubham48.focus",
-            kSecAttrAccount as String: "pin",
+            kSecAttrAccount as String: account,
         ]
     }
 

@@ -22,7 +22,7 @@ The first request was to block everything except the essential apps. v1 only rem
 **It has failed if**
 - an allowed app or a call is blocked,
 - apps stay blocked after a session has ended,
-- it makes any network request.
+- it makes any network request, other than the optional [Notion check](2026-12-07-focus-notion-check-design.md) agreed on 2026-12-07 (the privacy policy must say so).
 
 ## Constraints
 

@@ -45,3 +45,13 @@ Add Notion to the essential apps first.
 | M4 | Restarting the phone keeps the block | not run |
 | M5 | A focus session run during the block leaves the block in place afterwards | not run |
 | M6 | Confirmed before 9am: nothing is blocked at 9am | not run |
+
+## Notion check
+
+| # | Check | Result |
+|---|---|---|
+| N1 | Connecting with the real key and database link succeeds | not run |
+| N2 | No entry dated today: the card says so and apps stay blocked | not run |
+| N3 | Entry without a to-do: the card says so | not run |
+| N4 | Entry with a written to-do: apps unblock | not run |
+| N5 | In Airplane Mode: "Unblock with PIN" works | not run |

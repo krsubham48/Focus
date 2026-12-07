@@ -11,7 +11,8 @@ struct SettingsView: View {
     @State private var notificationsOn = false
     @State private var choosingApps = false
     @State private var askingPIN = false
-    @State private var pinMessage: String?
+    @State private var connecting = false
+    @State private var disconnecting = false
 
     private struct PINChange: Identifiable {
         let requireCurrent: Bool
@@ -53,7 +54,6 @@ struct SettingsView: View {
                                 if on {
                                     AppEnvironment.todo.setEnabled(true)
                                 } else {
-                                    pinMessage = nil
                                     askingPIN = true
                                 }
                             })
@@ -63,6 +63,19 @@ struct SettingsView: View {
                     Text("Morning")
                 } footer: {
                     Text("Only essential apps work from 9am until you confirm your to-dos. Needs blocking on.")
+                }
+                .listRowBackground(Color.card)
+                Section {
+                    if AppEnvironment.notion.isConnected {
+                        Text("Notion: Connected")
+                        Button("Disconnect") { disconnecting = true }
+                            .accessibilityIdentifier("notion-disconnect")
+                    } else {
+                        Button("Connect Notion") { connecting = true }
+                            .accessibilityIdentifier("notion-connect")
+                    }
+                } footer: {
+                    Text("Optional. Checks that today's Notion entry has a to-do before unblocking.")
                 }
                 .listRowBackground(Color.card)
                 Section("Reminders") {
@@ -81,7 +94,7 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Color.card)
                 Section {
-                    Text("Everything stays on this phone. No network.")
+                    Text("Your data stays on this phone. The only network use is the optional Notion check.")
                     Text("Version \(version)").foregroundStyle(.secondary)
                 }
                 .listRowBackground(Color.card)
@@ -96,14 +109,13 @@ struct SettingsView: View {
                 }
             }
             .sheet(isPresented: $askingPIN) {
-                PINEntryView(title: "Enter your PIN", message: pinMessage) { pin in
-                    if model.vault.matches(pin) {
-                        AppEnvironment.todo.setEnabled(false)
-                        askingPIN = false
-                    } else {
-                        pinMessage = "That PIN isn't right."
-                    }
-                }
+                PINSheet { AppEnvironment.todo.setEnabled(false) }
+            }
+            .sheet(isPresented: $disconnecting) {
+                PINSheet { AppEnvironment.notion.disconnect() }
+            }
+            .sheet(isPresented: $connecting) {
+                NotionSetupView(gate: AppEnvironment.notion)
             }
             .sheet(item: $pinChange) { change in
                 ChangePINView(model: model, requireCurrent: change.requireCurrent)
@@ -111,6 +123,7 @@ struct SettingsView: View {
             .task(id: scenePhase) {
                 AppEnvironment.blockingSetup.refresh()
                 AppEnvironment.todo.refresh()
+                AppEnvironment.notion.refresh()
                 notificationsOn = await NotificationStatus.current() == .authorized
             }
         }
