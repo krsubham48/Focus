@@ -32,6 +32,10 @@ Needs a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen), `xcbe
 3. Put your team ID in `Config/Local.xcconfig` (not committed): `DEVELOPMENT_TEAM = XXXXXXXXXX`
 4. Connect the iPhone, unlock it and run `scripts/install_on_phone.sh`.
 
+## TestFlight
+
+`scripts/testflight.sh --upload`; setup and tester notes are in [docs/testflight.md](docs/testflight.md).
+
 ## Tests
 
 ```bash
