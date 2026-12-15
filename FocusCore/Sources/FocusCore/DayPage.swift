@@ -50,3 +50,11 @@ enum PriorityTag {
         return rest.isEmpty ? nil : (level, rest)
     }
 }
+
+/// What loading one older day from Notion came to.
+public enum DayLoad: Equatable, Sendable {
+    case loaded(DayPage)
+    case noEntry
+    case notConnected
+    case failed(NotionResult)
+}

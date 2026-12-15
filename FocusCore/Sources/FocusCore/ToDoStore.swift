@@ -37,6 +37,8 @@ public struct ToDoData: Codable, Equatable, Sendable {
     public var chosen: String?
     /// By date.
     public var counts: [String: DayCount] = [:]
+    /// The list as last read for each date, for looking back. By date.
+    public var snapshots: [String: DayPage] = [:]
     public var reminders = ReminderSettings()
 
     public init() {}
@@ -52,6 +54,7 @@ public struct ToDoData: Codable, Equatable, Sendable {
         estimates = try values.decodeIfPresent([String: Int].self, forKey: .estimates) ?? [:]
         chosen = try values.decodeIfPresent(String.self, forKey: .chosen)
         counts = try values.decodeIfPresent([String: DayCount].self, forKey: .counts) ?? [:]
+        snapshots = try values.decodeIfPresent([String: DayPage].self, forKey: .snapshots) ?? [:]
         reminders = try values.decodeIfPresent(ReminderSettings.self, forKey: .reminders) ?? ReminderSettings()
     }
 }

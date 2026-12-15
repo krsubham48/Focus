@@ -106,11 +106,37 @@ public final class ToDoBoard {
 
     public func count(for day: String) -> DayCount? { data.counts[day] }
 
+    /// A day's list as Focus last saw it, if it ever did.
+    public func snapshot(for day: String) -> DayPage? { data.snapshots[day] }
+
+    /// Reads one older day from Notion, for the calendar, and keeps it.
+    public func load(day: String) async -> DayLoad {
+        guard let results = await notion.read(days: [day]) else { return .notConnected }
+        switch results[day] {
+        case .page(let page):
+            remember(page)
+            save()
+            return .loaded(page)
+        case .failed(let result):
+            return .failed(result)
+        case .noEntry, nil:
+            return .noEntry
+        }
+    }
+
+    /// Kept only when the day has an entry, so a day with no page stays empty in the calendar.
+    private func remember(_ page: DayPage) {
+        guard page.url != nil || !page.items.isEmpty else { return }
+        data.snapshots[page.day] = page
+        data.counts[page.day] = Self.count(page)
+    }
+
     /// For a disconnected Notion. The daily counts are history, and the reminder times settings: both stay.
     public func clear() {
-        let (counts, reminders) = (data.counts, data.reminders)
+        let (counts, snapshots, reminders) = (data.counts, data.snapshots, data.reminders)
         data = ToDoData()
         data.counts = counts
+        data.snapshots = snapshots
         data.reminders = reminders
         problem = nil
         tomorrowURL = nil
@@ -139,6 +165,7 @@ public final class ToDoBoard {
 
         switch results[ahead] {
         case .page(let page) where Self.isPlanned(page):
+            remember(page)
             data.plannedAhead = ahead
             tomorrowURL = page.url
             check.confirm(day: ahead)
@@ -155,6 +182,7 @@ public final class ToDoBoard {
         }
 
         if days.count > 2, case .page(let page) = results[day(-1)] {
+            remember(page)
             data.counts[page.day] = Self.count(page)
         }
         save()
@@ -167,6 +195,7 @@ public final class ToDoBoard {
         data.readAt = clock()
         problem = nil
         data.counts[page.day] = Self.count(page)
+        remember(page)
         for old in data.counts.keys.sorted().dropLast(Self.countsKept) { data.counts[old] = nil }
         if Self.isPlanned(page) {
             if plannedAt == nil { data.plannedAt = clock() }
