@@ -15,10 +15,15 @@ struct BlockingSetupView: View {
     @State private var pinAccepted = false
     @State private var pinMessage: String?
     @State private var refused = false
+    /// Only the first time: later changes are made in Settings, and turning a check off takes the PIN.
+    private let firstTime: Bool
+    @State private var morning = false
+    @State private var gratitude = false
 
     init(setup: any BlockingSetup, onDone: @escaping () -> Void) {
         self.setup = setup
         self.onDone = onDone
+        firstTime = !setup.isReady
         _essentials = State(initialValue: setup.essentials)
         _others = State(initialValue: setup.others)
     }
@@ -95,13 +100,33 @@ struct BlockingSetupView: View {
         pickerButton("Choose other apps", id: "choose-others") { pickingOthers = true }
         .familyActivityPicker(isPresented: $pickingOthers, selection: $others)
         Text(summary).foregroundStyle(Color.muted)
+        if firstTime { dailyChecks }
         primary("Done", id: "blocking-done") {
             setup.save(essentials: essentials, others: others)
+            if firstTime {
+                AppEnvironment.todo.setEnabled(morning)
+                AppEnvironment.gratitude.setEnabled(gratitude)
+            }
             // A morning block in place takes the new list at once.
             AppEnvironment.todo.refresh()
             onDone()
         }
         .disabled(problem != nil || essentials.applicationTokens.isEmpty)
+    }
+
+    /// Both start off. Each one blocks everything but the essentials until something is done.
+    @ViewBuilder private var dailyChecks: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Daily checks").font(.title3.weight(.semibold))
+            Toggle("From 9am, until today's to-dos are written", isOn: $morning)
+                .accessibilityIdentifier("setup-morning")
+            Toggle("From 12pm, until you write one thing you're grateful for", isOn: $gratitude)
+                .accessibilityIdentifier("setup-gratitude")
+            Text("Only essential apps work while one is due. You can change these in Settings; turning one off takes your PIN.")
+                .font(.footnote)
+                .foregroundStyle(Color.muted)
+        }
+        .multilineTextAlignment(.leading)
     }
 
     /// iOS shows each app's name and icon here; Focus itself cannot read them.

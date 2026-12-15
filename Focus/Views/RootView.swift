@@ -13,6 +13,7 @@ struct RootView: View {
                 while !Task.isCancelled {
                     model.tick()
                     AppEnvironment.todo.tick()
+                    AppEnvironment.gratitude.tick()
                     AppEnvironment.board.tick()
                     try? await Task.sleep(for: .milliseconds(500))
                 }

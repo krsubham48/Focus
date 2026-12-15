@@ -36,12 +36,13 @@ Apple takes some minutes to process a build. A build can be tested for 90 days.
 - A 5 minute session: other apps blocked, essentials and calls work, apps free again afterwards.
 - Ending early with Override.
 - The 9am to-do check, and reminders.
+- The gratitude check: write a real line, try nonsense and a repeat of an earlier day, and see that apps are blocked from 12pm until it is written.
 - With your own Notion: the To-dos tab, priorities, Next up.
 
 ## For testers
 
 - Needs an iPhone with **iOS 26.5 or later**. Install **TestFlight** from the App Store, then open the link you were sent.
 - At setup, choose a 10-digit PIN and note it. Allow Screen Time access, and tick **single apps** (not categories) that must always work, at most 50: phone, messages, maps, payments, sign-in codes.
-- From 9am, only those apps work until you confirm your to-dos are written. You can turn this off in Settings.
+- At setup you choose two daily checks; both start off. The 9am check keeps only those apps working until your to-dos are written. The gratitude check does the same from 12pm until you write one thing you're grateful for. Turn either off in Settings (it asks for your PIN).
 - Stuck behind a block? Use **Override** in Focus, or turn off Screen Time access for Focus in the iPhone's Settings, or delete the app.
 - Feedback: take a screenshot and choose to share it as beta feedback, or use **Send Beta Feedback** in TestFlight.

@@ -29,6 +29,9 @@ public struct DayReminderInput: Equatable, Sendable {
     public var topMinutes: Int
     /// The end of a running session, which is not interrupted.
     public var sessionEnd: Date?
+    /// The gratitude check is on, and nothing is written for today.
+    public var gratitudeOn = false
+    public var gratitudePending = false
 
     public init(
         now: Date, times: [Int], checkOn: Bool, todayPending: Bool, connected: Bool, anyDone: Bool,
@@ -53,6 +56,9 @@ public struct DayReminderInput: Equatable, Sendable {
 /// At most one of each a day, and only when there is still something to say.
 public enum DayReminders {
     public static let ids = ["focus.day.plan", "focus.day.start", "focus.day.check", "focus.day.tomorrow"]
+    public static let gratitudeIds = ["focus.day.gratitude.early", "focus.day.gratitude.late"]
+    /// Half past nine and half past eleven: noon is when the block starts.
+    private static let gratitudeTimes = [9 * 60 + 30, 11 * 60 + 30]
     private static let morning = 9 * 60
 
     public static func plan(_ input: DayReminderInput, calendar: Calendar) -> [Reminder] {
@@ -76,6 +82,18 @@ public enum DayReminders {
                 add(ids[0], at: today, "Plan your day", body)
             } else if !input.tomorrowPlanned {
                 add(ids[0], at: time(morning, daysAhead: 1), "Plan your day", body)
+            }
+        }
+        if input.gratitudeOn {
+            let messages = [
+                ("One line of gratitude?", "Write one thing you're grateful for today."),
+                ("Noon is close", "One line of gratitude keeps your apps open."),
+            ]
+            for (index, minutes) in gratitudeTimes.enumerated() {
+                // A time that has passed, or an entry already written, is for tomorrow.
+                let today = input.gratitudePending ? time(minutes) : nil
+                let date = today.flatMap { $0 > input.now ? $0 : nil } ?? time(minutes, daysAhead: 1)
+                add(gratitudeIds[index], at: date, messages[index].0, messages[index].1)
             }
         }
         guard input.connected, input.times.count == 3 else { return reminders }

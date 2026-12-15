@@ -66,6 +66,9 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     banners
+                    if AppEnvironment.gratitude.isEnabled {
+                        GratitudeCard(gate: AppEnvironment.gratitude)
+                    }
                     if planNeeded {
                         TodoCard(model: model, gate: AppEnvironment.todo)
                         Text("Or focus right away").font(.headline)
@@ -108,6 +111,7 @@ struct TodayView: View {
             .task(id: scenePhase) {
                 AppEnvironment.blockingSetup.refresh()
                 AppEnvironment.todo.refresh()
+                AppEnvironment.gratitude.refresh()
                 remindersDenied = await NotificationStatus.current() == .denied
                 await board.refresh()
             }
@@ -115,6 +119,7 @@ struct TodayView: View {
                 BlockingSetupView(setup: AppEnvironment.blockingSetup) {
                     settingUpBlocking = false
                     AppEnvironment.todo.refresh()
+                    AppEnvironment.gratitude.refresh()
                 }
             }
             .sheet(isPresented: $choosingCustom) {
@@ -136,8 +141,8 @@ struct TodayView: View {
         }
         if !AppEnvironment.blockingSetup.isReady {
             banner("Blocking is off.", action: "Turn on", id: "blocking-turn-on") { settingUpBlocking = true }
-        } else if AppEnvironment.todo.isEnabled, morningProblem != nil {
-            banner("Choose your essential apps, or the 9am check blocks nothing.", action: "Choose", id: "essentials-choose") {
+        } else if AppEnvironment.todo.isEnabled || AppEnvironment.gratitude.isEnabled, morningProblem != nil {
+            banner("Choose your essential apps, or the morning and noon checks block nothing.", action: "Choose", id: "essentials-choose") {
                 settingUpBlocking = true
             }
         }

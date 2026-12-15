@@ -123,3 +123,47 @@ private func item(_ text: String, done: Bool = false) -> String {
         #expect(notifier.pending.isEmpty)
     }
 }
+
+struct GratitudeRemindersTests {
+    private func plan(_ change: (inout DayReminderInput) -> Void = { _ in }) -> [Reminder] {
+        DayReminders.plan(
+            input {
+                $0.gratitudeOn = true
+                $0.gratitudePending = true
+                $0.connected = false
+                $0.checkOn = false
+                change(&$0)
+            }, calendar: calendar)
+    }
+
+    private func gratitude(_ plan: [Reminder]) -> [Reminder] { plan.filter { DayReminders.gratitudeIds.contains($0.id) } }
+
+    @Test func aMorningWithNothingWrittenRemindsAtHalfPastNineAndHalfPastEleven() {
+        let reminders = gratitude(plan())
+        #expect(reminders.map(\.id) == DayReminders.gratitudeIds)
+        #expect(reminders.map(\.delay) == [5400, 12600])
+        #expect(reminders[1].title.contains("Noon"))
+    }
+
+    @Test func aTimeThatHasPassedMovesToTomorrow() {
+        let reminders = gratitude(plan { $0.now = at(10) })
+        // 9:30 tomorrow, and 11:30 today.
+        let expected: [TimeInterval] = [84_600, 5_400]
+        #expect(reminders.map(\.delay) == expected)
+    }
+
+    @Test func writtenTodayMeansOnlyTomorrowIsReminded() {
+        let reminders = gratitude(plan { $0.gratitudePending = false })
+        let expected: [TimeInterval] = [91_800, 99_000]
+        #expect(reminders.map(\.delay) == expected)
+    }
+
+    @Test func switchedOffThereAreNone() {
+        #expect(gratitude(plan { $0.gratitudeOn = false }).isEmpty)
+    }
+
+    @Test func aRunningSessionIsNotInterrupted() {
+        let reminders = gratitude(plan { $0.sessionEnd = at(10) })
+        #expect(reminders.map(\.id) == ["focus.day.gratitude.late"])
+    }
+}

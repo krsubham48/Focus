@@ -1,6 +1,6 @@
 # Gratitude: one thing a day
 
-**Status: draft 2026-12-15, waiting for approval.** Items marked **(call)** were not requested. Builds on the [morning check](2026-12-07-focus-morning-todos-design.md).
+**Status: approved 2026-12-15 ("go"); built the same day.** Items marked **(call)** were not requested. Builds on the [morning check](2026-12-07-focus-morning-todos-design.md).
 
 ## Why
 

@@ -16,6 +16,7 @@ struct StatsView: View {
         NavigationStack {
             List {
                 streakSection
+                gratitudeSection
                 Section {
                     VStack(alignment: .leading, spacing: 12) {
                         header(week)
@@ -69,6 +70,32 @@ struct StatsView: View {
                         Text("Days in a row with a plan").font(.footnote).foregroundStyle(Color.muted)
                     }
                 }
+            }
+            .listRowBackground(Color.card)
+        }
+    }
+
+    @ViewBuilder private var gratitudeSection: some View {
+        let gate = AppEnvironment.gratitude
+        if gate.isEnabled || !gate.history.isEmpty {
+            Section {
+                NavigationLink {
+                    GratitudeHistoryView(gate: gate)
+                } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: "heart.fill")
+                            .font(.title2)
+                            .foregroundStyle(Color.accentColor)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Gratitude").font(.headline)
+                            Text(gate.streak > 0 ? "\(gate.streak) days in a row" : "\(gate.history.count) written")
+                                .font(.footnote)
+                                .foregroundStyle(Color.muted)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("gratitude-history")
             }
             .listRowBackground(Color.card)
         }

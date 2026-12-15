@@ -6,6 +6,7 @@ public final class DayPlanner {
     private let model: FocusModel
     private let board: ToDoBoard
     private let check: TodoGate
+    private let gratitude: GratitudeGate?
     private let notifier: any Notifying
     /// Read each time, so that a change of time zone is followed.
     private let currentCalendar: @Sendable () -> Calendar
@@ -14,12 +15,13 @@ public final class DayPlanner {
     private var calendar: Calendar { currentCalendar() }
 
     public init(
-        model: FocusModel, board: ToDoBoard, check: TodoGate, notifier: any Notifying,
+        model: FocusModel, board: ToDoBoard, check: TodoGate, gratitude: GratitudeGate? = nil, notifier: any Notifying,
         calendar: @autoclosure @escaping @Sendable () -> Calendar = .current, clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.model = model
         self.board = board
         self.check = check
+        self.gratitude = gratitude
         self.notifier = notifier
         currentCalendar = calendar
         self.clock = clock
@@ -28,7 +30,7 @@ public final class DayPlanner {
     public func reschedule() {
         // Without the saved sessions, a reminder could land in the middle of one.
         guard model.isLoaded else { return }
-        notifier.cancel(ids: DayReminders.ids)
+        notifier.cancel(ids: DayReminders.ids + DayReminders.gratitudeIds)
         guard board.reminders.on else { return }
         notifier.schedule(DayReminders.plan(input, calendar: calendar))
     }
@@ -36,16 +38,18 @@ public final class DayPlanner {
     /// Reads Notion and plans again: on opening, and now and then while closed.
     public func sync() async {
         check.refresh()
+        gratitude?.refresh()
         await board.refresh(force: true)
         reschedule()
     }
 
     private var input: DayReminderInput {
         let now = clock()
+        let gratitudeOn = gratitude?.isEnabled ?? false
         let todos = board.todos
         let open = ToDoList.queue(todos)
         let started = model.data.history.contains { calendar.isDate($0.startedAt, inSameDayAs: now) }
-        return DayReminderInput(
+        var input = DayReminderInput(
             now: now, times: board.reminders.times, checkOn: check.isEnabled, todayPending: check.isPending,
             connected: board.isConnected, anyDone: todos.contains(where: \.done),
             sessionToday: started || model.session != nil, tomorrowPlanned: board.tomorrowPlanned,
@@ -53,5 +57,8 @@ public final class DayPlanner {
             important: open.filter { $0.priority == .p1 || $0.priority == .p2 }.map(\.title),
             topMinutes: board.next.flatMap { board.estimate(for: $0.id) } ?? 30,
             sessionEnd: model.session?.endsAt)
+        input.gratitudeOn = gratitudeOn
+        input.gratitudePending = gratitude?.isPending ?? false
+        return input
     }
 }

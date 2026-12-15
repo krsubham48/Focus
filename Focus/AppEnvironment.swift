@@ -28,6 +28,28 @@ enum AppEnvironment {
         return TodoGate(store: TodoStateStore(url: url), platform: ScreenTimeDayGate())
     }
 
+    static let gratitude = makeGratitudeGate()
+
+    private static func makeGratitudeGate() -> GratitudeGate {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if environment["FOCUS_UITEST"] == "1" {
+            let store = GratitudeStateStore(url: URL.temporaryDirectory.appending(path: "gratitude-uitest.json"))
+            try? FileManager.default.removeItem(at: store.url)
+            // A word list stands in for the spell-checker, which the Simulator may not have.
+            let gate = GratitudeGate(
+                store: store, platform: StandInDayGate(),
+                spelling: { word, _ in !word.lowercased().hasPrefix("zz") }, language: "en")
+            if environment["FOCUS_UITEST_GRATITUDE"] == "on" { gate.setEnabled(true) }
+            return gate
+        }
+        #endif
+        let url = AppGroup.gratitudeURL ?? URL.applicationSupportDirectory.appending(path: "gratitude.json")
+        return GratitudeGate(
+            store: GratitudeStateStore(url: url), platform: ScreenTimeGratitudeGate(),
+            spelling: DeviceSpelling.check, language: DeviceSpelling.phoneLanguage)
+    }
+
     static let notion = makeNotionGate()
 
     private static func makeNotionGate() -> NotionGate {
@@ -60,7 +82,8 @@ enum AppEnvironment {
         return ToDoBoard(store: ToDoStore(url: url), notion: notion, check: todo)
     }
 
-    static let planner = DayPlanner(model: model, board: board, check: todo, notifier: makeNotifier())
+    static let planner = DayPlanner(
+        model: model, board: board, check: todo, gratitude: gratitude, notifier: makeNotifier())
 
     private static func makeNotifier() -> any Notifying {
         #if DEBUG

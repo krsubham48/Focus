@@ -161,6 +161,40 @@ final class FlowUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Plan your day"].exists)
     }
 
+    func testGratitudeIsRefusedWhenItIsNonsenseThenSavedWhenItIsReal() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_GRATITUDE": "on"])
+        let field = app.textFields["gratitude-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("asdfgh qwerty zxcvbn")
+        app.buttons["gratitude-save"].tap()
+        XCTAssertTrue(app.staticTexts["gratitude-problem"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["gratitude-written"].exists)
+        field.tap()
+        field.clearAndType("Fresh bread and a quiet evening at home")
+        app.buttons["gratitude-save"].tap()
+        XCTAssertTrue(app.staticTexts["gratitude-written"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["gratitude-field"].exists)
+        snapshot("gratitude-written")
+    }
+
+    func testTurningTheGratitudeCheckOffNeedsThePIN() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_GRATITUDE": "on"])
+        app.buttons["settings"].tap()
+        let toggle = app.switches["gratitude-toggle"]
+        // Below the first screen of settings.
+        for _ in 0..<4 where !toggle.exists { app.swipeUp() }
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "1")
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForExistence(timeout: 5))
+        type("1234567890", in: app)
+        XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForNonExistence(timeout: 10))
+        XCTAssertEqual(toggle.value as? String, "0")
+        app.buttons["settings-done"].tap()
+        XCTAssertFalse(app.textFields["gratitude-field"].exists)
+    }
+
     func testTurningTheTodoCheckOffNeedsThePIN() {
         let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on"])
         app.buttons["settings"].tap()
@@ -320,5 +354,14 @@ final class FlowUITests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+}
+
+private extension XCUIElement {
+    /// Replaces what is in a text field.
+    func clearAndType(_ text: String) {
+        guard let current = value as? String, !current.isEmpty else { return typeText(text) }
+        typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+        typeText(text)
     }
 }

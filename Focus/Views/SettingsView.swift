@@ -12,6 +12,7 @@ struct SettingsView: View {
     @State private var notificationsOn = false
     @State private var choosingApps = false
     @State private var askingPIN = false
+    @State private var askingGratitudePIN = false
     @State private var connecting = false
     @State private var disconnecting = false
 
@@ -104,6 +105,28 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Color.card)
                 Section {
+                    Toggle(
+                        "Gratitude check at 12pm",
+                        isOn: Binding(
+                            get: { AppEnvironment.gratitude.isEnabled },
+                            set: { on in
+                                // Turning it off is a way out, so it takes the PIN.
+                                if on {
+                                    AppEnvironment.gratitude.setEnabled(true)
+                                } else {
+                                    askingGratitudePIN = true
+                                }
+                            })
+                    )
+                    .accessibilityIdentifier("gratitude-toggle")
+                } header: {
+                    Text("Gratitude")
+                } footer: {
+                    Text("Write one thing you're grateful for each day. From 12pm, only essential apps work until you do. Needs blocking on.")
+                        .foregroundStyle(Color.muted)
+                }
+                .listRowBackground(Color.card)
+                Section {
                     NavigationLink("Morning check status") { MorningStatusView() }
                         .accessibilityIdentifier("morning-status")
                 } footer: {
@@ -135,6 +158,9 @@ struct SettingsView: View {
             .sheet(isPresented: $askingPIN) {
                 PINSheet { AppEnvironment.todo.setEnabled(false) }
             }
+            .sheet(isPresented: $askingGratitudePIN) {
+                PINSheet { AppEnvironment.gratitude.setEnabled(false) }
+            }
             .sheet(isPresented: $disconnecting) {
                 PINSheet {
                     AppEnvironment.notion.disconnect()
@@ -150,6 +176,7 @@ struct SettingsView: View {
             .task(id: scenePhase) {
                 AppEnvironment.blockingSetup.refresh()
                 AppEnvironment.todo.refresh()
+                AppEnvironment.gratitude.refresh()
                 AppEnvironment.notion.refresh()
                 notificationsOn = await NotificationStatus.current() == .authorized
             }

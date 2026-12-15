@@ -9,6 +9,7 @@ final class Monitor: DeviceActivityMonitor {
         super.intervalDidStart(for: activity)
         SharedTodo.record("timer: \(activity.rawValue) started")
         SharedTodo.sync(from: "timer start")
+        SharedGratitude.sync(from: "timer start")
     }
 
     override func intervalDidEnd(for activity: DeviceActivityName) {
@@ -16,5 +17,6 @@ final class Monitor: DeviceActivityMonitor {
         SharedBlock.liftIfOver()
         SharedTodo.record("timer: \(activity.rawValue) ended")
         SharedTodo.sync(from: "timer end")
+        SharedGratitude.sync(from: "timer end")
     }
 }

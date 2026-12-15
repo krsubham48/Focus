@@ -9,6 +9,7 @@ struct MorningStatusView: View {
 
     private var facts: [(String, String)] {
         let timer = DeviceActivityCenter().activities.contains(DeviceActivityName(AppGroup.todoActivityName))
+        let noon = DeviceActivityCenter().activities.contains(DeviceActivityName(AppGroup.gratitudeActivityName))
         let access = AuthorizationCenter.shared.authorizationStatus == .approved
         let read = SharedTodo.readEssentials()
         let apps = read.apps.map { "\($0.count)" } ?? read.why
@@ -20,6 +21,11 @@ struct MorningStatusView: View {
             ("Block in place in iOS", SharedTodo.isApplied ? "Yes" : "No"),
             ("Daily 9am timer in iOS", timer ? "Registered" : "Missing"),
             ("Screen Time access", access ? "Allowed" : "Not allowed"),
+            ("Gratitude check", AppEnvironment.gratitude.isEnabled ? "On" : "Off"),
+            ("Gratitude written today", AppEnvironment.gratitude.todayText == nil ? "No" : "Yes"),
+            ("Gratitude block due now", AppEnvironment.gratitude.isLocked ? "Yes" : "No"),
+            ("Gratitude block in iOS", SharedGratitude.isApplied ? "Yes" : "No"),
+            ("Daily noon timer in iOS", noon ? "Registered" : "Missing"),
             ("Essential apps (saved file)", apps),
             ("Essential apps (in Focus)", "\(inApp)"),
         ]

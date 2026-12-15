@@ -18,6 +18,7 @@ enum BackgroundRead {
     static func run() async {
         // Asked for first, so the chain goes on even if this read is cut short.
         schedule()
+        AppEnvironment.gratitude.refresh()
         await AppEnvironment.planner.sync()
     }
 }

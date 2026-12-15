@@ -69,3 +69,20 @@ Add Notion to the essential apps first.
 | D7 | The same with Focus left closed for some hours (background read) | not run |
 | D8 | Reminders arrive at their times; "Focus 30 min" starts the session | not run |
 | D9 | Turning off Screen Time access during a block frees the apps | not run |
+
+## Gratitude
+
+Choose essential apps first. The status screen is Settings > Morning check status.
+
+| # | Check | Result |
+|---|---|---|
+| G1 | Writing a real line before noon: no block at noon, and the card shows it | not run |
+| G2 | Nonsense and a line like one of the last 5 days are refused with a clear message | not run |
+| G3 | Nothing written: from 12:00 other apps show "One good thing first" and essentials work | not run |
+| G4 | Writing the line in Focus lifts the block at once | not run |
+| G5 | "Unblock with PIN" lifts the day without an entry; the history shows no entry for it | not run |
+| G6 | With Focus closed, the 12:00 block still starts (status screen shows "timer start") | not run |
+| G7 | The 9:30 and 11:30 reminders arrive, and not once the line is written | not run |
+| G8 | History in Progress lists entries newest first, with the right dates | not run |
+| G9 | Both daily checks due together: the blocked screen shows "Plan your day", and both lift when both are done | not run |
+| G10 | First-time setup asks about both checks and both start off | not run |

@@ -41,6 +41,7 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
         // A block that outlived its session is lifted the next time it is seen.
         SharedBlock.liftIfOver()
         SharedTodo.sync(from: "blocked screen")
+        SharedGratitude.sync(from: "blocked screen")
         let title: String
         let subtitle: String
         if let end = SharedBlock.sessionEnd, end > Date() {
@@ -50,6 +51,9 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
         } else if SharedTodo.isBlocking {
             title = "Plan your day"
             subtitle = "Write today's to-dos, then confirm in Focus."
+        } else if SharedGratitude.isBlocking {
+            title = "One good thing first"
+            subtitle = "Write one thing you're grateful for in Focus."
         } else {
             title = "Stay focused"
             subtitle = "This block has ended. Open this app again."

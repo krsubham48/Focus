@@ -14,6 +14,7 @@ An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a d
 - Every app you have not allowed shows "Stay focused" instead of opening. Choose up to 50 allowed apps.
 - With blocking off: reminders after about 20 seconds away, at 2 minutes, then every 5 minutes. None after one of the quick buttons, a screen lock or during a call.
 - A morning check: from 9am only your essential apps work until you confirm the day's to-dos are written.
+- A gratitude check: write one thing you're grateful for each day, checked on the phone for real words and not like the last 5 days. From 12pm only essential apps work until you do. Entries are kept by date on the phone, with a history in Progress. New installs choose both checks at setup; both start off.
 - Optionally, connect Notion (one database, or a page of monthly databases). Today's page then drives the app:
   - the morning block lifts once the entry whose Date is today has a to-do, and a plan written the night before means no block;
   - to-dos are grouped, take a priority (P1, P2, P3), and ones ending in "?" are set aside for clarity; struck-through ones count as not needed;
@@ -49,7 +50,7 @@ scripts/ui_test.sh   # screen tests in the "iPhone 17" Simulator
 - Turning off Screen Time access or deleting Focus ends the blocking.
 - Websites are not blocked.
 - "Come back" reminders during a session apply only when blocking is off. Do Not Disturb and other Focus modes can hold reminders back.
-- Notion is only read, and only while Focus is open or when iOS wakes it in the background. To-do text, priorities and daily counts are kept on the phone.
+- Notion is only read, and only while Focus is open or when iOS wakes it in the background. To-do text, priorities, daily counts and gratitude entries are kept on the phone.
 - Phone is a dialer and Camera a photos-only camera inside Focus; recents, voicemail and video are in Apple's own apps.
 
 ## More
