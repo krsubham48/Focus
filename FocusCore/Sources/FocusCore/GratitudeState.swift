@@ -59,14 +59,7 @@ public struct GratitudeState: Codable, Equatable, Sendable {
     }
 
     private static func day(_ day: String, minus days: Int, calendar: Calendar) -> String {
-        let parts = day.split(separator: "-").compactMap { Int($0) }
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = calendar.timeZone
-        guard parts.count == 3,
-            let date = gregorian.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)),
-            let earlier = gregorian.date(byAdding: .day, value: -days, to: date)
-        else { return day }
-        return TodoRules.day(earlier, calendar: calendar)
+        DayMath.shift(day, by: -days, calendar: calendar)
     }
 }
 
