@@ -95,7 +95,9 @@ struct GratitudeEntryChecksTests {
 
     @Test func everyRefusalHasAKindMessage() {
         let calendar = Calendar(identifier: .gregorian)
-        let all: [GratitudeProblem] = [.tooShort, .tooLong, .notWords, .notRealWords, .notText, .similar(day: "2026-12-14")]
+        let all: [GratitudeProblem] = [
+            .tooShort, .tooLong, .notWords, .notRealWords, .notText, .couldNotSave, .similar(day: "2026-12-14"),
+        ]
         for problem in all { #expect(!problem.message(calendar: calendar).isEmpty) }
         #expect(GratitudeProblem.similar(day: "2026-12-14").message(calendar: calendar).contains("Monday"))
     }

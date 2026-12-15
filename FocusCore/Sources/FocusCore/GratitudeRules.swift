@@ -7,6 +7,8 @@ public typealias WordCheck = @Sendable (_ word: String, _ language: String) -> B
 /// Why an entry was not accepted. The first one found is the one shown.
 public enum GratitudeProblem: Equatable, Sendable {
     case tooShort, tooLong, notWords, notRealWords, notText
+    /// The entry was fine but could not be written to the phone.
+    case couldNotSave
     /// Too like what was written on that date (`YYYY-MM-DD`).
     case similar(day: String)
 
@@ -17,6 +19,7 @@ public enum GratitudeProblem: Equatable, Sendable {
         case .notWords: "That doesn't look like words. Try a sentence."
         case .notRealWords: "Some of those words aren't ones I know. Try plain words, or check the spelling."
         case .notText: "Use your own words rather than a link."
+        case .couldNotSave: "That couldn't be saved. Please try again."
         case .similar(let day): "You wrote something very similar on \(Self.weekday(day, calendar: calendar)). What's a different thing?"
         }
     }
