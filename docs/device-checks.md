@@ -86,3 +86,14 @@ Choose essential apps first. The status screen is Settings > Morning check statu
 | G8 | History in Progress lists entries newest first, with the right dates | not run |
 | G9 | Both daily checks due together: the blocked screen shows "Plan your day", and both lift when both are done | not run |
 | G10 | First-time setup asks about both checks and both start off | not run |
+
+## Calendar and tabs
+
+| # | Check | Result |
+|---|---|---|
+| C1 | Five tabs: Today, To-dos, Calendar, Progress, Settings; nothing top right on Today | not run |
+| C2 | Calendar marks today with a heart after writing gratitude, and a timer mark after a session | not run |
+| C3 | A day opens to its gratitude line, to-dos (ticked, open, not needed) and sessions | not run |
+| C4 | After a day passes, its list is still there (kept as Focus read it) | not run |
+| C5 | An older day with only a count offers "Load from Notion" and then shows the list | not run |
+| C6 | Previous/next month work; the next arrow is off on this month | not run |

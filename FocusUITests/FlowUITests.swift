@@ -33,7 +33,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["blocking-turn-on"].tap()
         XCTAssertTrue(app.buttons["blocking-allow"].waitForExistence(timeout: 5))
         app.buttons["blocking-skip"].tap()
-        app.buttons["settings"].tap()
+        app.tabBars.buttons["Settings"].tap()
         app.buttons["allowed-apps"].tap()
         XCTAssertTrue(app.buttons["blocking-allow"].waitForExistence(timeout: 5))
     }
@@ -86,12 +86,12 @@ final class FlowUITests: XCTestCase {
 
     func testAChangedPINIsTheOneOverrideAsksFor() {
         let app = launch("ready")
-        app.buttons["settings"].tap()
+        app.tabBars.buttons["Settings"].tap()
         app.buttons["change-pin"].tap()
         type("1234567890", in: app)
         type("0987654321", in: app)
         type("0987654321", in: app)
-        app.buttons["settings-done"].tap()
+        app.tabBars.buttons["Today"].tap()
         app.buttons["preset-20"].tap()
         app.buttons["start"].tap()
         app.buttons["override"].tap()
@@ -133,7 +133,7 @@ final class FlowUITests: XCTestCase {
 
     func testChangingEssentialAppsNeedsThePIN() {
         let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "locked"])
-        app.buttons["settings"].tap()
+        app.tabBars.buttons["Settings"].tap()
         app.buttons["allowed-apps"].tap()
         snapshot("allowed-apps")
         app.buttons["change-essentials"].tap()
@@ -178,9 +178,38 @@ final class FlowUITests: XCTestCase {
         snapshot("gratitude-written")
     }
 
+    func testTheCalendarShowsWhatWasWrittenOnADay() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_GRATITUDE": "on"])
+        let field = app.textFields["gratitude-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Fresh bread and a quiet evening at home")
+        app.buttons["gratitude-save"].tap()
+        XCTAssertTrue(app.staticTexts["gratitude-written"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Calendar"].tap()
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyy-MM-dd"
+        let today = app.buttons["day-\(formatter.string(from: Date()))"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        XCTAssertTrue(today.label.contains("gratitude written"))
+        snapshot("calendar")
+        today.tap()
+        XCTAssertTrue(app.staticTexts["day-gratitude"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["day-gratitude"].label, "Fresh bread and a quiet evening at home")
+    }
+
+    func testSettingsIsATabAndNotAButtonOnToday() {
+        let app = launch("ready")
+        XCTAssertFalse(app.buttons["settings"].exists)
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["change-pin"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["settings-done"].exists)
+    }
+
     func testTurningTheGratitudeCheckOffNeedsThePIN() {
         let app = launch("ready", extra: ["FOCUS_UITEST_GRATITUDE": "on"])
-        app.buttons["settings"].tap()
+        app.tabBars.buttons["Settings"].tap()
         let toggle = app.switches["gratitude-toggle"]
         // Below the first screen of settings.
         for _ in 0..<4 where !toggle.exists { app.swipeUp() }
@@ -191,13 +220,13 @@ final class FlowUITests: XCTestCase {
         type("1234567890", in: app)
         XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForNonExistence(timeout: 10))
         XCTAssertEqual(toggle.value as? String, "0")
-        app.buttons["settings-done"].tap()
+        app.tabBars.buttons["Today"].tap()
         XCTAssertFalse(app.textFields["gratitude-field"].exists)
     }
 
     func testTurningTheTodoCheckOffNeedsThePIN() {
         let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on"])
-        app.buttons["settings"].tap()
+        app.tabBars.buttons["Settings"].tap()
         let toggle = app.switches["todo-toggle"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "1")
@@ -206,7 +235,7 @@ final class FlowUITests: XCTestCase {
         type("1234567890", in: app)
         XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForNonExistence(timeout: 10))
         XCTAssertEqual(toggle.value as? String, "0")
-        app.buttons["settings-done"].tap()
+        app.tabBars.buttons["Today"].tap()
         XCTAssertFalse(app.staticTexts["Plan your day"].exists)
     }
 
@@ -250,7 +279,7 @@ final class FlowUITests: XCTestCase {
 
     func testNotionIsConnectedInSettingsAndDisconnectingNeedsThePIN() {
         let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "new"])
-        app.buttons["settings"].tap()
+        app.tabBars.buttons["Settings"].tap()
         app.buttons["notion-connect"].tap()
         app.textFields["notion-key"].tap()
         app.textFields["notion-key"].typeText("test-key")
@@ -308,7 +337,7 @@ final class FlowUITests: XCTestCase {
 
     func testDailyRemindersCanBeSwitchedOff() {
         let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list"])
-        app.buttons["settings"].tap()
+        app.tabBars.buttons["Settings"].tap()
         let toggle = app.switches["reminders-toggle"]
         app.swipeUp()
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))

@@ -8,7 +8,6 @@ struct TodayView: View {
     @State private var choosingCustom = false
     @State private var remindersDenied = false
     @State private var settingUpBlocking = false
-    @State private var showingSettings = AppEnvironment.opensSettings
     @State private var sorting = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
@@ -96,17 +95,8 @@ struct TodayView: View {
             }
             .lavenderBackground()
             .navigationTitle(wrappingUp ? "Wrap up" : "Today")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Settings", systemImage: "slider.horizontal.3") { showingSettings = true }
-                        .accessibilityIdentifier("settings")
-                }
-            }
             .sheet(isPresented: $sorting) {
                 SortView(board: board)
-            }
-            .sheet(isPresented: $showingSettings) {
-                SettingsView(model: model)
             }
             .task(id: scenePhase) {
                 AppEnvironment.blockingSetup.refresh()

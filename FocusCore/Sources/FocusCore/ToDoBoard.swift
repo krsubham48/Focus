@@ -106,6 +106,10 @@ public final class ToDoBoard {
 
     public func count(for day: String) -> DayCount? { data.counts[day] }
 
+    /// Every day's list and count kept so far, for the calendar.
+    public var keptLists: [String: DayPage] { data.snapshots }
+    public var keptCounts: [String: DayCount] { data.counts }
+
     /// A day's list as Focus last saw it, if it ever did.
     public func snapshot(for day: String) -> DayPage? { data.snapshots[day] }
 

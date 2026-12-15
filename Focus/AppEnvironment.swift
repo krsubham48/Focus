@@ -2,7 +2,7 @@ import FocusCore
 import Foundation
 
 enum AppTab: String {
-    case today, todos, progress
+    case today, todos, calendar, progress, settings
 }
 
 /// Builds the one model and the services it needs.
@@ -120,14 +120,6 @@ enum AppEnvironment {
         }
         #endif
         return .today
-    }
-
-    /// Screenshots can start on Settings.
-    static var opensSettings: Bool {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["FOCUS_UITEST_SCREEN"] == "settings" { return true }
-        #endif
-        return false
     }
 
     private static func makeModel() -> FocusModel {

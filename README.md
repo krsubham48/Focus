@@ -22,6 +22,8 @@ An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a d
   - at most four reminders a day, each only if still needed.
 - A countdown on the Lock Screen and Dynamic Island.
 - **Override** to quit early: 10-digit PIN, five easy sums, "are you sure", PIN again. The session is recorded as quit early.
+- Calendar: a month at a time, with marks for gratitude, to-dos and focus. Tap a day to see what was written, the day's list and its sessions. Past days' lists are kept as Focus reads Notion, or loaded from Notion when opened.
+- Settings is a tab, not a button on Today.
 - Progress: a streak of planned days, focus time and to-dos done, week by week.
 
 ## Install on your iPhone
@@ -50,7 +52,7 @@ scripts/ui_test.sh   # screen tests in the "iPhone 17" Simulator
 - Turning off Screen Time access or deleting Focus ends the blocking.
 - Websites are not blocked.
 - "Come back" reminders during a session apply only when blocking is off. Do Not Disturb and other Focus modes can hold reminders back.
-- Notion is only read, and only while Focus is open or when iOS wakes it in the background. To-do text, priorities, daily counts and gratitude entries are kept on the phone.
+- Notion is only read, and only while Focus is open or when iOS wakes it in the background. To-do text, priorities, daily counts and each day's to-do list, gratitude entries and focus sessions are kept on the phone.
 - Phone is a dialer and Camera a photos-only camera inside Focus; recents, voicemail and video are in Apple's own apps.
 
 ## More

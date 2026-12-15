@@ -7,7 +7,6 @@ struct SettingsView: View {
     let model: FocusModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
-    @Environment(\.dismiss) private var dismiss
     @State private var pinChange: PINChange?
     @State private var notificationsOn = false
     @State private var choosingApps = false
@@ -143,12 +142,6 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .lavenderBackground()
             .navigationTitle("Settings")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .accessibilityIdentifier("settings-done")
-                }
-            }
             .sheet(isPresented: $choosingApps) {
                 BlockingSetupView(setup: AppEnvironment.blockingSetup) {
                     choosingApps = false

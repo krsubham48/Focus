@@ -11,6 +11,8 @@ public final class GratitudeGate {
     /// Pending, and late enough that other apps are blocked.
     public private(set) var isLocked = false
     public private(set) var entries: [String: GratitudeEntry] = [:]
+    /// Days let through with the PIN.
+    public private(set) var passedDays: [String] = []
     /// The day the screens were last told about, so they redraw at midnight.
     public private(set) var today = ""
 
@@ -111,6 +113,7 @@ public final class GratitudeGate {
         if isPending != pending { isPending = pending }
         if isLocked != locked { isLocked = locked }
         if entries != state.entries { entries = state.entries }
+        if passedDays != state.passedDays { passedDays = state.passedDays }
         if today != day { today = day }
         return state
     }

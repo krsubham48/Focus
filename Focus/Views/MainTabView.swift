@@ -13,8 +13,14 @@ struct MainTabView: View {
             Tab("To-dos", systemImage: "checklist", value: AppTab.todos) {
                 ToDosView(model: model)
             }
+            Tab("Calendar", systemImage: "calendar", value: AppTab.calendar) {
+                CalendarView(model: model)
+            }
             Tab("Progress", systemImage: "chart.bar.fill", value: AppTab.progress) {
                 StatsView(model: model)
+            }
+            Tab("Settings", systemImage: "gearshape.fill", value: AppTab.settings) {
+                SettingsView(model: model)
             }
         }
     }
