@@ -167,3 +167,79 @@ struct GratitudeRemindersTests {
         #expect(reminders.map(\.id) == ["focus.day.gratitude.late"])
     }
 }
+
+struct StretchRemindersTests {
+    private func plan(_ change: (inout DayReminderInput) -> Void = { _ in }) -> [Reminder] {
+        DayReminders.plan(
+            input {
+                $0.connected = false
+                $0.checkOn = false
+                $0.stretchOn = true
+                $0.stretchPending = true
+                $0.stretchText = "Take a different way to somewhere you go often."
+                change(&$0)
+            }, calendar: calendar)
+    }
+
+    private func stretch(_ plan: [Reminder]) -> [Reminder] { plan.filter { DayReminders.stretchIds.contains($0.id) } }
+
+    @Test func aMorningWithTheStretchToDoRemindsAtQuarterPastNineAndSevenWithItsText() {
+        let reminders = stretch(plan())
+        #expect(reminders.map(\.id) == DayReminders.stretchIds)
+        #expect(reminders.map(\.delay) == [4500, 39_600])
+        #expect(reminders[0].body == "Take a different way to somewhere you go often.")
+        #expect(reminders[1].title.contains("still time"))
+    }
+
+    @Test func aTimeThatHasPassedMovesToTomorrowWithoutTheTextOfToday() {
+        let reminders = stretch(plan { $0.now = at(10) })
+        // 9:15 tomorrow, and 19:00 today.
+        let expected: [TimeInterval] = [83_700, 32_400]
+        #expect(reminders.map(\.delay) == expected)
+        #expect(reminders[0].body != "Take a different way to somewhere you go often.")
+    }
+
+    @Test func settledTodayMeansOnlyTomorrowIsReminded() {
+        let reminders = stretch(plan { $0.stretchPending = false })
+        let expected: [TimeInterval] = [90_900, 126_000]
+        #expect(reminders.map(\.delay) == expected)
+    }
+
+    @Test func switchedOffThereAreNone() {
+        #expect(stretch(plan { $0.stretchOn = false }).isEmpty)
+    }
+}
+
+struct HabitRemindersTests {
+    private func plan(_ change: (inout DayReminderInput) -> Void = { _ in }) -> [Reminder] {
+        DayReminders.plan(
+            input {
+                $0.connected = false
+                $0.checkOn = false
+                $0.habitText = "Stairs instead of the lift"
+                $0.habitPending = true
+                change(&$0)
+            }, calendar: calendar)
+    }
+
+    private func habit(_ plan: [Reminder]) -> [Reminder] { plan.filter { $0.id == DayReminders.habitId } }
+
+    @Test func anUnansweredDayRemindsAtEightInTheEvening() {
+        let reminders = habit(plan())
+        #expect(reminders.map(\.delay) == [43_200])
+        #expect(reminders[0].title == "Did you keep it today?")
+        #expect(reminders[0].body == "Stairs instead of the lift")
+    }
+
+    @Test func anAnsweredDayIsRemindedTomorrow() {
+        #expect(habit(plan { $0.habitPending = false }).map(\.delay) == [43_200 + 86_400])
+    }
+
+    @Test func withoutAHabitThereIsNone() {
+        #expect(habit(plan { $0.habitText = nil }).isEmpty)
+    }
+
+    @Test func aRunningSessionIsNotInterrupted() {
+        #expect(habit(plan { $0.sessionEnd = at(21) }).isEmpty)
+    }
+}

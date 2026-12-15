@@ -32,6 +32,14 @@ public struct DayReminderInput: Equatable, Sendable {
     /// The gratitude check is on, and nothing is written for today.
     public var gratitudeOn = false
     public var gratitudePending = false
+    /// The stretch is on; pending means it is neither done nor skipped today.
+    public var stretchOn = false
+    public var stretchPending = false
+    /// Today's stretch, for the morning reminder.
+    public var stretchText: String?
+    /// The habit being changed, and whether today is still to be answered.
+    public var habitText: String?
+    public var habitPending = false
 
     public init(
         now: Date, times: [Int], checkOn: Bool, todayPending: Bool, connected: Bool, anyDone: Bool,
@@ -59,7 +67,13 @@ public enum DayReminders {
     public static let gratitudeIds = ["focus.day.gratitude.early", "focus.day.gratitude.late"]
     /// Half past nine and half past eleven: noon is when the block starts.
     private static let gratitudeTimes = [9 * 60 + 30, 11 * 60 + 30]
+    public static let stretchIds = ["focus.day.stretch.morning", "focus.day.stretch.evening"]
+    public static let habitId = "focus.day.habit"
+    private static let stretchTimes = [9 * 60 + 15, 19 * 60]
+    private static let habitTime = 20 * 60
     private static let morning = 9 * 60
+
+    private static let stretchFallback = "Something small and a little uncomfortable is waiting."
 
     public static func plan(_ input: DayReminderInput, calendar: Calendar) -> [Reminder] {
         var reminders: [Reminder] = []
@@ -95,6 +109,25 @@ public enum DayReminders {
                 let date = today.flatMap { $0 > input.now ? $0 : nil } ?? time(minutes, daysAhead: 1)
                 add(gratitudeIds[index], at: date, messages[index].0, messages[index].1)
             }
+        }
+        if input.stretchOn {
+            for (index, minutes) in stretchTimes.enumerated() {
+                let today = input.stretchPending ? time(minutes) : nil
+                let isToday = today.map { $0 > input.now } ?? false
+                let date = isToday ? today : time(minutes, daysAhead: 1)
+                if index == 0 {
+                    add(
+                        stretchIds[0], at: date, "Today's stretch",
+                        isToday ? input.stretchText ?? Self.stretchFallback : Self.stretchFallback)
+                } else {
+                    add(stretchIds[1], at: date, "There's still time for today's stretch", "One small uncomfortable thing.")
+                }
+            }
+        }
+        if let habit = input.habitText {
+            let today = input.habitPending ? time(habitTime) : nil
+            let date = today.flatMap { $0 > input.now ? $0 : nil } ?? time(habitTime, daysAhead: 1)
+            add(habitId, at: date, "Did you keep it today?", habit)
         }
         guard input.connected, input.times.count == 3 else { return reminders }
         if !input.anyDone, !input.sessionToday, let top = input.open.first {

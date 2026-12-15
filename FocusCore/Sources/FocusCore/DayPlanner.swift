@@ -7,6 +7,8 @@ public final class DayPlanner {
     private let board: ToDoBoard
     private let check: TodoGate
     private let gratitude: GratitudeGate?
+    private let stretch: StretchGate?
+    private let habit: HabitGate?
     private let notifier: any Notifying
     /// Read each time, so that a change of time zone is followed.
     private let currentCalendar: @Sendable () -> Calendar
@@ -15,13 +17,16 @@ public final class DayPlanner {
     private var calendar: Calendar { currentCalendar() }
 
     public init(
-        model: FocusModel, board: ToDoBoard, check: TodoGate, gratitude: GratitudeGate? = nil, notifier: any Notifying,
+        model: FocusModel, board: ToDoBoard, check: TodoGate, gratitude: GratitudeGate? = nil, stretch: StretchGate? = nil,
+        habit: HabitGate? = nil, notifier: any Notifying,
         calendar: @autoclosure @escaping @Sendable () -> Calendar = .current, clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.model = model
         self.board = board
         self.check = check
         self.gratitude = gratitude
+        self.stretch = stretch
+        self.habit = habit
         self.notifier = notifier
         currentCalendar = calendar
         self.clock = clock
@@ -30,7 +35,7 @@ public final class DayPlanner {
     public func reschedule() {
         // Without the saved sessions, a reminder could land in the middle of one.
         guard model.isLoaded else { return }
-        notifier.cancel(ids: DayReminders.ids + DayReminders.gratitudeIds)
+        notifier.cancel(ids: DayReminders.ids + DayReminders.gratitudeIds + DayReminders.stretchIds + [DayReminders.habitId])
         guard board.reminders.on else { return }
         notifier.schedule(DayReminders.plan(input, calendar: calendar))
     }
@@ -39,6 +44,8 @@ public final class DayPlanner {
     public func sync() async {
         check.refresh()
         gratitude?.refresh()
+        stretch?.refresh()
+        habit?.refresh()
         await board.refresh(force: true)
         reschedule()
     }
@@ -59,6 +66,11 @@ public final class DayPlanner {
             sessionEnd: model.session?.endsAt)
         input.gratitudeOn = gratitudeOn
         input.gratitudePending = gratitude?.isPending ?? false
+        input.stretchOn = stretch?.isEnabled ?? false
+        input.stretchPending = stretch?.status == .pending
+        input.stretchText = stretch?.stretch?.text
+        input.habitText = habit?.active?.text
+        input.habitPending = habit?.todayAnswer == nil
         return input
     }
 }
