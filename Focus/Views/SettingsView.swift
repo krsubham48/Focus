@@ -126,6 +126,24 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Color.card)
                 Section {
+                    Toggle(
+                        "Daily stretch",
+                        isOn: Binding(
+                            get: { AppEnvironment.stretch.isEnabled },
+                            set: {
+                                AppEnvironment.stretch.setEnabled($0)
+                                AppEnvironment.planner.reschedule()
+                            })
+                    )
+                    .accessibilityIdentifier("stretch-toggle")
+                } header: {
+                    Text("Stretch")
+                } footer: {
+                    Text("One small, slightly uncomfortable thing each day. A nudge only: it never blocks apps.")
+                        .foregroundStyle(Color.muted)
+                }
+                .listRowBackground(Color.card)
+                Section {
                     NavigationLink("Morning check status") { MorningStatusView() }
                         .accessibilityIdentifier("morning-status")
                 } footer: {
@@ -170,6 +188,7 @@ struct SettingsView: View {
                 AppEnvironment.blockingSetup.refresh()
                 AppEnvironment.todo.refresh()
                 AppEnvironment.gratitude.refresh()
+                AppEnvironment.stretch.refresh()
                 AppEnvironment.notion.refresh()
                 notificationsOn = await NotificationStatus.current() == .authorized
             }

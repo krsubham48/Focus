@@ -126,7 +126,9 @@ final class FlowUITests: XCTestCase {
         while allow.waitForExistence(timeout: 3) { allow.tap() }
         XCTAssertTrue(app.buttons["PhotoCapture"].waitForExistence(timeout: 10))
         snapshot("camera")
-        app.buttons["DismissButton"].tap()
+        // The system camera has named its close button both ways.
+        let close = app.buttons["DismissImagePickerButton"].exists ? app.buttons["DismissImagePickerButton"] : app.buttons["DismissButton"]
+        close.tap()
         XCTAssertTrue(app.buttons["PhotoCapture"].waitForNonExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["countdown-time"].exists)
     }
@@ -197,6 +199,101 @@ final class FlowUITests: XCTestCase {
         today.tap()
         XCTAssertTrue(app.staticTexts["day-gratitude"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["day-gratitude"].label, "Fresh bread and a quiet evening at home")
+    }
+
+    private func todayKey() -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: Date())
+    }
+
+    func testTheStretchIsDoneWithANoteAndShowsInTheCalendar() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_STRETCH": "on"])
+        XCTAssertTrue(app.staticTexts["stretch-text"].waitForExistence(timeout: 5))
+        let text = app.staticTexts["stretch-text"].label
+        snapshot("stretch")
+        app.buttons["stretch-done"].tap()
+        let note = app.textFields["stretch-note"]
+        XCTAssertTrue(note.waitForExistence(timeout: 5))
+        note.typeText("Felt odd, then good")
+        app.buttons["stretch-save"].tap()
+        XCTAssertTrue(app.staticTexts["stretch-note-saved"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Calendar"].tap()
+        let cell = app.buttons["day-\(todayKey())"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        XCTAssertTrue(cell.label.contains("stretch done"))
+        cell.tap()
+        XCTAssertTrue(app.staticTexts["day-stretch"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["day-stretch"].label.contains(text))
+        XCTAssertTrue(app.staticTexts["day-stretch-note"].exists)
+    }
+
+    func testTheStretchCanBeSwappedTwiceAndThenNotAgain() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_STRETCH": "on"])
+        let text = app.staticTexts["stretch-text"]
+        XCTAssertTrue(text.waitForExistence(timeout: 5))
+        var seen = [text.label]
+        for left in ["Swap (2 left)", "Swap (1 left)"] {
+            XCTAssertEqual(app.buttons["stretch-swap"].label, left)
+            app.buttons["stretch-swap"].tap()
+            XCTAssertTrue(text.waitForExistence(timeout: 5))
+            XCTAssertFalse(seen.contains(text.label))
+            seen.append(text.label)
+        }
+        XCTAssertFalse(app.buttons["stretch-swap"].isEnabled)
+    }
+
+    func testANotTodayStretchIsRecordedAsSkipped() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_STRETCH": "on"])
+        XCTAssertTrue(app.buttons["stretch-skip"].waitForExistence(timeout: 5))
+        app.buttons["stretch-skip"].tap()
+        XCTAssertTrue(app.staticTexts["stretch-skipped"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["stretch-done"].exists)
+    }
+
+    func testTheStretchSwitchInSettingsRemovesTheCard() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_STRETCH": "on"])
+        XCTAssertTrue(app.staticTexts["stretch-text"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Settings"].tap()
+        let toggle = app.switches["stretch-toggle"]
+        for _ in 0..<4 where !toggle.exists { app.swipeUp() }
+        XCTAssertEqual(toggle.value as? String, "1")
+        toggle.switches.firstMatch.tap()
+        XCTAssertEqual(toggle.value as? String, "0")
+        app.tabBars.buttons["Today"].tap()
+        XCTAssertFalse(app.staticTexts["stretch-text"].exists)
+    }
+
+    func testAHabitIsStartedAnsweredAndShownInTheCalendar() {
+        let app = launch("ready")
+        app.buttons["habit-start"].tap()
+        let field = app.textFields["habit-custom"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Stairs instead of the lift")
+        app.buttons["habit-custom-start"].tap()
+        XCTAssertTrue(app.staticTexts["habit-text"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["habit-day"].label, "Day 1 of 7")
+        snapshot("habit")
+        app.buttons["habit-kept"].tap()
+        XCTAssertTrue(app.staticTexts["habit-answer"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["habit-answer"].label.hasPrefix("Kept today"))
+        app.tabBars.buttons["Calendar"].tap()
+        let cell = app.buttons["day-\(todayKey())"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        XCTAssertTrue(cell.label.contains("habit kept"))
+        cell.tap()
+        XCTAssertEqual(app.staticTexts["day-habit"].label, "Stairs instead of the lift")
+    }
+
+    func testAHabitCanBePickedFromTheList() {
+        let app = launch("ready")
+        app.buttons["habit-start"].tap()
+        let pick = app.buttons["Water before coffee"]
+        XCTAssertTrue(pick.waitForExistence(timeout: 5))
+        pick.tap()
+        XCTAssertEqual(app.staticTexts["habit-text"].label, "Water before coffee")
     }
 
     func testSettingsIsATabAndNotAButtonOnToday() {

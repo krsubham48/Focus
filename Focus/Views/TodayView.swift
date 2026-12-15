@@ -68,6 +68,10 @@ struct TodayView: View {
                     if AppEnvironment.gratitude.isEnabled {
                         GratitudeCard(gate: AppEnvironment.gratitude)
                     }
+                    if AppEnvironment.stretch.isEnabled {
+                        StretchCard(gate: AppEnvironment.stretch)
+                    }
+                    HabitCard(gate: AppEnvironment.habit)
                     if planNeeded {
                         TodoCard(model: model, gate: AppEnvironment.todo)
                         Text("Or focus right away").font(.headline)
@@ -102,6 +106,8 @@ struct TodayView: View {
                 AppEnvironment.blockingSetup.refresh()
                 AppEnvironment.todo.refresh()
                 AppEnvironment.gratitude.refresh()
+                AppEnvironment.stretch.refresh()
+                AppEnvironment.habit.refresh()
                 remindersDenied = await NotificationStatus.current() == .denied
                 await board.refresh()
             }

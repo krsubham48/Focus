@@ -7,7 +7,7 @@ import SwiftUI
         RecapSources(
             gratitude: AppEnvironment.gratitude.entries, passedDays: AppEnvironment.gratitude.passedDays,
             snapshots: AppEnvironment.board.keptLists, counts: AppEnvironment.board.keptCounts,
-            sessions: model.data.history)
+            sessions: model.data.history, stretch: AppEnvironment.stretch.days, habits: AppEnvironment.habit.history)
     }
 }
 
@@ -112,6 +112,8 @@ struct CalendarView: View {
                     if marks?.grateful == true { mark("heart.fill") }
                     if let todos = marks?.todos { mark(todos.done == todos.total ? "checkmark.circle.fill" : "checklist") }
                     if (marks?.sessions ?? 0) > 0 { mark("timer") }
+                    if let done = marks?.stretchDone { mark(done ? "figure.walk" : "figure.walk.motion.trianglebadge.exclamationmark") }
+                    if let kept = marks?.habitKept { mark(kept ? "arrow.triangle.2.circlepath" : "xmark") }
                 }
                 .frame(height: 12)
             }
@@ -129,10 +131,12 @@ struct CalendarView: View {
     }
 
     private var legend: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 10) {
             Label("Gratitude", systemImage: "heart.fill")
             Label("To-dos", systemImage: "checklist")
             Label("Focus", systemImage: "timer")
+            Label("Stretch", systemImage: "figure.walk")
+            Label("Habit", systemImage: "arrow.triangle.2.circlepath")
         }
         .font(.footnote)
         .foregroundStyle(Color.muted)
@@ -143,6 +147,8 @@ struct CalendarView: View {
         if marks?.grateful == true { parts.append("gratitude written") }
         if let todos = marks?.todos { parts.append("\(todos.done) of \(todos.total) to-dos done") }
         if let sessions = marks?.sessions, sessions > 0 { parts.append("\(sessions) focus sessions") }
+        if let done = marks?.stretchDone { parts.append(done ? "stretch done" : "stretch skipped") }
+        if let kept = marks?.habitKept { parts.append(kept ? "habit kept" : "habit missed") }
         return parts.joined(separator: ", ")
     }
 

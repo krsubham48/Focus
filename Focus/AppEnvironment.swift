@@ -50,6 +50,36 @@ enum AppEnvironment {
             spelling: DeviceSpelling.check, language: DeviceSpelling.phoneLanguage)
     }
 
+    static let stretch = makeStretchGate()
+
+    private static func makeStretchGate() -> StretchGate {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if environment["FOCUS_UITEST"] == "1" {
+            let store = StretchStateStore(url: URL.temporaryDirectory.appending(path: "stretch-uitest.json"))
+            try? FileManager.default.removeItem(at: store.url)
+            let gate = StretchGate(store: store)
+            // Off unless a test asks, so the card does not move the other screens.
+            if environment["FOCUS_UITEST_STRETCH"] != "on" { gate.setEnabled(false) }
+            return gate
+        }
+        #endif
+        return StretchGate(store: StretchStateStore(url: URL.applicationSupportDirectory.appending(path: "stretch.json")))
+    }
+
+    static let habit = makeHabitGate()
+
+    private static func makeHabitGate() -> HabitGate {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["FOCUS_UITEST"] == "1" {
+            let store = HabitStateStore(url: URL.temporaryDirectory.appending(path: "habit-uitest.json"))
+            try? FileManager.default.removeItem(at: store.url)
+            return HabitGate(store: store)
+        }
+        #endif
+        return HabitGate(store: HabitStateStore(url: URL.applicationSupportDirectory.appending(path: "habit.json")))
+    }
+
     static let notion = makeNotionGate()
 
     private static func makeNotionGate() -> NotionGate {
@@ -83,7 +113,8 @@ enum AppEnvironment {
     }
 
     static let planner = DayPlanner(
-        model: model, board: board, check: todo, gratitude: gratitude, notifier: makeNotifier())
+        model: model, board: board, check: todo, gratitude: gratitude, stretch: stretch, habit: habit,
+        notifier: makeNotifier())
 
     private static func makeNotifier() -> any Notifying {
         #if DEBUG

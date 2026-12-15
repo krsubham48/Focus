@@ -14,6 +14,8 @@ struct FocusApp: App {
                     model.becameActive()
                     AppEnvironment.todo.refresh()
                     AppEnvironment.gratitude.refresh()
+                    AppEnvironment.stretch.refresh()
+                    AppEnvironment.habit.refresh()
                     // Forced: the list may have changed in Notion while Focus was away.
                     Task {
                         await AppEnvironment.board.refresh(force: true)

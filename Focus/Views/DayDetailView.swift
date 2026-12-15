@@ -20,6 +20,8 @@ struct DayDetailView: View {
                     .listRowBackground(Color.card)
             }
             gratitude(recap)
+            stretch(recap)
+            habit(recap)
             todos(recap)
             focus(recap)
         }
@@ -42,6 +44,33 @@ struct DayDetailView: View {
         } else if recap.gratitudePassed {
             Section("Grateful") {
                 Text("Let through with the PIN. Nothing was written.").foregroundStyle(Color.muted)
+            }
+            .listRowBackground(Color.card)
+        }
+    }
+
+    @ViewBuilder private func stretch(_ recap: DayRecap) -> some View {
+        if let stretch = recap.stretch {
+            Section(stretch.status == .done ? "Stretch · done" : "Stretch · skipped") {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(stretch.category.title, systemImage: stretch.category.symbol)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                    Text(stretch.text).accessibilityIdentifier("day-stretch")
+                    if let note = stretch.note {
+                        Text(note).font(.footnote).foregroundStyle(Color.muted).accessibilityIdentifier("day-stretch-note")
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            .listRowBackground(Color.card)
+        }
+    }
+
+    @ViewBuilder private func habit(_ recap: DayRecap) -> some View {
+        if let habit = recap.habit {
+            Section("Habit · \(habit.kept ? "kept" : "missed")") {
+                Text(habit.text).accessibilityIdentifier("day-habit")
             }
             .listRowBackground(Color.card)
         }

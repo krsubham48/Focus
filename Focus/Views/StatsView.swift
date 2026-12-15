@@ -17,6 +17,7 @@ struct StatsView: View {
             List {
                 streakSection
                 gratitudeSection
+                stretchSection
                 Section {
                     VStack(alignment: .leading, spacing: 12) {
                         header(week)
@@ -73,6 +74,44 @@ struct StatsView: View {
             }
             .listRowBackground(Color.card)
         }
+    }
+
+    @ViewBuilder private var stretchSection: some View {
+        let stretch = AppEnvironment.stretch
+        let habit = AppEnvironment.habit
+        if stretch.isEnabled || stretch.completed > 0 || habit.active != nil || !habit.past.isEmpty {
+            Section {
+                if stretch.isEnabled || stretch.completed > 0 {
+                    row(
+                        "figure.walk.motion", "Stretches",
+                        stretch.streak > 0 ? "\(stretch.streak) days in a row · \(stretch.completed) done" : "\(stretch.completed) done",
+                        id: "stretch-progress")
+                }
+                if let active = habit.active {
+                    row(
+                        "arrow.triangle.2.circlepath", "Habit: \(active.text)",
+                        "\(active.kept.count) kept, \(active.missed.count) missed", id: "habit-progress")
+                }
+                if !habit.past.isEmpty {
+                    row(
+                        "checkmark.seal", "Habits tried", "\(habit.past.count) finished before",
+                        id: "habit-past")
+                }
+            }
+            .listRowBackground(Color.card)
+        }
+    }
+
+    private func row(_ symbol: String, _ title: String, _ detail: String, id: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol).font(.title2).foregroundStyle(Color.accentColor).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline)
+                Text(detail).font(.footnote).foregroundStyle(Color.muted)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(id)
     }
 
     @ViewBuilder private var gratitudeSection: some View {

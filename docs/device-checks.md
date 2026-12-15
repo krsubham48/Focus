@@ -97,3 +97,16 @@ Choose essential apps first. The status screen is Settings > Morning check statu
 | C4 | After a day passes, its list is still there (kept as Focus read it) | not run |
 | C5 | An older day with only a count offers "Load from Notion" and then shows the list | not run |
 | C6 | Previous/next month work; the next arrow is off on this month | not run |
+
+## Stretch and habit
+
+| # | Check | Result |
+|---|---|---|
+| S1 | Today shows one stretch; closing and reopening the app shows the same one | not run |
+| S2 | Swap gives a different one, twice, then is greyed out; a done day cannot be swapped | not run |
+| S3 | Done with a note shows it on the card, in the Calendar and on the day page | not run |
+| S4 | Not today marks the day skipped; a new stretch comes the next day | not run |
+| S5 | Reminders at 9:15 (with the text) and 19:00 (only while not done); none with reminders off | not run |
+| S6 | Habit: start from the list, answer, see the day number; the 20:00 reminder only while unanswered | not run |
+| S7 | After day 7 the card offers New habit and Finish; finished habits count under Progress | not run |
+| S8 | Settings → Daily stretch off removes the card and the stretch reminders | not run |

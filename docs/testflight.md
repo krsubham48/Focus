@@ -37,6 +37,7 @@ Apple takes some minutes to process a build. A build can be tested for 90 days.
 - Ending early with Override.
 - The 9am to-do check, and reminders.
 - The gratitude check: write a real line, try nonsense and a repeat of an earlier day, and see that apps are blocked from 12pm until it is written.
+- The daily stretch on Today: Done with a note, Swap, Not today; and the habit card for a week of a changed habit. Both show in the Calendar.
 - With your own Notion: the To-dos tab, priorities, Next up.
 
 ## For testers
