@@ -14,6 +14,13 @@ public enum BlockingRules {
         return nil
     }
 
+    /// Why the 9am check cannot block, or nil when it can. It leaves only the essential apps usable,
+    /// so with none chosen it would do nothing at all.
+    public static func morningProblem(essentialCount: Int) -> String? {
+        if essentialCount == 0 { return "No essential apps chosen. The 9am check cannot block until you choose them." }
+        return selectionProblem(appCount: essentialCount)
+    }
+
     /// The limit applies to everything allowed: the essential apps and the others together.
     public static func allowedProblem<App: Hashable>(essential: Set<App>, others: Set<App>) -> String? {
         selectionProblem(appCount: essential.union(others).count)

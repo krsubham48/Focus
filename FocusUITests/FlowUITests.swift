@@ -153,6 +153,14 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Plan your day"].waitForNonExistence(timeout: 5))
     }
 
+    /// With no essential apps the 9am block could do nothing, so Focus must say so instead of showing a card
+    /// that claims apps are blocked.
+    func testWithoutEssentialAppsFocusAsksForThem() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "noEssentials"])
+        XCTAssertTrue(app.buttons["essentials-choose"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Plan your day"].exists)
+    }
+
     func testTurningTheTodoCheckOffNeedsThePIN() {
         let app = launch("ready", extra: ["FOCUS_UITEST_BLOCKING": "on"])
         app.buttons["settings"].tap()

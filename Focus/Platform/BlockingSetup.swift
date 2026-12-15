@@ -8,6 +8,7 @@ import FocusCore
     var essentials: FamilyActivitySelection { get }
     var others: FamilyActivitySelection { get }
     var essentialsLocked: Bool { get }
+    var essentialCount: Int { get }
     func refresh()
     func requestAccess() async -> Bool
     func save(essentials: FamilyActivitySelection, others: FamilyActivitySelection)
@@ -20,13 +21,15 @@ final class StandInSetup: BlockingSetup {
     let hasAccess: Bool
     let essentialsLocked: Bool
     let isReady: Bool
+    var essentialCount: Int { essentialsLocked ? 1 : 0 }
     let essentials = FamilyActivitySelection(includeEntireCategory: true)
     let others = FamilyActivitySelection(includeEntireCategory: true)
 
     init(_ mode: String?) {
         hasAccess = mode != nil
-        essentialsLocked = mode != nil
-        isReady = mode == "on"
+        // "noEssentials": blocking is set up, but only from before essentials were a separate list.
+        essentialsLocked = mode != nil && mode != "noEssentials"
+        isReady = mode == "on" || mode == "noEssentials"
     }
 
     func refresh() {}

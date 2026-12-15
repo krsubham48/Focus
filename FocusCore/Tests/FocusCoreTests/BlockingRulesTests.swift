@@ -70,3 +70,20 @@ import Testing
         #expect(throws: (any Error).self) { try store.read() }
     }
 }
+
+/// The morning block leaves only the essential apps usable. With none chosen it can do nothing,
+/// and the user has to be told rather than left believing apps are blocked.
+struct MorningBlockRulesTests {
+    @Test func withoutEssentialAppsTheMorningCheckCannotBlock() {
+        #expect(BlockingRules.morningProblem(essentialCount: 0) != nil)
+    }
+
+    @Test func withEssentialAppsThereIsNoProblem() {
+        #expect(BlockingRules.morningProblem(essentialCount: 1) == nil)
+        #expect(BlockingRules.morningProblem(essentialCount: 50) == nil)
+    }
+
+    @Test func tooManyEssentialAppsIsStillAProblem() {
+        #expect(BlockingRules.morningProblem(essentialCount: 51) != nil)
+    }
+}

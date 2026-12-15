@@ -104,6 +104,14 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Color.card)
                 Section {
+                    NavigationLink("Morning check status") { MorningStatusView() }
+                        .accessibilityIdentifier("morning-status")
+                } footer: {
+                    Text("Shows why apps were or were not blocked. Useful if something looks wrong.")
+                        .foregroundStyle(Color.muted)
+                }
+                .listRowBackground(Color.card)
+                Section {
                     Text("Your data stays on this phone. The only network use is the optional Notion connection.")
                     Text("Version \(version)").foregroundStyle(Color.muted)
                 }

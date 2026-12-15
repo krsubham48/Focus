@@ -32,6 +32,7 @@ final class ScreenTimeBlocker: Blocking, BlockingSetup {
     }
 
     var essentialsLocked: Bool { !essentials.applicationTokens.isEmpty }
+    var essentialCount: Int { essentials.applicationTokens.count }
 
     /// Access can be turned off in Settings while the app is away.
     func refresh() {

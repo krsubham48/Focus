@@ -19,7 +19,14 @@ struct TodayView: View {
     private var minutes: Int { picked ?? next.flatMap { board.estimate(for: $0.id) } ?? model.data.lastMinutes }
     private var isCustom: Bool { !SessionRules.presets.contains(minutes) }
 
-    private var planNeeded: Bool { AppEnvironment.blockingSetup.isReady && AppEnvironment.todo.isPending }
+    /// The morning block works only with essential apps chosen; without them nothing is blocked.
+    private var morningProblem: String? {
+        BlockingRules.morningProblem(essentialCount: AppEnvironment.blockingSetup.essentialCount)
+    }
+
+    private var planNeeded: Bool {
+        AppEnvironment.blockingSetup.isReady && morningProblem == nil && AppEnvironment.todo.isPending
+    }
     private var showsToDos: Bool { !planNeeded && AppEnvironment.notion.isConnected && !board.todos.isEmpty }
 
     private var wrappingUp: Bool {
@@ -129,6 +136,10 @@ struct TodayView: View {
         }
         if !AppEnvironment.blockingSetup.isReady {
             banner("Blocking is off.", action: "Turn on", id: "blocking-turn-on") { settingUpBlocking = true }
+        } else if AppEnvironment.todo.isEnabled, morningProblem != nil {
+            banner("Choose your essential apps, or the 9am check blocks nothing.", action: "Choose", id: "essentials-choose") {
+                settingUpBlocking = true
+            }
         }
     }
 

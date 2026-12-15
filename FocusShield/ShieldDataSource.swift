@@ -40,7 +40,7 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
     private func shield() -> ShieldConfiguration {
         // A block that outlived its session is lifted the next time it is seen.
         SharedBlock.liftIfOver()
-        SharedTodo.sync()
+        SharedTodo.sync(from: "blocked screen")
         let title: String
         let subtitle: String
         if let end = SharedBlock.sessionEnd, end > Date() {
