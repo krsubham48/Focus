@@ -12,4 +12,19 @@ enum DayMath {
         else { return day }
         return TodoRules.day(moved, calendar: calendar)
     }
+
+    /// Whole days from `first` to `second`; negative when it is earlier.
+    static func days(from first: String, to second: String, calendar: Calendar) -> Int {
+        func date(_ day: String) -> Date? {
+            let parts = day.split(separator: "-").compactMap { Int($0) }
+            var gregorian = Calendar(identifier: .gregorian)
+            gregorian.timeZone = calendar.timeZone
+            return parts.count == 3
+                ? gregorian.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) : nil
+        }
+        guard let a = date(first), let b = date(second) else { return 0 }
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        return gregorian.dateComponents([.day], from: a, to: b).day ?? 0
+    }
 }

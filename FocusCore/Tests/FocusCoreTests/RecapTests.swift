@@ -90,3 +90,47 @@ struct RecapTests {
         #expect(marks["2026-12-12"]?.sessions == 1)
     }
 }
+
+struct RecapStretchTests {
+    private func sources() -> RecapSources {
+        let first = StretchLibrary.all[3]
+        let second = StretchLibrary.all[20]
+        return RecapSources(
+            stretch: [
+                "2026-12-10": StretchDay(
+                    id: first.id, shown: [first.id], swaps: 0, status: .done, note: "Felt odd, then good.", doneAt: nil),
+                "2026-12-11": StretchDay(id: second.id, shown: [second.id], swaps: 1, status: .skipped, note: nil, doneAt: nil),
+                "2026-12-12": StretchDay(id: first.id, shown: [first.id], swaps: 0, status: .pending, note: nil, doneAt: nil),
+            ],
+            habits: [
+                "2026-12-10": HabitDay(text: "Stairs", kept: true), "2026-12-11": HabitDay(text: "Stairs", kept: false),
+            ])
+    }
+
+    @Test func aDoneStretchShowsItsTextAndNote() {
+        let recap = Recap.day("2026-12-10", in: sources(), calendar: calendar)
+        #expect(recap.stretch?.text == StretchLibrary.all[3].text)
+        #expect(recap.stretch?.status == .done && recap.stretch?.note == "Felt odd, then good.")
+        #expect(recap.habit == HabitDay(text: "Stairs", kept: true))
+        #expect(!recap.isEmpty)
+    }
+
+    @Test func aSkippedStretchIsShownToo() {
+        let recap = Recap.day("2026-12-11", in: sources(), calendar: calendar)
+        #expect(recap.stretch?.status == .skipped)
+        #expect(recap.habit?.kept == false)
+    }
+
+    @Test func aStretchNeverAnsweredIsNotAMemory() {
+        let recap = Recap.day("2026-12-12", in: sources(), calendar: calendar)
+        #expect(recap.stretch == nil && recap.isEmpty)
+    }
+
+    @Test func marksSayWhatWasDone() {
+        let days = ["2026-12-10", "2026-12-11", "2026-12-12"]
+        let marks = Recap.marks(for: days, in: sources(), calendar: calendar)
+        #expect(marks["2026-12-10"]?.stretchDone == true && marks["2026-12-10"]?.habitKept == true)
+        #expect(marks["2026-12-11"]?.stretchDone == false && marks["2026-12-11"]?.habitKept == false)
+        #expect(marks["2026-12-12"] == nil)
+    }
+}
