@@ -22,6 +22,7 @@ struct DayDetailView: View {
             gratitude(recap)
             stretch(recap)
             habit(recap)
+            reviews
             todos(recap)
             focus(recap)
         }
@@ -65,6 +66,24 @@ struct DayDetailView: View {
             }
             .listRowBackground(Color.card)
         }
+    }
+
+    @ViewBuilder private var reviews: some View {
+        let recap = AppEnvironment.review.recap(day: day)
+        if recap.done + recap.passed + recap.missed > 0 {
+            Section("To-do reviews") {
+                Text(summary(recap)).accessibilityIdentifier("day-reviews")
+            }
+            .listRowBackground(Color.card)
+        }
+    }
+
+    private func summary(_ recap: ReviewRecap) -> String {
+        var parts: [String] = []
+        if recap.done > 0 { parts.append("\(recap.done) done") }
+        if recap.passed > 0 { parts.append("\(recap.passed) let through with the PIN") }
+        if recap.missed > 0 { parts.append("\(recap.missed) missed") }
+        return parts.joined(separator: ", ")
     }
 
     @ViewBuilder private func habit(_ recap: DayRecap) -> some View {

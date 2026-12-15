@@ -296,6 +296,54 @@ final class FlowUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["habit-text"].label, "Water before coffee")
     }
 
+    func testADueReviewWithoutAPageIsAcknowledgedAtOnceAndShownInTheCalendar() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_REVIEW": "due"])
+        XCTAssertTrue(app.staticTexts["review-nopage"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["review-open"].exists)
+        snapshot("review-due")
+        app.buttons["review-ack"].tap()
+        XCTAssertTrue(app.staticTexts["review-nopage"].waitForNonExistence(timeout: 5))
+        app.tabBars.buttons["Calendar"].tap()
+        let cell = app.buttons["day-\(todayKey())"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        XCTAssertTrue(cell.label.contains("to-do review done"))
+        cell.tap()
+        XCTAssertEqual(app.staticTexts["day-reviews"].label, "3 done")
+    }
+
+    func testTheReviewNeedsThePageOpenedAndAVisitBeforeItCanBeAcknowledged() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_REVIEW": "due", "FOCUS_UITEST_NOTION": "list"])
+        XCTAssertTrue(app.buttons["review-open"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["review-ack"].exists)
+        app.buttons["review-open"].tap()
+        // The page opens outside Focus; coming back is what counts.
+        sleep(2)
+        app.activate()
+        XCTAssertTrue(app.buttons["review-ack"].waitForExistence(timeout: 10))
+        app.buttons["review-ack"].tap()
+        XCTAssertTrue(app.buttons["review-open"].waitForNonExistence(timeout: 5))
+    }
+
+    func testTheReviewCanBeLiftedWithThePIN() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_REVIEW": "due", "FOCUS_UITEST_NOTION": "list"])
+        XCTAssertTrue(app.buttons["review-pin"].waitForExistence(timeout: 5))
+        app.buttons["review-pin"].tap()
+        type("1234567890", in: app)
+        XCTAssertTrue(app.buttons["review-open"].waitForNonExistence(timeout: 10))
+    }
+
+    func testTurningTheReviewsOffNeedsThePIN() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_REVIEW": "later"])
+        app.tabBars.buttons["Settings"].tap()
+        let toggle = app.switches["review-toggle"]
+        for _ in 0..<4 where !toggle.exists { app.swipeUp() }
+        XCTAssertEqual(toggle.value as? String, "1")
+        toggle.switches.firstMatch.tap()
+        type("1234567890", in: app)
+        XCTAssertTrue(app.staticTexts["Enter your PIN"].waitForNonExistence(timeout: 10))
+        XCTAssertEqual(toggle.value as? String, "0")
+    }
+
     func testSettingsIsATabAndNotAButtonOnToday() {
         let app = launch("ready")
         XCTAssertFalse(app.buttons["settings"].exists)

@@ -19,6 +19,7 @@ struct BlockingSetupView: View {
     private let firstTime: Bool
     @State private var morning = false
     @State private var gratitude = false
+    @State private var reviews = false
 
     init(setup: any BlockingSetup, onDone: @escaping () -> Void) {
         self.setup = setup
@@ -106,6 +107,8 @@ struct BlockingSetupView: View {
             if firstTime {
                 AppEnvironment.todo.setEnabled(morning)
                 AppEnvironment.gratitude.setEnabled(gratitude)
+                AppEnvironment.review.setEnabled(reviews)
+                AppEnvironment.planner.reschedule()
             }
             // A morning block in place takes the new list at once.
             AppEnvironment.todo.refresh()
@@ -114,7 +117,7 @@ struct BlockingSetupView: View {
         .disabled(problem != nil || essentials.applicationTokens.isEmpty)
     }
 
-    /// Both start off. Each one blocks everything but the essentials until something is done.
+    /// All start off. Each one blocks everything but the essentials until something is done.
     @ViewBuilder private var dailyChecks: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Daily checks").font(.title3.weight(.semibold))
@@ -122,6 +125,8 @@ struct BlockingSetupView: View {
                 .accessibilityIdentifier("setup-morning")
             Toggle("From 12pm, until you write one thing you're grateful for", isOn: $gratitude)
                 .accessibilityIdentifier("setup-gratitude")
+            Toggle("Three times a day, until you have reviewed your Notion to-dos", isOn: $reviews)
+                .accessibilityIdentifier("setup-reviews")
             Text("Only essential apps work while one is due. You can change these in Settings; turning one off takes your PIN.")
                 .font(.footnote)
                 .foregroundStyle(Color.muted)

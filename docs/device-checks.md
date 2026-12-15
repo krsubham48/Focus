@@ -110,3 +110,16 @@ Choose essential apps first. The status screen is Settings > Morning check statu
 | S6 | Habit: start from the list, answer, see the day number; the 20:00 reminder only while unanswered | not run |
 | S7 | After day 7 the card offers New habit and Finish; finished habits count under Progress | not run |
 | S8 | Settings → Daily stretch off removes the card and the stretch reminders | not run |
+
+## To-do reviews
+
+| # | Check | Result |
+|---|---|---|
+| R1 | Turn on in Settings; the status screen shows 8 review timers in iOS (today's remaining plus two days) | not run |
+| R2 | At a review moment a notification arrives and other apps show "Review your to-dos" while Focus stays open | not run |
+| R3 | Today shows the card; Open today's page opens Notion; coming back shows the confirm button; confirming lifts the block | not run |
+| R4 | The confirm button does not appear if Focus was not left (cancel the open prompt) | not run |
+| R5 | With Focus closed the whole time, the block still starts at the moment | not run |
+| R6 | Unblock with PIN lifts it; turning the reviews off takes the PIN | not run |
+| R7 | Calendar and day page show reviews done, missed and let through | not run |
+| R8 | After days without opening Focus, new moments appear once it is opened (status screen timer count) | not run |

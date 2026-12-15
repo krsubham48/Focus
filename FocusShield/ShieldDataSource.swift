@@ -42,6 +42,7 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
         SharedBlock.liftIfOver()
         SharedTodo.sync(from: "blocked screen")
         SharedGratitude.sync(from: "blocked screen")
+        SharedReview.sync(from: "blocked screen")
         let title: String
         let subtitle: String
         if let end = SharedBlock.sessionEnd, end > Date() {
@@ -51,6 +52,9 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
         } else if SharedTodo.isBlocking {
             title = "Plan your day"
             subtitle = "Write today's to-dos, then confirm in Focus."
+        } else if SharedReview.isBlocking {
+            title = "Review your to-dos"
+            subtitle = "Open Focus, open today's page, then confirm you have reviewed it."
         } else if SharedGratitude.isBlocking {
             title = "One good thing first"
             subtitle = "Write one thing you're grateful for in Focus."

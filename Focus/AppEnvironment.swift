@@ -80,6 +80,29 @@ enum AppEnvironment {
         return HabitGate(store: HabitStateStore(url: URL.applicationSupportDirectory.appending(path: "habit.json")))
     }
 
+    static let review = makeReviewGate()
+
+    private static func makeReviewGate() -> ReviewGate {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if environment["FOCUS_UITEST"] == "1" {
+            let store = ReviewStateStore(url: URL.temporaryDirectory.appending(path: "review-uitest.json"))
+            try? FileManager.default.removeItem(at: store.url)
+            // "due" puts every review in the first minutes of the day, so one is already waiting.
+            let times = environment["FOCUS_UITEST_REVIEW"] == "due" ? [1, 2, 3] : [23 * 60 + 40, 23 * 60 + 45, 23 * 60 + 50]
+            let gate = ReviewGate(store: store, platform: StandInReview(), choose: { times })
+            if environment["FOCUS_UITEST_REVIEW"] != nil { gate.setEnabled(true) }
+            return gate
+        }
+        #endif
+        let url = AppGroup.reviewURL ?? URL.applicationSupportDirectory.appending(path: "review.json")
+        return ReviewGate(store: ReviewStateStore(url: url), platform: reviewScreenTime)
+    }
+
+    /// How many review timers iOS holds, for the status screen.
+    static var reviewTimers: Int { reviewScreenTime.timerCount }
+    private static let reviewScreenTime = ScreenTimeReviewGate()
+
     static let notion = makeNotionGate()
 
     private static func makeNotionGate() -> NotionGate {
@@ -114,7 +137,7 @@ enum AppEnvironment {
 
     static let planner = DayPlanner(
         model: model, board: board, check: todo, gratitude: gratitude, stretch: stretch, habit: habit,
-        notifier: makeNotifier())
+        review: review, notifier: makeNotifier())
 
     private static func makeNotifier() -> any Notifying {
         #if DEBUG

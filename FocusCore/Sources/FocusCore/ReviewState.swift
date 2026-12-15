@@ -43,6 +43,9 @@ public enum ReviewRules {
         return choose(using: &generator)
     }
 
+    /// A timer may fire a moment before its time.
+    public static let tolerance: TimeInterval = 5
+
     /// How many days ahead are planned, besides today, so the block can start while Focus is closed.
     public static let daysAhead = 2
 }

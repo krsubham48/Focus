@@ -26,6 +26,10 @@ struct MorningStatusView: View {
             ("Gratitude block due now", AppEnvironment.gratitude.isLocked ? "Yes" : "No"),
             ("Gratitude block in iOS", SharedGratitude.isApplied ? "Yes" : "No"),
             ("Daily noon timer in iOS", noon ? "Registered" : "Missing"),
+            ("Reviews", AppEnvironment.review.isEnabled ? "On" : "Off"),
+            ("Review due now", AppEnvironment.review.isDue ? "Yes" : "No"),
+            ("Review block in iOS", SharedReview.isApplied ? "Yes" : "No"),
+            ("Review timers in iOS", "\(AppEnvironment.reviewTimers)"),
             ("Essential apps (saved file)", apps),
             ("Essential apps (in Focus)", "\(inApp)"),
         ]

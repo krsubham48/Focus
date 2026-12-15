@@ -113,6 +113,7 @@ struct CalendarView: View {
                     if let todos = marks?.todos { mark(todos.done == todos.total ? "checkmark.circle.fill" : "checklist") }
                     if (marks?.sessions ?? 0) > 0 { mark("timer") }
                     if let done = marks?.stretchDone { mark(done ? "figure.walk" : "figure.walk.motion.trianglebadge.exclamationmark") }
+                    if let review = reviewMark(day) { mark(review) }
                     if let kept = marks?.habitKept { mark(kept ? "arrow.triangle.2.circlepath" : "xmark") }
                 }
                 .frame(height: 12)
@@ -126,6 +127,13 @@ struct CalendarView: View {
         .accessibilityIdentifier("day-\(day)")
     }
 
+    /// An eye when a review was done, a slashed one when every review of the day was missed.
+    private func reviewMark(_ day: String) -> String? {
+        let recap = AppEnvironment.review.recap(day: day)
+        if recap.done + recap.passed > 0 { return "eye" }
+        return recap.missed > 0 ? "eye.slash" : nil
+    }
+
     private func mark(_ symbol: String) -> some View {
         Image(systemName: symbol).font(.system(size: 9)).foregroundStyle(Color.accentColor)
     }
@@ -137,6 +145,7 @@ struct CalendarView: View {
             Label("Focus", systemImage: "timer")
             Label("Stretch", systemImage: "figure.walk")
             Label("Habit", systemImage: "arrow.triangle.2.circlepath")
+            Label("Review", systemImage: "eye")
         }
         .font(.footnote)
         .foregroundStyle(Color.muted)
@@ -149,6 +158,9 @@ struct CalendarView: View {
         if let sessions = marks?.sessions, sessions > 0 { parts.append("\(sessions) focus sessions") }
         if let done = marks?.stretchDone { parts.append(done ? "stretch done" : "stretch skipped") }
         if let kept = marks?.habitKept { parts.append(kept ? "habit kept" : "habit missed") }
+        let reviews = AppEnvironment.review.recap(day: key(date))
+        if reviews.done + reviews.passed > 0 { parts.append("to-do review done") }
+        else if reviews.missed > 0 { parts.append("to-do reviews missed") }
         return parts.joined(separator: ", ")
     }
 

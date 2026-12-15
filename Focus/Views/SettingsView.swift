@@ -12,6 +12,7 @@ struct SettingsView: View {
     @State private var choosingApps = false
     @State private var askingPIN = false
     @State private var askingGratitudePIN = false
+    @State private var askingReviewPIN = false
     @State private var connecting = false
     @State private var disconnecting = false
 
@@ -127,6 +128,29 @@ struct SettingsView: View {
                 .listRowBackground(Color.card)
                 Section {
                     Toggle(
+                        "Random to-do reviews",
+                        isOn: Binding(
+                            get: { AppEnvironment.review.isEnabled },
+                            set: { on in
+                                // Turning it off is a way out, so it takes the PIN.
+                                if on {
+                                    AppEnvironment.review.setEnabled(true)
+                                    AppEnvironment.planner.reschedule()
+                                } else {
+                                    askingReviewPIN = true
+                                }
+                            })
+                    )
+                    .accessibilityIdentifier("review-toggle")
+                } header: {
+                    Text("Reviews")
+                } footer: {
+                    Text("Three times a day, at random between 9am and 11pm, you must open today's Notion page and confirm. Until then only essential apps work. Needs blocking on.")
+                        .foregroundStyle(Color.muted)
+                }
+                .listRowBackground(Color.card)
+                Section {
+                    Toggle(
                         "Daily stretch",
                         isOn: Binding(
                             get: { AppEnvironment.stretch.isEnabled },
@@ -172,6 +196,12 @@ struct SettingsView: View {
             .sheet(isPresented: $askingGratitudePIN) {
                 PINSheet { AppEnvironment.gratitude.setEnabled(false) }
             }
+            .sheet(isPresented: $askingReviewPIN) {
+                PINSheet {
+                    AppEnvironment.review.setEnabled(false)
+                    AppEnvironment.planner.reschedule()
+                }
+            }
             .sheet(isPresented: $disconnecting) {
                 PINSheet {
                     AppEnvironment.notion.disconnect()
@@ -189,6 +219,7 @@ struct SettingsView: View {
                 AppEnvironment.todo.refresh()
                 AppEnvironment.gratitude.refresh()
                 AppEnvironment.stretch.refresh()
+                AppEnvironment.review.refresh()
                 AppEnvironment.notion.refresh()
                 notificationsOn = await NotificationStatus.current() == .authorized
             }

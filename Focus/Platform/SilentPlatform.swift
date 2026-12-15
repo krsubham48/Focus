@@ -12,3 +12,9 @@ final class SilentPlatform: Notifying, AppOpening, ActivityPresenting, Blocking 
     func block(now: Date, until end: Date, task: String?) -> Bool { false }
     func unblock() {}
 }
+
+/// Stands in for Screen Time in UI tests.
+@MainActor final class StandInReview: ReviewPlatform {
+    func schedule(moments: [Date]) {}
+    func setBlocked(_ blocked: Bool) {}
+}

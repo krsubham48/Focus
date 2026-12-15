@@ -16,6 +16,7 @@ struct RootView: View {
                     AppEnvironment.gratitude.tick()
                     AppEnvironment.stretch.tick()
                     AppEnvironment.habit.tick()
+                    AppEnvironment.review.tick()
                     AppEnvironment.board.tick()
                     try? await Task.sleep(for: .milliseconds(500))
                 }

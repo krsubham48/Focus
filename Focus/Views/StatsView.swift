@@ -79,13 +79,21 @@ struct StatsView: View {
     @ViewBuilder private var stretchSection: some View {
         let stretch = AppEnvironment.stretch
         let habit = AppEnvironment.habit
-        if stretch.isEnabled || stretch.completed > 0 || habit.active != nil || !habit.past.isEmpty {
+        if stretch.isEnabled || stretch.completed > 0 || habit.active != nil || !habit.past.isEmpty
+            || AppEnvironment.review.isEnabled
+        {
             Section {
                 if stretch.isEnabled || stretch.completed > 0 {
                     row(
                         "figure.walk.motion", "Stretches",
                         stretch.streak > 0 ? "\(stretch.streak) days in a row · \(stretch.completed) done" : "\(stretch.completed) done",
                         id: "stretch-progress")
+                }
+                if AppEnvironment.review.isEnabled {
+                    let today = AppEnvironment.review.recap(day: AppEnvironment.review.today)
+                    row(
+                        "eye", "To-do reviews today", "\(today.done) done, \(today.missed) missed",
+                        id: "review-progress")
                 }
                 if let active = habit.active {
                     row(

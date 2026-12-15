@@ -1,6 +1,6 @@
 # Random to-do reviews
 
-**Status: requested 2026-12-16; design written from the request, calls marked (call).** Builds on the [9am check](2026-12-15-focus-gratitude-design.md) mechanics (a ManagedSettings store, DeviceActivity timers, an extension that applies the block while Focus is closed).
+**Status: requested 2026-12-16; built; calls marked (call).** Builds on the [9am check](2026-12-15-focus-gratitude-design.md) mechanics (a ManagedSettings store, DeviceActivity timers, an extension that applies the block while Focus is closed).
 
 ## What was asked
 

@@ -19,6 +19,7 @@ enum BackgroundRead {
         // Asked for first, so the chain goes on even if this read is cut short.
         schedule()
         AppEnvironment.gratitude.refresh()
+        AppEnvironment.review.refresh()
         await AppEnvironment.planner.sync()
     }
 }

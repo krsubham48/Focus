@@ -65,6 +65,7 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     banners
+                    ReviewCard(gate: AppEnvironment.review, board: board)
                     if AppEnvironment.gratitude.isEnabled {
                         GratitudeCard(gate: AppEnvironment.gratitude)
                     }
@@ -108,6 +109,7 @@ struct TodayView: View {
                 AppEnvironment.gratitude.refresh()
                 AppEnvironment.stretch.refresh()
                 AppEnvironment.habit.refresh()
+                AppEnvironment.review.refresh()
                 remindersDenied = await NotificationStatus.current() == .denied
                 await board.refresh()
             }
@@ -137,7 +139,7 @@ struct TodayView: View {
         }
         if !AppEnvironment.blockingSetup.isReady {
             banner("Blocking is off.", action: "Turn on", id: "blocking-turn-on") { settingUpBlocking = true }
-        } else if AppEnvironment.todo.isEnabled || AppEnvironment.gratitude.isEnabled, morningProblem != nil {
+        } else if AppEnvironment.todo.isEnabled || AppEnvironment.gratitude.isEnabled || AppEnvironment.review.isEnabled, morningProblem != nil {
             banner("Choose your essential apps, or the morning and noon checks block nothing.", action: "Choose", id: "essentials-choose") {
                 settingUpBlocking = true
             }
