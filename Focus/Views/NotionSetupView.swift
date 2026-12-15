@@ -56,7 +56,7 @@ struct NotionSetupView: View {
                 .listRowBackground(Color.card)
             }
             .scrollContentBackground(.hidden)
-            .lavenderBackground()
+            .appBackground()
             .navigationTitle("Connect Notion")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

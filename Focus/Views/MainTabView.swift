@@ -23,5 +23,6 @@ struct MainTabView: View {
                 SettingsView(model: model)
             }
         }
+        .onChange(of: tab) { _, tab in AppEnvironment.currentTab = tab }
     }
 }

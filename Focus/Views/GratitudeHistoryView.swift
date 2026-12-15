@@ -19,7 +19,7 @@ struct GratitudeHistoryView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .lavenderBackground()
+        .appBackground()
         .navigationTitle("Gratitude")
         .navigationBarTitleDisplayMode(.inline)
     }

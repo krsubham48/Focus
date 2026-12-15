@@ -44,7 +44,7 @@ struct StatsView: View {
                 .listRowBackground(Color.card)
             }
             .scrollContentBackground(.hidden)
-            .lavenderBackground()
+            .appBackground()
             .navigationTitle("Progress")
         }
     }
@@ -87,32 +87,32 @@ struct StatsView: View {
                     row(
                         "figure.walk.motion", "Stretches",
                         stretch.streak > 0 ? "\(stretch.streak) days in a row · \(stretch.completed) done" : "\(stretch.completed) done",
-                        id: "stretch-progress")
+                        .stretch, id: "stretch-progress")
                 }
                 if AppEnvironment.review.isEnabled {
                     let today = AppEnvironment.review.recap(day: AppEnvironment.review.today)
                     row(
                         "eye", "To-do reviews today", "\(today.done) done, \(today.missed) missed",
-                        id: "review-progress")
+                        .review, id: "review-progress")
                 }
                 if let active = habit.active {
                     row(
                         "arrow.triangle.2.circlepath", "Habit: \(active.text)",
-                        "\(active.kept.count) kept, \(active.missed.count) missed", id: "habit-progress")
+                        "\(active.kept.count) kept, \(active.missed.count) missed", .habit, id: "habit-progress")
                 }
                 if !habit.past.isEmpty {
                     row(
                         "checkmark.seal", "Habits tried", "\(habit.past.count) finished before",
-                        id: "habit-past")
+                        .habit, id: "habit-past")
                 }
             }
             .listRowBackground(Color.card)
         }
     }
 
-    private func row(_ symbol: String, _ title: String, _ detail: String, id: String) -> some View {
+    private func row(_ symbol: String, _ title: String, _ detail: String, _ feature: Feature, id: String) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol).font(.title2).foregroundStyle(Color.accentColor).accessibilityHidden(true)
+            Image(systemName: symbol).font(.title2).foregroundStyle(Color.ink(feature)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
                 Text(detail).font(.footnote).foregroundStyle(Color.muted)
@@ -132,7 +132,7 @@ struct StatsView: View {
                     HStack(spacing: 14) {
                         Image(systemName: "heart.fill")
                             .font(.title2)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Color.ink(.gratitude))
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Gratitude").font(.headline)

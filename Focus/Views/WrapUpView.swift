@@ -46,7 +46,7 @@ struct WrapUpView: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.pill)
+                .buttonStyle(.pill(.todos))
                 .accessibilityIdentifier("open-tomorrow")
                 Text(board.tomorrowPlanned ? "Tomorrow is planned." : "Tomorrow has no to-do yet.")
                     .font(.footnote)
@@ -59,8 +59,6 @@ struct WrapUpView: View {
 
     private func card(@ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 8, content: content)
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.card, in: RoundedRectangle(cornerRadius: 20))
+            .cardStyle(.todos)
     }
 }

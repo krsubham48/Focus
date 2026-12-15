@@ -4,10 +4,14 @@ import SwiftUI
 /// Chooses the screen from the app's state, and keeps the clock moving.
 struct RootView: View {
     let model: FocusModel
+    @AppStorage(Theme.key, store: Theme.defaults) private var lavender = false
 
     var body: some View {
         content
-            .lavenderBackground()
+            .appBackground()
+            .tint(Color.appTint)
+            // Colours are looked up again when the look changes.
+            .id(lavender)
             .task { await AppEnvironment.board.refresh() }
             .task {
                 while !Task.isCancelled {

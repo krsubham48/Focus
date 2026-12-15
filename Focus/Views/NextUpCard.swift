@@ -40,6 +40,8 @@ struct NextUpCard: View {
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.card, in: RoundedRectangle(cornerRadius: 20))
+        .overlay { RoundedRectangle(cornerRadius: 20).stroke(Color.ink(.todos).opacity(0.22), lineWidth: 1) }
+        .shadow(color: .black.opacity(0.06), radius: 8, y: 2)
     }
 
     private func detail(_ todo: ToDo) -> String {

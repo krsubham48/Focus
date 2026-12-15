@@ -20,9 +20,7 @@ struct TodoCard: View {
                 byHand
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+        .cardStyle(.todos)
         .sheet(isPresented: $askingPIN) {
             // The PIN lifts the block but is not a plan.
             PINSheet { gate.confirm(planned: false) }
@@ -52,7 +50,7 @@ struct TodoCard: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.pill)
+        .buttonStyle(.pill(.todos))
         .accessibilityIdentifier("todo-notion")
         HStack {
             Text(status)
@@ -95,7 +93,7 @@ struct TodoCard: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.pill)
+        .buttonStyle(.pill(.todos))
         .accessibilityIdentifier("todo-confirm")
     }
 }

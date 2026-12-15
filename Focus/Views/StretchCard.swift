@@ -12,9 +12,7 @@ struct StretchCard: View {
         if let stretch = gate.stretch, let status = gate.status {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Label(stretch.category.title, systemImage: stretch.category.symbol)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
+                    FeatureTag(title: stretch.category.title, symbol: stretch.category.symbol, feature: .stretch)
                     Spacer()
                     if gate.streak > 0 {
                         Text("\(gate.streak) days in a row").font(.footnote).foregroundStyle(Color.muted)
@@ -31,9 +29,7 @@ struct StretchCard: View {
                         .accessibilityIdentifier("stretch-skipped")
                 }
             }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+            .cardStyle(.stretch)
         }
     }
 
@@ -54,7 +50,7 @@ struct StretchCard: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.pill)
+            .buttonStyle(.pill(.stretch))
             .accessibilityIdentifier("stretch-save")
         } else {
             Button {
@@ -66,7 +62,7 @@ struct StretchCard: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.pill)
+            .buttonStyle(.pill(.stretch))
             .accessibilityIdentifier("stretch-done")
             HStack {
                 Button(gate.swapsLeft == 1 ? "Swap (1 left)" : "Swap (\(gate.swapsLeft) left)") { gate.swap() }
@@ -82,7 +78,7 @@ struct StretchCard: View {
 
     @ViewBuilder private var done: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor).accessibilityHidden(true)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.ink(.stretch)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Done").font(.footnote.weight(.semibold)).foregroundStyle(Color.muted)
                     .accessibilityIdentifier("stretch-done-mark")

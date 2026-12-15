@@ -56,7 +56,7 @@ struct CalendarView: View {
                 }
                 .padding()
             }
-            .lavenderBackground()
+            .appBackground()
             .navigationTitle("Calendar")
             .navigationDestination(item: $opened) { DayDetailView(model: model, day: $0.id) }
         }
@@ -109,12 +109,12 @@ struct CalendarView: View {
                     .frame(width: 30, height: 30)
                     .background(isToday ? Color.fill : .clear, in: Circle())
                 HStack(spacing: 3) {
-                    if marks?.grateful == true { mark("heart.fill") }
-                    if let todos = marks?.todos { mark(todos.done == todos.total ? "checkmark.circle.fill" : "checklist") }
-                    if (marks?.sessions ?? 0) > 0 { mark("timer") }
-                    if let done = marks?.stretchDone { mark(done ? "figure.walk" : "figure.walk.motion.trianglebadge.exclamationmark") }
-                    if let review = reviewMark(day) { mark(review) }
-                    if let kept = marks?.habitKept { mark(kept ? "arrow.triangle.2.circlepath" : "xmark") }
+                    if marks?.grateful == true { mark("heart.fill", .gratitude) }
+                    if let todos = marks?.todos { mark(todos.done == todos.total ? "checkmark.circle.fill" : "checklist", .todos) }
+                    if (marks?.sessions ?? 0) > 0 { mark("timer", .focus) }
+                    if let done = marks?.stretchDone { mark(done ? "figure.walk" : "figure.walk.motion.trianglebadge.exclamationmark", .stretch) }
+                    if let review = reviewMark(day) { mark(review, .review) }
+                    if let kept = marks?.habitKept { mark(kept ? "arrow.triangle.2.circlepath" : "xmark", .habit) }
                 }
                 .frame(height: 12)
             }
@@ -134,18 +134,18 @@ struct CalendarView: View {
         return recap.missed > 0 ? "eye.slash" : nil
     }
 
-    private func mark(_ symbol: String) -> some View {
-        Image(systemName: symbol).font(.system(size: 9)).foregroundStyle(Color.accentColor)
+    private func mark(_ symbol: String, _ feature: Feature) -> some View {
+        Image(systemName: symbol).font(.system(size: 9)).foregroundStyle(Color.ink(feature))
     }
 
     private var legend: some View {
         HStack(spacing: 10) {
-            Label("Gratitude", systemImage: "heart.fill")
-            Label("To-dos", systemImage: "checklist")
-            Label("Focus", systemImage: "timer")
-            Label("Stretch", systemImage: "figure.walk")
-            Label("Habit", systemImage: "arrow.triangle.2.circlepath")
-            Label("Review", systemImage: "eye")
+            Label("Gratitude", systemImage: "heart.fill").foregroundStyle(Color.ink(.gratitude))
+            Label("To-dos", systemImage: "checklist").foregroundStyle(Color.ink(.todos))
+            Label("Focus", systemImage: "timer").foregroundStyle(Color.ink(.focus))
+            Label("Stretch", systemImage: "figure.walk").foregroundStyle(Color.ink(.stretch))
+            Label("Habit", systemImage: "arrow.triangle.2.circlepath").foregroundStyle(Color.ink(.habit))
+            Label("Review", systemImage: "eye").foregroundStyle(Color.ink(.review))
         }
         .font(.footnote)
         .foregroundStyle(Color.muted)

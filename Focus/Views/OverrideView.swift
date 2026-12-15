@@ -12,7 +12,7 @@ struct OverrideView: View {
     var body: some View {
         NavigationStack {
             content
-                .lavenderBackground()
+                .appBackground()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { dismiss() }

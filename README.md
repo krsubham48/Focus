@@ -26,6 +26,7 @@ An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a d
 - To-do reviews (off by default): three times a day, at random between 9am and 11pm, only essential apps work until you open today's Notion page from Focus, come back, and confirm.
 - Stretch: each day one small, slightly uncomfortable thing (say hello to someone new, take a different way). Done, Swap (twice a day) or Not today. It is a nudge and never blocks apps. The level rises as you do them.
 - Habit swap: change one small habit for a week, answer Kept it or Missed each day. Everything is kept on the phone.
+- Look: each part has its own colour (to-dos green, gratitude rose, stretch orange, habit teal, reviews blue, focus indigo), with light and dark. Settings → Appearance → Lavenderise (off by default) makes everything lavender instead.
 - Settings is a tab, not a button on Today.
 - Progress: a streak of planned days, focus time and to-dos done, week by week.
 

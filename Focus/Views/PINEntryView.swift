@@ -34,7 +34,7 @@ struct PINEntryView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .lavenderBackground()
+        .appBackground()
     }
 
     private func add(_ digit: Int) {

@@ -98,7 +98,7 @@ struct TodayView: View {
                 }
                 .padding()
             }
-            .lavenderBackground()
+            .appBackground()
             .navigationTitle(wrappingUp ? "Wrap up" : "Today")
             .sheet(isPresented: $sorting) {
                 SortView(board: board)

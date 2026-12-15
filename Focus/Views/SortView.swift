@@ -30,7 +30,7 @@ struct SortView: View {
                 }
                 .padding()
             }
-            .lavenderBackground()
+            .appBackground()
             .navigationTitle(current == nil ? "" : "\(index + 1) of \(queue.count)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

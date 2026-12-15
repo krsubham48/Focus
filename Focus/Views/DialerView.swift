@@ -46,7 +46,7 @@ struct DialerView: View {
                 .padding()
                 .frame(maxWidth: .infinity)
             }
-            .lavenderBackground()
+            .appBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }

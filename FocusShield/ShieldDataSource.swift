@@ -18,24 +18,23 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
         shielding webDomain: WebDomain, in category: ActivityCategory
     ) -> ShieldConfiguration { shield() }
 
-    // The extension has no asset catalog, so the app's lavender is repeated here.
-    private static let lavender = UIColor(red: 0x8E / 255, green: 0x50 / 255, blue: 0xC2 / 255, alpha: 1)
+    // The extension has no asset catalog, so the app's colours are repeated here.
+    private static func colour(_ light: Int, _ dark: Int) -> UIColor {
+        func make(_ hex: Int) -> UIColor {
+            UIColor(
+                red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        }
+        return UIColor { traits in make(traits.userInterfaceStyle == .dark ? dark : light) }
+    }
+
+    /// The "Lavenderise" choice, shared by the app through the app group.
+    private static var lavender: Bool { UserDefaults(suiteName: AppGroup.id)?.bool(forKey: "lavenderise") ?? false }
+    private static var button: UIColor { lavender ? colour(0x8E50C2, 0x8E50C2) : colour(0x4F46E5, 0x4F46E5) }
     // The button colour is too dark to see on the dark backdrop.
-    private static let iconColor = UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0xC8 / 255, green: 0x9D / 255, blue: 0xEE / 255, alpha: 1)
-            : lavender
-    }
-    private static let muted = UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0xB9 / 255, green: 0xA9 / 255, blue: 0xD6 / 255, alpha: 1)
-            : UIColor(red: 0x4D / 255, green: 0x3B / 255, blue: 0x6B / 255, alpha: 1)
-    }
-    private static let backdrop = UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0x1D / 255, green: 0x11 / 255, blue: 0x30 / 255, alpha: 1)
-            : UIColor(red: 0xDD / 255, green: 0xC9 / 255, blue: 0xF0 / 255, alpha: 1)
-    }
+    private static var iconColor: UIColor { lavender ? colour(0x8E50C2, 0xC89DEE) : colour(0x3730A3, 0xA5B4FC) }
+    private static var muted: UIColor { lavender ? colour(0x4D3B6B, 0xB9A9D6) : colour(0x5A6472, 0xA7B0BD) }
+    private static var backdrop: UIColor { lavender ? colour(0xDDC9F0, 0x1D1130) : colour(0xF4F1EC, 0x111318) }
 
     private func shield() -> ShieldConfiguration {
         // A block that outlived its session is lifted the next time it is seen.
@@ -69,6 +68,6 @@ final class ShieldDataSource: ShieldConfigurationDataSource {
             title: ShieldConfiguration.Label(text: title, color: .label),
             subtitle: ShieldConfiguration.Label(text: subtitle, color: Self.muted),
             primaryButtonLabel: ShieldConfiguration.Label(text: "Return to Focus", color: .white),
-            primaryButtonBackgroundColor: Self.lavender)
+            primaryButtonBackgroundColor: Self.button)
     }
 }

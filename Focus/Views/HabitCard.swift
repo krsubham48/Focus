@@ -15,23 +15,20 @@ struct HabitCard: View {
                     choosing = true
                 } label: {
                     Label("Change one small habit", systemImage: "arrow.triangle.2.circlepath")
+                        .foregroundStyle(Color.ink(.habit))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(minHeight: 44)
                 }
                 .accessibilityIdentifier("habit-start")
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+        .cardStyle(.habit)
         .sheet(isPresented: $choosing) { HabitPickerSheet(gate: gate) { choosing = false } }
     }
 
     @ViewBuilder private func active(_ habit: HabitSwap) -> some View {
         HStack {
-            Label("Changing a habit", systemImage: "arrow.triangle.2.circlepath")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color.accentColor)
+            FeatureTag(title: "Changing a habit", symbol: "arrow.triangle.2.circlepath", feature: .habit)
             Spacer()
             Text(gate.isWeekDone ? "Week done" : "Day \(gate.dayNumber) of \(HabitGate.weekLength)")
                 .font(.footnote)
@@ -53,7 +50,7 @@ struct HabitCard: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.pill)
+            .buttonStyle(.pill(.habit))
             .accessibilityIdentifier("habit-kept")
             Button("Missed") { gate.answer(kept: false) }
                 .frame(minWidth: 80, minHeight: 44)
@@ -100,7 +97,7 @@ private struct HabitPickerSheet: View {
                 .listRowBackground(Color.card)
             }
             .scrollContentBackground(.hidden)
-            .lavenderBackground()
+            .appBackground()
             .navigationTitle("Change a habit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Cancel", action: done) }

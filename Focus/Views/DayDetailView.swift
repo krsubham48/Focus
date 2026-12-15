@@ -27,7 +27,7 @@ struct DayDetailView: View {
             focus(recap)
         }
         .scrollContentBackground(.hidden)
-        .lavenderBackground()
+        .appBackground()
         .navigationTitle(DayLabel.long(day))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -38,7 +38,7 @@ struct DayDetailView: View {
                 Label {
                     Text(text).accessibilityIdentifier("day-gratitude")
                 } icon: {
-                    Image(systemName: "heart.fill").foregroundStyle(Color.accentColor)
+                    Image(systemName: "heart.fill").foregroundStyle(Color.ink(.gratitude))
                 }
             }
             .listRowBackground(Color.card)
@@ -54,9 +54,7 @@ struct DayDetailView: View {
         if let stretch = recap.stretch {
             Section(stretch.status == .done ? "Stretch · done" : "Stretch · skipped") {
                 VStack(alignment: .leading, spacing: 4) {
-                    Label(stretch.category.title, systemImage: stretch.category.symbol)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
+                    FeatureTag(title: stretch.category.title, symbol: stretch.category.symbol, feature: .stretch)
                     Text(stretch.text).accessibilityIdentifier("day-stretch")
                     if let note = stretch.note {
                         Text(note).font(.footnote).foregroundStyle(Color.muted).accessibilityIdentifier("day-stretch-note")
@@ -146,7 +144,7 @@ struct DayDetailView: View {
         let notNeeded = item.struck && !item.done
         return HStack(alignment: .top, spacing: 10) {
             Image(systemName: item.done ? "checkmark.circle.fill" : notNeeded ? "minus.circle" : "circle")
-                .foregroundStyle(item.done ? Color.accentColor : Color.muted)
+                .foregroundStyle(item.done ? Color.ink(.todos) : Color.muted)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.text)

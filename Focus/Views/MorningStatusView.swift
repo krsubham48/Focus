@@ -62,7 +62,7 @@ struct MorningStatusView: View {
             .listRowBackground(Color.card)
         }
         .scrollContentBackground(.hidden)
-        .lavenderBackground()
+        .appBackground()
         .navigationTitle("Morning check status")
         .navigationBarTitleDisplayMode(.inline)
     }

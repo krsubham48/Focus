@@ -16,7 +16,7 @@ struct ToDosView: View {
     var body: some View {
         NavigationStack {
             content
-                .lavenderBackground()
+                .appBackground()
                 .navigationTitle("To-dos")
                 .toolbar {
                     if notion.isConnected {

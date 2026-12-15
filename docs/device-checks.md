@@ -123,3 +123,11 @@ Choose essential apps first. The status screen is Settings > Morning check statu
 | R6 | Unblock with PIN lifts it; turning the reviews off takes the PIN | not run |
 | R7 | Calendar and day page show reviews done, missed and let through | not run |
 | R8 | After days without opening Focus, new moments appear once it is opened (status screen timer count) | not run |
+
+## Look
+
+| # | Check | Result |
+|---|---|---|
+| L1 | Default look: each card has its own colour; text readable in light and dark mode | not run |
+| L2 | Settings → Lavenderise on turns everything lavender and keeps you on Settings; off brings the colours back | not run |
+| L3 | A blocked app's screen and the Live Activity follow the choice (may need a new block or session to refresh) | not run |

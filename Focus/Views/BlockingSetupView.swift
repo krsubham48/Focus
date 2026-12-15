@@ -65,7 +65,7 @@ struct BlockingSetupView: View {
             .padding(24)
             .frame(maxWidth: .infinity)
         }
-        .lavenderBackground()
+        .appBackground()
         .sheet(isPresented: $askingPIN, onDismiss: { if pinAccepted { pickingEssentials = true } }) {
             PINEntryView(title: "Enter your PIN", message: pinMessage) { pin in
                 if AppEnvironment.model.vault.matches(pin) {

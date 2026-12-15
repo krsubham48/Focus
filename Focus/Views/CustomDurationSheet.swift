@@ -26,7 +26,7 @@ struct CustomDurationSheet: View {
             }
             .pickerStyle(.wheel)
             .padding(.horizontal)
-            .lavenderBackground()
+            .appBackground()
             .navigationTitle("Up to 2 hours")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

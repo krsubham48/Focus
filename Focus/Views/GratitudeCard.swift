@@ -14,15 +14,14 @@ struct GratitudeCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            FeatureTag(title: "Gratitude", symbol: "heart.fill", feature: .gratitude)
             if writing {
                 field
             } else if let written = gate.todayText {
                 writtenLine(written)
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+        .cardStyle(.gratitude)
         .sheet(isPresented: $askingPIN) {
             // The PIN lifts the block but is not an entry.
             PINSheet { gate.passToday() }
@@ -60,7 +59,7 @@ struct GratitudeCard: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.pill)
+        .buttonStyle(.pill(.gratitude))
         .accessibilityIdentifier("gratitude-save")
         if gate.isLocked {
             Button("Unblock with PIN") { askingPIN = true }
@@ -72,7 +71,7 @@ struct GratitudeCard: View {
     private func writtenLine(_ written: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "heart.fill")
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.ink(.gratitude))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Grateful today").font(.footnote.weight(.semibold)).foregroundStyle(Color.muted)

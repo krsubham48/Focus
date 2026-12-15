@@ -167,7 +167,11 @@ enum AppEnvironment {
         return Calendar.current.component(.hour, from: .now)
     }
 
+    /// The tab on screen, so a change of look does not send the user back to Today.
+    static var currentTab: AppTab?
+
     static var initialTab: AppTab {
+        if let currentTab { return currentTab }
         #if DEBUG
         if let screen = ProcessInfo.processInfo.environment["FOCUS_UITEST_SCREEN"], let tab = AppTab(rawValue: screen) {
             return tab

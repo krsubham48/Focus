@@ -344,6 +344,33 @@ final class FlowUITests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "0")
     }
 
+    func testLavenderiseIsOffByDefaultAndKeepsYouInSettings() {
+        let app = launch(
+            "ready",
+            extra: [
+                "FOCUS_UITEST_STRETCH": "on", "FOCUS_UITEST_GRATITUDE": "on", "FOCUS_UITEST_REVIEW": "due",
+                "FOCUS_UITEST_NOTION": "list",
+            ])
+        XCTAssertTrue(app.buttons["review-open"].waitForExistence(timeout: 5))
+        snapshot("today-calm")
+        app.tabBars.buttons["Settings"].tap()
+        let toggle = app.switches["lavender-toggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "0")
+        snapshot("settings-calm")
+        toggle.switches.firstMatch.tap()
+        XCTAssertEqual(app.switches["lavender-toggle"].value as? String, "1")
+        // Still on Settings after the whole app was redrawn.
+        XCTAssertTrue(app.buttons["change-pin"].waitForExistence(timeout: 5))
+        snapshot("settings-lavender")
+        app.tabBars.buttons["Today"].tap()
+        XCTAssertTrue(app.buttons["review-open"].waitForExistence(timeout: 5))
+        snapshot("today-lavender")
+        app.tabBars.buttons["Settings"].tap()
+        app.switches["lavender-toggle"].switches.firstMatch.tap()
+        XCTAssertEqual(app.switches["lavender-toggle"].value as? String, "0")
+    }
+
     func testSettingsIsATabAndNotAButtonOnToday() {
         let app = launch("ready")
         XCTAssertFalse(app.buttons["settings"].exists)

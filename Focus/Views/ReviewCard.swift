@@ -14,9 +14,7 @@ struct ReviewCard: View {
         if gate.isDue {
             let url = board.todayURL
             VStack(alignment: .leading, spacing: 12) {
-                Label("Review", systemImage: "eye")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
+                FeatureTag(title: "Review", symbol: "eye", feature: .review)
                 Text("Review your to-dos").font(.title3.weight(.semibold))
                 Text("Only essential apps work until you have looked at today's list.")
                     .foregroundStyle(Color.muted)
@@ -31,7 +29,7 @@ struct ReviewCard: View {
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.pill)
+                    .buttonStyle(.pill(.review))
                     .accessibilityIdentifier("review-open")
                     if gate.hasOpenedPage && !gate.canAcknowledge(pageAvailable: true) {
                         Text("Come back here once you have looked at it.")
@@ -49,19 +47,17 @@ struct ReviewCard: View {
                     } label: {
                         Text("I've reviewed my to-dos")
                             .font(.headline)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Color.ink(.review))
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.palePill)
+                    .buttonStyle(.palePill(.review))
                     .accessibilityIdentifier("review-ack")
                 }
                 Button("Unblock with PIN") { askingPIN = true }
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .accessibilityIdentifier("review-pin")
             }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+            .cardStyle(.review)
             .sheet(isPresented: $askingPIN) { PINSheet { gate.passNow() } }
             // Only leaving Focus counts, not a system prompt in front of it.
             .onChange(of: scenePhase) { _, phase in

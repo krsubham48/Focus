@@ -4,6 +4,7 @@ import SwiftUI
 import UserNotifications
 
 struct SettingsView: View {
+    @AppStorage(Theme.key, store: Theme.defaults) private var lavender = false
     let model: FocusModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
@@ -32,6 +33,16 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    Toggle("Lavenderise", isOn: $lavender)
+                        .accessibilityIdentifier("lavender-toggle")
+                } header: {
+                    Text("Appearance")
+                } footer: {
+                    Text("Off, each part of Focus has its own colour. On, everything is lavender.")
+                        .foregroundStyle(Color.muted)
+                }
+                .listRowBackground(Color.card)
                 Section("PIN") {
                     Button("Change PIN") { pinChange = PINChange(requireCurrent: true) }
                         .accessibilityIdentifier("change-pin")
@@ -182,7 +193,7 @@ struct SettingsView: View {
                 .listRowBackground(Color.card)
             }
             .scrollContentBackground(.hidden)
-            .lavenderBackground()
+            .appBackground()
             .navigationTitle("Settings")
             .sheet(isPresented: $choosingApps) {
                 BlockingSetupView(setup: AppEnvironment.blockingSetup) {
