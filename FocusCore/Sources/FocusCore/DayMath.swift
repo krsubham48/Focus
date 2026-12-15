@@ -27,4 +27,14 @@ enum DayMath {
         gregorian.timeZone = calendar.timeZone
         return gregorian.dateComponents([.day], from: a, to: b).day ?? 0
     }
+
+    /// The moment `minutes` after midnight on `day`.
+    static func moment(_ day: String, minutes: Int, calendar: Calendar) -> Date? {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        return gregorian.date(
+            from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: minutes / 60, minute: minutes % 60))
+    }
 }

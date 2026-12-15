@@ -9,6 +9,7 @@ public final class DayPlanner {
     private let gratitude: GratitudeGate?
     private let stretch: StretchGate?
     private let habit: HabitGate?
+    private let review: ReviewGate?
     private let notifier: any Notifying
     /// Read each time, so that a change of time zone is followed.
     private let currentCalendar: @Sendable () -> Calendar
@@ -18,7 +19,7 @@ public final class DayPlanner {
 
     public init(
         model: FocusModel, board: ToDoBoard, check: TodoGate, gratitude: GratitudeGate? = nil, stretch: StretchGate? = nil,
-        habit: HabitGate? = nil, notifier: any Notifying,
+        habit: HabitGate? = nil, review: ReviewGate? = nil, notifier: any Notifying,
         calendar: @autoclosure @escaping @Sendable () -> Calendar = .current, clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.model = model
@@ -27,6 +28,7 @@ public final class DayPlanner {
         self.gratitude = gratitude
         self.stretch = stretch
         self.habit = habit
+        self.review = review
         self.notifier = notifier
         currentCalendar = calendar
         self.clock = clock
@@ -35,7 +37,8 @@ public final class DayPlanner {
     public func reschedule() {
         // Without the saved sessions, a reminder could land in the middle of one.
         guard model.isLoaded else { return }
-        notifier.cancel(ids: DayReminders.ids + DayReminders.gratitudeIds + DayReminders.stretchIds + [DayReminders.habitId])
+        notifier.cancel(ids: DayReminders.ids + DayReminders.gratitudeIds + DayReminders.stretchIds + [DayReminders.habitId]
+                + DayReminders.reviewIds)
         guard board.reminders.on else { return }
         notifier.schedule(DayReminders.plan(input, calendar: calendar))
     }
@@ -46,6 +49,7 @@ public final class DayPlanner {
         gratitude?.refresh()
         stretch?.refresh()
         habit?.refresh()
+        review?.refresh()
         await board.refresh(force: true)
         reschedule()
     }
@@ -71,6 +75,7 @@ public final class DayPlanner {
         input.stretchText = stretch?.stretch?.text
         input.habitText = habit?.active?.text
         input.habitPending = habit?.todayAnswer == nil
+        input.reviewMoments = review?.upcomingMoments ?? []
         return input
     }
 }

@@ -40,6 +40,8 @@ public struct DayReminderInput: Equatable, Sendable {
     /// The habit being changed, and whether today is still to be answered.
     public var habitText: String?
     public var habitPending = false
+    /// When the random to-do reviews begin, today and the next days.
+    public var reviewMoments: [Date] = []
 
     public init(
         now: Date, times: [Int], checkOn: Bool, todayPending: Bool, connected: Bool, anyDone: Bool,
@@ -69,6 +71,7 @@ public enum DayReminders {
     private static let gratitudeTimes = [9 * 60 + 30, 11 * 60 + 30]
     public static let stretchIds = ["focus.day.stretch.morning", "focus.day.stretch.evening"]
     public static let habitId = "focus.day.habit"
+    public static let reviewIds = (0..<(3 * (ReviewRules.daysAhead + 1))).map { "focus.review.\($0)" }
     private static let stretchTimes = [9 * 60 + 15, 19 * 60]
     private static let habitTime = 20 * 60
     private static let morning = 9 * 60
@@ -128,6 +131,13 @@ public enum DayReminders {
             let today = input.habitPending ? time(habitTime) : nil
             let date = today.flatMap { $0 > input.now ? $0 : nil } ?? time(habitTime, daysAhead: 1)
             add(habitId, at: date, "Did you keep it today?", habit)
+        }
+        // A running session does not hide these: the block begins whatever is open.
+        for (index, moment) in input.reviewMoments.filter({ $0 > input.now }).sorted().prefix(reviewIds.count).enumerated() {
+            reminders.append(
+                Reminder(
+                    id: reviewIds[index], delay: moment.timeIntervalSince(input.now), title: "Time to review your to-dos",
+                    body: "Open today's page in Focus. Only essential apps work until you have.", action: nil))
         }
         guard input.connected, input.times.count == 3 else { return reminders }
         if !input.anyDone, !input.sessionToday, let top = input.open.first {

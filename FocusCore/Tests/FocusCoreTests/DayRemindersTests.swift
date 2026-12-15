@@ -243,3 +243,40 @@ struct HabitRemindersTests {
         #expect(habit(plan { $0.sessionEnd = at(21) }).isEmpty)
     }
 }
+
+struct ReviewRemindersTests {
+    private func plan(_ moments: [Date], _ change: (inout DayReminderInput) -> Void = { _ in }) -> [Reminder] {
+        DayReminders.plan(
+            input {
+                $0.connected = false
+                $0.checkOn = false
+                $0.reviewMoments = moments
+                change(&$0)
+            }, calendar: calendar)
+            .filter { DayReminders.reviewIds.contains($0.id) }
+    }
+
+    @Test func eachFutureMomentGetsANotificationAtItsTime() {
+        let reminders = plan([at(10), at(15, 30), at(20, day: 8)])
+        #expect(reminders.map(\.delay) == [7200, 27_000, 129_600])
+        #expect(reminders.map(\.id) == Array(DayReminders.reviewIds.prefix(3)))
+        #expect(reminders[0].title == "Time to review your to-dos")
+        #expect(reminders[0].body.contains("Open today's page"))
+    }
+
+    @Test func aMomentThatHasPassedIsLeftOut() {
+        #expect(plan([at(7), at(10)]).map(\.delay) == [7200])
+    }
+
+    @Test func aRunningSessionDoesNotHideTheNotification() {
+        #expect(plan([at(10)]) { $0.sessionEnd = at(11) }.map(\.delay) == [7200])
+    }
+
+    @Test func noMomentsNoNotifications() {
+        #expect(plan([]).isEmpty)
+    }
+
+    @Test func thereIsAnIdForEveryMomentThatCanBePlanned() {
+        #expect(DayReminders.reviewIds.count == 3 * (ReviewRules.daysAhead + 1))
+    }
+}
