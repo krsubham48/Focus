@@ -58,15 +58,21 @@ struct OverrideView: View {
                     .overlay(alignment: .bottom) { Divider() }
                     .accessibilityLabel("Your answer: \(typed)")
                 Text(message ?? " ").foregroundStyle(Color.muted)
-                NumberPad(
-                    onDigit: { if typed.count < 3 { typed += String($0) } },
-                    onDelete: { if !typed.isEmpty { typed.removeLast() } },
-                    onEnter: submitAnswer)
             }
             .padding()
+            .padding(.top, 24)
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            NumberPad(
+                onDigit: { if typed.count < 3 { typed += String($0) } },
+                onDelete: { if !typed.isEmpty { typed.removeLast() } },
+                onEnter: submitAnswer
+            )
+            .padding(.horizontal)
+            .padding(.bottom, 8)
+        }
     }
 
     private var confirmView: some View {

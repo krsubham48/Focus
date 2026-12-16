@@ -18,33 +18,39 @@ struct DialerView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .accessibilityIdentifier("dialer-number")
-                    NumberPad(
-                        onDigit: { number += String($0) },
-                        onDelete: { if !number.isEmpty { number.removeLast() } })
-                    HStack(spacing: 12) {
-                        ForEach(["*", "+", "#"], id: \.self) { symbol in
-                            Button(symbol) { number += symbol }
-                                .font(.title2)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                        }
-                    }
-                    .frame(maxWidth: 320)
-                    Button {
-                        let dialled = number
-                        dismiss()
-                        Task { await model.call(dialled) }
-                    } label: {
-                        Label("Call", systemImage: "phone.fill")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.pill)
-                    .disabled(Dialer.url(for: number) == nil)
-                    .accessibilityIdentifier("dialer-call")
                 }
                 .padding()
                 .frame(maxWidth: .infinity)
+            }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 12) {
+                        NumberPad(
+                            onDigit: { number += String($0) },
+                            onDelete: { if !number.isEmpty { number.removeLast() } })
+                        HStack(spacing: 12) {
+                            ForEach(["*", "+", "#"], id: \.self) { symbol in
+                                Button(symbol) { number += symbol }
+                                    .font(.title2)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                            }
+                        }
+                        .frame(maxWidth: 320)
+                        Button {
+                            let dialled = number
+                            dismiss()
+                            Task { await model.call(dialled) }
+                        } label: {
+                            Label("Call", systemImage: "phone.fill")
+                                .font(.headline)
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.pill)
+                        .disabled(Dialer.url(for: number) == nil)
+                        .accessibilityIdentifier("dialer-call")
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 8)
             }
             .appBackground()
             .toolbar {

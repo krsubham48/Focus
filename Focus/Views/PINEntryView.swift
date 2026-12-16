@@ -26,14 +26,21 @@ struct PINEntryView: View {
                 }
                 .accessibilityElement()
                 .accessibilityLabel("\(digits.count) of \(PINRules.length) digits entered")
-                NumberPad(
-                    onDigit: add,
-                    onDelete: { if !digits.isEmpty { digits.removeLast() } })
             }
             .padding()
+            .padding(.top, 24)
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // The pad sits at the bottom of the screen, where a thumb reaches it.
+        .safeAreaInset(edge: .bottom) {
+            NumberPad(
+                onDigit: add,
+                onDelete: { if !digits.isEmpty { digits.removeLast() } }
+            )
+            .padding(.horizontal)
+            .padding(.bottom, 8)
+        }
         .appBackground()
     }
 

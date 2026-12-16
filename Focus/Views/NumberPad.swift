@@ -36,7 +36,7 @@ struct NumberPad: View {
         Button(action: action) {
             content()
                 .font(.title.weight(.medium))
-                .frame(maxWidth: .infinity, minHeight: 60)
+                .frame(maxWidth: .infinity, minHeight: 64)
                 .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)

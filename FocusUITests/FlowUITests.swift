@@ -50,7 +50,11 @@ final class FlowUITests: XCTestCase {
         app.buttons["preset-20"].tap()
         app.buttons["start"].tap()
         app.buttons["override"].tap()
+        XCTAssertTrue(app.buttons["key-5"].waitForExistence(timeout: 5))
+        snapshot("pin")
         type("1234567890", in: app)
+        XCTAssertTrue(app.staticTexts["sum-text"].waitForExistence(timeout: 5))
+        snapshot("sum")
         for _ in 0..<5 { answerSum(in: app) }
         app.buttons["confirm-yes"].tap()
         type("1234567890", in: app)
