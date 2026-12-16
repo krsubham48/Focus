@@ -77,8 +77,9 @@ final class FlowUITests: XCTestCase {
         snapshot("done")
         XCTAssertFalse(app.buttons["Start another"].exists)
         XCTAssertFalse(app.buttons["Close"].exists)
-        // Home comes back by itself.
-        XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 15))
+        // Home comes back at once when asked, with no waiting.
+        app.buttons["done-button"].tap()
+        XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 3))
         app.tabBars.buttons["Progress"].tap()
         XCTAssertTrue(app.staticTexts["stats-total"].label.contains("1 session"))
         snapshot("stats")
@@ -437,6 +438,17 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Plan your day"].waitForNonExistence(timeout: 10))
     }
 
+    func testABreakCanBeTakenAfterASessionAndEnded() {
+        let app = launch("ready", extra: ["FOCUS_SECONDS_PER_MINUTE": "3"])
+        app.buttons["preset-1"].tap()
+        app.buttons["start"].tap()
+        XCTAssertTrue(app.buttons["take-break"].waitForExistence(timeout: 20))
+        app.buttons["take-break"].tap()
+        XCTAssertTrue(app.buttons["break-end"].waitForExistence(timeout: 3))
+        app.buttons["break-end"].tap()
+        XCTAssertTrue(app.buttons["break-end"].waitForNonExistence(timeout: 3))
+    }
+
     func testNextUpStartsASessionForThatToDo() {
         let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list", "FOCUS_SECONDS_PER_MINUTE": "3"])
         XCTAssertTrue(app.staticTexts["next-title"].waitForExistence(timeout: 5))
@@ -447,6 +459,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["start"].tap()
         XCTAssertEqual(app.staticTexts["countdown-task"].label, "Send the proposal")
         XCTAssertTrue(app.staticTexts["Done. 1 minute on Send the proposal."].waitForExistence(timeout: 20))
+        app.buttons["done-button"].tap()
     }
 
     func testNotionIsConnectedInSettingsAndDisconnectingNeedsThePIN() {

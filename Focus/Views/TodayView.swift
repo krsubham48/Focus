@@ -130,6 +130,11 @@ struct TodayView: View {
     }
 
     @ViewBuilder private var banners: some View {
+        if let end = AppEnvironment.breaks.endsAt {
+            banner("On a break until \(end.formatted(date: .omitted, time: .shortened)).", action: "End break", id: "break-end") {
+                AppEnvironment.breaks.end()
+            }
+        }
         if remindersDenied {
             banner("Reminders are off.", action: "Turn on", id: "reminders-turn-on") {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) {

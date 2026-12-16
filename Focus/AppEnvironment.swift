@@ -80,6 +80,8 @@ enum AppEnvironment {
         return HabitGate(store: HabitStateStore(url: URL.applicationSupportDirectory.appending(path: "habit.json")))
     }
 
+    static let breaks = BreakTimer(notifier: makeNotifier())
+
     static let review = makeReviewGate()
 
     private static func makeReviewGate() -> ReviewGate {

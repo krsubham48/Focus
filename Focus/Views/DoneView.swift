@@ -1,7 +1,7 @@
 import FocusCore
 import SwiftUI
 
-/// Says the session is done, then goes home by itself.
+/// Says the session is done, and goes home when asked (or after a while).
 struct DoneView: View {
     let model: FocusModel
     let record: SessionRecord
@@ -22,6 +22,31 @@ struct DoneView: View {
                 Text(message)
                     .font(.title2.weight(.semibold))
                     .multilineTextAlignment(.center)
+                VStack(spacing: 12) {
+                    Button {
+                        model.acknowledgeCompletion()
+                    } label: {
+                        Text("Done")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                    }
+                    .buttonStyle(.pill)
+                    .accessibilityIdentifier("done-button")
+                    Button {
+                        AppEnvironment.breaks.start()
+                        model.acknowledgeCompletion()
+                    } label: {
+                        Text("Take a \(BreakTimer.minutes) minute break")
+                            .font(.headline)
+                            .foregroundStyle(Color.accentColor)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                    }
+                    .buttonStyle(.palePill)
+                    .accessibilityIdentifier("take-break")
+                }
+                .frame(maxWidth: 360)
+                .padding(.top, 16)
             }
             .padding(24)
             .padding(.top, 80)
@@ -31,7 +56,7 @@ struct DoneView: View {
         // Counts only while the screen can be seen.
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
-            do { try await Task.sleep(for: .seconds(4)) } catch { return }
+            do { try await Task.sleep(for: .seconds(30)) } catch { return }
             model.acknowledgeCompletion()
         }
     }
