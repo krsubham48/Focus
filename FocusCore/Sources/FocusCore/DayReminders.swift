@@ -44,6 +44,8 @@ public struct DayReminderInput: Equatable, Sendable {
     public var habitMissedYesterday = false
     /// When the random to-do reviews begin, today and the next days.
     public var reviewMoments: [Date] = []
+    /// The Sunday evening look back at the week.
+    public var weekOn = false
 
     public init(
         now: Date, times: [Int], checkOn: Bool, todayPending: Bool, connected: Bool, anyDone: Bool,
@@ -73,6 +75,7 @@ public enum DayReminders {
     private static let gratitudeTimes = [9 * 60 + 30, 11 * 60 + 30]
     public static let stretchIds = ["focus.day.stretch.morning", "focus.day.stretch.evening"]
     public static let habitId = "focus.day.habit"
+    public static let weekId = "focus.day.week"
     public static let reviewIds = (0..<(3 * (ReviewRules.daysAhead + 1))).map { "focus.review.\($0)" }
     private static let stretchTimes = [9 * 60 + 15, 19 * 60]
     private static let habitTime = 20 * 60
@@ -133,6 +136,11 @@ public enum DayReminders {
             let today = input.habitPending ? time(habitTime) : nil
             let date = today.flatMap { $0 > input.now ? $0 : nil } ?? time(habitTime, daysAhead: 1)
             add(habitId, at: date, input.habitMissedYesterday ? "Never miss twice" : "Did you keep it today?", habit)
+        }
+        if input.weekOn {
+            add(
+                weekId, at: WeekReviewRules.nextReminder(after: input.now, calendar: calendar), "Look back at your week",
+                "A fresh start: see how the week went and set one intention.")
         }
         // A running session does not hide these: the block begins whatever is open.
         for (index, moment) in input.reviewMoments.filter({ $0 > input.now }).sorted().prefix(reviewIds.count).enumerated() {

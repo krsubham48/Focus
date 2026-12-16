@@ -9,6 +9,7 @@ public final class DayPlanner {
     private let gratitude: GratitudeGate?
     private let stretch: StretchGate?
     private let habit: HabitGate?
+    private let week: WeekReviewGate?
     private let review: ReviewGate?
     private let notifier: any Notifying
     /// Read each time, so that a change of time zone is followed.
@@ -19,7 +20,7 @@ public final class DayPlanner {
 
     public init(
         model: FocusModel, board: ToDoBoard, check: TodoGate, gratitude: GratitudeGate? = nil, stretch: StretchGate? = nil,
-        habit: HabitGate? = nil, review: ReviewGate? = nil, notifier: any Notifying,
+        habit: HabitGate? = nil, review: ReviewGate? = nil, week: WeekReviewGate? = nil, notifier: any Notifying,
         calendar: @autoclosure @escaping @Sendable () -> Calendar = .current, clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.model = model
@@ -28,6 +29,7 @@ public final class DayPlanner {
         self.gratitude = gratitude
         self.stretch = stretch
         self.habit = habit
+        self.week = week
         self.review = review
         self.notifier = notifier
         currentCalendar = calendar
@@ -37,7 +39,7 @@ public final class DayPlanner {
     public func reschedule() {
         // Without the saved sessions, a reminder could land in the middle of one.
         guard model.isLoaded else { return }
-        notifier.cancel(ids: DayReminders.ids + DayReminders.gratitudeIds + DayReminders.stretchIds + [DayReminders.habitId]
+        notifier.cancel(ids: DayReminders.ids + DayReminders.gratitudeIds + DayReminders.stretchIds + [DayReminders.habitId, DayReminders.weekId]
                 + DayReminders.reviewIds)
         guard board.reminders.on else { return }
         notifier.schedule(DayReminders.plan(input, calendar: calendar))
@@ -49,6 +51,7 @@ public final class DayPlanner {
         gratitude?.refresh()
         stretch?.refresh()
         habit?.refresh()
+        week?.refresh()
         review?.refresh()
         await board.refresh(force: true)
         reschedule()
@@ -80,6 +83,7 @@ public final class DayPlanner {
             input.habitMissedYesterday = habit.todayAnswer == nil ? habit.missedYesterday : habit.todayAnswer == false
         }
         input.reviewMoments = review?.upcomingMoments ?? []
+        input.weekOn = week?.isEnabled ?? false
         return input
     }
 }

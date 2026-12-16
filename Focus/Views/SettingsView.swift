@@ -95,10 +95,20 @@ struct SettingsView: View {
                             })
                     )
                     .accessibilityIdentifier("stretch-toggle")
+                    Toggle(
+                        "Weekly look back",
+                        isOn: Binding(
+                            get: { AppEnvironment.week.isEnabled },
+                            set: {
+                                AppEnvironment.week.setEnabled($0)
+                                AppEnvironment.planner.reschedule()
+                            })
+                    )
+                    .accessibilityIdentifier("week-toggle")
                 } header: {
                     Text("Practices")
                 } footer: {
-                    Text("One small, slightly uncomfortable thing each day. A nudge only: it never blocks apps.")
+                    Text("A small, slightly uncomfortable stretch each day, and a look back at your week on Sunday evening. Nudges only: they never block apps.")
                         .foregroundStyle(Color.muted)
                 }
                 .listRowBackground(Color.card)

@@ -16,6 +16,7 @@ struct StatsView: View {
         List {
             streakSection
             gratitudeSection
+            weekSection
             stretchSection
             Section {
                 VStack(alignment: .leading, spacing: 12) {
@@ -117,6 +118,32 @@ struct StatsView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(id)
+    }
+
+    @ViewBuilder private var weekSection: some View {
+        let gate = AppEnvironment.week
+        if !gate.history.isEmpty {
+            Section {
+                NavigationLink {
+                    WeekReviewHistoryView(gate: gate)
+                } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: "sunrise.fill")
+                            .font(.title2)
+                            .foregroundStyle(Color.ink(.week))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Weekly intentions").font(.headline)
+                            Text("\(gate.history.count) \(gate.history.count == 1 ? "week" : "weeks") looked back on")
+                                .font(.footnote)
+                                .foregroundStyle(Color.muted)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("week-history")
+            }
+            .listRowBackground(Color.card)
+        }
     }
 
     @ViewBuilder private var gratitudeSection: some View {

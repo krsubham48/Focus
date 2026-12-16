@@ -80,6 +80,25 @@ enum AppEnvironment {
         return HabitGate(store: HabitStateStore(url: URL.applicationSupportDirectory.appending(path: "habit.json")))
     }
 
+    static let week = makeWeekGate()
+
+    private static func makeWeekGate() -> WeekReviewGate {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if environment["FOCUS_UITEST"] == "1" {
+            let store = WeekReviewStore(url: URL.temporaryDirectory.appending(path: "week-uitest.json"))
+            try? FileManager.default.removeItem(at: store.url)
+            // "due" pretends it is the most recent Sunday evening.
+            let sunday = Calendar.current.nextDate(
+                after: Date(), matching: DateComponents(hour: 19, weekday: 1), matchingPolicy: .nextTime,
+                direction: .backward)
+            if environment["FOCUS_UITEST_WEEK"] == "due", let sunday { return WeekReviewGate(store: store, clock: { sunday }) }
+            return WeekReviewGate(store: store)
+        }
+        #endif
+        return WeekReviewGate(store: WeekReviewStore(url: URL.applicationSupportDirectory.appending(path: "week.json")))
+    }
+
     static let breaks = BreakTimer(notifier: makeNotifier())
 
     static let review = makeReviewGate()
@@ -139,7 +158,7 @@ enum AppEnvironment {
 
     static let planner = DayPlanner(
         model: model, board: board, check: todo, gratitude: gratitude, stretch: stretch, habit: habit,
-        review: review, notifier: makeNotifier())
+        review: review, week: week, notifier: makeNotifier())
 
     private static func makeNotifier() -> any Notifying {
         #if DEBUG

@@ -322,6 +322,46 @@ final class FlowUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["day-habit"].label, "Stairs instead of the lift")
     }
 
+    func testAHabitCueIsShownAndKeepingItIsCelebrated() {
+        let app = launch("ready")
+        openPractice("habit", in: app)
+        app.buttons["habit-start"].tap()
+        let cue = app.textFields["habit-cue"]
+        XCTAssertTrue(cue.waitForExistence(timeout: 5))
+        cue.tap()
+        cue.typeText("get to the office")
+        let pick = app.buttons["Water before coffee"]
+        XCTAssertTrue(pick.exists)
+        pick.tap()
+        XCTAssertEqual(app.staticTexts["habit-cue-text"].label, "When I get to the office")
+        app.buttons["habit-kept"].tap()
+        XCTAssertTrue(app.staticTexts["habit-encouragement"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["habit-encouragement"].label, "Nice. That counts.")
+    }
+
+    func testTheWeekIsLookedBackOnWithOneIntentionAndItIsKept() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_WEEK": "due"])
+        XCTAssertTrue(app.buttons["week-save"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["week-numbers"].exists)
+        snapshot("week-review")
+        let field = app.textFields["week-intention"]
+        field.tap()
+        field.typeText("Walk after lunch")
+        app.buttons["week-save"].tap()
+        XCTAssertTrue(app.buttons["week-save"].waitForNonExistence(timeout: 5))
+        openJourney("Progress", in: app)
+        let history = app.buttons["week-history"]
+        XCTAssertTrue(history.waitForExistence(timeout: 5))
+        history.tap()
+        XCTAssertTrue(app.staticTexts["Walk after lunch"].waitForExistence(timeout: 5))
+    }
+
+    func testNoWeekReviewIsOfferedOutsideSundayEveningAndMondayMorning() {
+        let app = launch("ready")
+        XCTAssertTrue(app.buttons["practice-habit"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["week-save"].exists)
+    }
+
     func testAHabitCanBePickedFromTheList() {
         let app = launch("ready")
         openPractice("habit", in: app)

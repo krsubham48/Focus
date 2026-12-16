@@ -20,6 +20,7 @@ struct RootView: View {
                     AppEnvironment.gratitude.tick()
                     AppEnvironment.stretch.tick()
                     AppEnvironment.habit.tick()
+                    AppEnvironment.week.refresh()
                     AppEnvironment.review.tick()
                     AppEnvironment.breaks.tick()
                     AppEnvironment.board.tick()

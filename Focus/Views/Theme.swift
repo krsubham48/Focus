@@ -11,7 +11,7 @@ enum Theme {
 
 /// The parts of Focus that have a colour of their own.
 enum Feature {
-    case focus, todos, gratitude, stretch, habit, review
+    case focus, todos, gratitude, stretch, habit, review, week
 
     /// Light ink, dark ink, and the fill behind white text. All reach 4.5:1 on their cards.
     fileprivate var colors: (ink: (Int, Int), fill: Int) {
@@ -22,6 +22,7 @@ enum Feature {
         case .stretch: ((0x9A3412, 0xFDBA74), 0xC2410C)
         case .habit: ((0x0F766E, 0x5EEAD4), 0x0F766E)
         case .review: ((0x1D4ED8, 0x93C5FD), 0x1D4ED8)
+        case .week: ((0x6D28D9, 0xC4B5FD), 0x6D28D9)
         }
     }
 }

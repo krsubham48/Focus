@@ -74,6 +74,7 @@ struct TodayView: View {
                         then
                         sortRow
                     }
+                    if AppEnvironment.week.isDue { WeekReviewCard(gate: AppEnvironment.week, model: model) }
                     PracticesCard()
                 }
                 .padding()
