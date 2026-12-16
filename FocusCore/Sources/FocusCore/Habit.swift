@@ -10,6 +10,8 @@ public struct HabitSwap: Codable, Equatable, Identifiable, Sendable {
     public var kept: [String]
     public var missed: [String]
     public var endedOn: String?
+    /// "When I ...": the moment the habit is tied to. Optional.
+    public var cue: String?
 }
 
 /// What a calendar day shows of the habit.
@@ -136,6 +138,25 @@ public final class HabitGate {
         return count
     }
 
+    /// Yesterday was part of this habit and was not kept: missed, or never answered.
+    public var missedYesterday: Bool {
+        guard let active, dayNumber >= 2 else { return false }
+        return !active.kept.contains(DayMath.shift(today, by: -1, calendar: calendar))
+    }
+
+    /// A kind word for today, never a scolding.
+    public var encouragement: String? {
+        guard let active else { return nil }
+        switch todayAnswer {
+        case true?: return "Nice. That counts."
+        case false?: return "One miss is fine. Back on tomorrow."
+        case nil:
+            guard missedYesterday else { return nil }
+            let twice = dayNumber >= 3 && !active.kept.contains(DayMath.shift(today, by: -2, calendar: calendar))
+            return twice ? "Start again today. Make it smaller if you need to." : "Never miss twice."
+        }
+    }
+
     /// Every answered day with the habit it was for, for the calendar.
     public var history: [String: HabitDay] {
         var days: [String: HabitDay] = [:]
@@ -158,16 +179,19 @@ public final class HabitGate {
 
     /// Any habit being tried is filed as history first. False when the text cannot be used or saved.
     @discardableResult
-    public func start(_ text: String) -> Bool {
+    public func start(_ text: String, cue: String? = nil) -> Bool {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, text.count <= Self.longest else { return false }
+        let cue = cue?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, text.count <= Self.longest, (cue?.count ?? 0) <= Self.longest else { return false }
         let day = TodoRules.day(clock(), calendar: calendar)
         return change { state in
             if var old = state.active {
                 old.endedOn = day
                 state.past.append(old)
             }
-            state.active = HabitSwap(id: UUID(), text: text, startedOn: day, kept: [], missed: [], endedOn: nil)
+            state.active = HabitSwap(
+                id: UUID(), text: text, startedOn: day, kept: [], missed: [], endedOn: nil,
+                cue: cue?.isEmpty == false ? cue : nil)
         }
     }
 

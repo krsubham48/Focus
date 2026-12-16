@@ -280,3 +280,26 @@ struct ReviewRemindersTests {
         #expect(DayReminders.reviewIds.count == 3 * (ReviewRules.daysAhead + 1))
     }
 }
+
+struct HabitMissReminderTests {
+    private func reminder(missed: Bool) -> Reminder? {
+        DayReminders.plan(
+            input {
+                $0.connected = false
+                $0.checkOn = false
+                $0.habitText = "Stairs instead of the lift"
+                $0.habitPending = true
+                $0.habitMissedYesterday = missed
+            }, calendar: calendar
+        ).first { $0.id == DayReminders.habitId }
+    }
+
+    @Test func afterAMissTheReminderSaysNeverMissTwice() {
+        #expect(reminder(missed: true)?.title == "Never miss twice")
+        #expect(reminder(missed: true)?.body == "Stairs instead of the lift")
+    }
+
+    @Test func otherwiseItAsksWhetherItWasKept() {
+        #expect(reminder(missed: false)?.title == "Did you keep it today?")
+    }
+}

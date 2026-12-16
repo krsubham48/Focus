@@ -34,30 +34,6 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 Section {
-                    Toggle("Lavenderise", isOn: $lavender)
-                        .accessibilityIdentifier("lavender-toggle")
-                } header: {
-                    Text("Appearance")
-                } footer: {
-                    Text("Off, each part of Focus has its own colour. On, everything is lavender.")
-                        .foregroundStyle(Color.muted)
-                }
-                .listRowBackground(Color.card)
-                Section("PIN") {
-                    Button("Change PIN") { pinChange = PINChange(requireCurrent: true) }
-                        .accessibilityIdentifier("change-pin")
-                    if hasPasscode {
-                        Button("Forgot PIN") { confirmOwner() }
-                    }
-                }
-                .listRowBackground(Color.card)
-                Section("Blocking") {
-                    Text(AppEnvironment.blockingSetup.isReady ? "Blocking: On" : "Blocking: Off")
-                    Button("Allowed apps") { choosingApps = true }
-                        .accessibilityIdentifier("allowed-apps")
-                }
-                .listRowBackground(Color.card)
-                Section {
                     Toggle(
                         "To-do check at 9am",
                         isOn: Binding(
@@ -72,11 +48,64 @@ struct SettingsView: View {
                             })
                     )
                     .accessibilityIdentifier("todo-toggle")
+                    Toggle(
+                        "Gratitude check at 12pm",
+                        isOn: Binding(
+                            get: { AppEnvironment.gratitude.isEnabled },
+                            set: { on in
+                                // Turning it off is a way out, so it takes the PIN.
+                                if on {
+                                    AppEnvironment.gratitude.setEnabled(true)
+                                } else {
+                                    askingGratitudePIN = true
+                                }
+                            })
+                    )
+                    .accessibilityIdentifier("gratitude-toggle")
+                    Toggle(
+                        "Random to-do reviews",
+                        isOn: Binding(
+                            get: { AppEnvironment.review.isEnabled },
+                            set: { on in
+                                // Turning it off is a way out, so it takes the PIN.
+                                if on {
+                                    AppEnvironment.review.setEnabled(true)
+                                    AppEnvironment.planner.reschedule()
+                                } else {
+                                    askingReviewPIN = true
+                                }
+                            })
+                    )
+                    .accessibilityIdentifier("review-toggle")
                 } header: {
-                    Text("Morning")
+                    Text("Daily checks")
                 } footer: {
-                    Text("Only essential apps work from 9am until you confirm your to-dos. Needs blocking on.")
+                    Text("Each one blocks everything but your essential apps until it is done: to-dos from 9am, gratitude from 12pm, and three random reviews of today's Notion page. Needs blocking on. Turning one off takes your PIN.")
                         .foregroundStyle(Color.muted)
+                }
+                .listRowBackground(Color.card)
+                Section {
+                    Toggle(
+                        "Daily stretch",
+                        isOn: Binding(
+                            get: { AppEnvironment.stretch.isEnabled },
+                            set: {
+                                AppEnvironment.stretch.setEnabled($0)
+                                AppEnvironment.planner.reschedule()
+                            })
+                    )
+                    .accessibilityIdentifier("stretch-toggle")
+                } header: {
+                    Text("Practices")
+                } footer: {
+                    Text("One small, slightly uncomfortable thing each day. A nudge only: it never blocks apps.")
+                        .foregroundStyle(Color.muted)
+                }
+                .listRowBackground(Color.card)
+                Section("Blocking") {
+                    Text(AppEnvironment.blockingSetup.isReady ? "Blocking: On" : "Blocking: Off")
+                    Button("Allowed apps") { choosingApps = true }
+                        .accessibilityIdentifier("allowed-apps")
                 }
                 .listRowBackground(Color.card)
                 Section {
@@ -116,66 +145,21 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Color.card)
                 Section {
-                    Toggle(
-                        "Gratitude check at 12pm",
-                        isOn: Binding(
-                            get: { AppEnvironment.gratitude.isEnabled },
-                            set: { on in
-                                // Turning it off is a way out, so it takes the PIN.
-                                if on {
-                                    AppEnvironment.gratitude.setEnabled(true)
-                                } else {
-                                    askingGratitudePIN = true
-                                }
-                            })
-                    )
-                    .accessibilityIdentifier("gratitude-toggle")
+                    Toggle("Lavenderise", isOn: $lavender)
+                        .accessibilityIdentifier("lavender-toggle")
                 } header: {
-                    Text("Gratitude")
+                    Text("Appearance")
                 } footer: {
-                    Text("Write one thing you're grateful for each day. From 12pm, only essential apps work until you do. Needs blocking on.")
+                    Text("Off, each part of Focus has its own colour. On, everything is lavender.")
                         .foregroundStyle(Color.muted)
                 }
                 .listRowBackground(Color.card)
-                Section {
-                    Toggle(
-                        "Random to-do reviews",
-                        isOn: Binding(
-                            get: { AppEnvironment.review.isEnabled },
-                            set: { on in
-                                // Turning it off is a way out, so it takes the PIN.
-                                if on {
-                                    AppEnvironment.review.setEnabled(true)
-                                    AppEnvironment.planner.reschedule()
-                                } else {
-                                    askingReviewPIN = true
-                                }
-                            })
-                    )
-                    .accessibilityIdentifier("review-toggle")
-                } header: {
-                    Text("Reviews")
-                } footer: {
-                    Text("Three times a day, at random between 9am and 11pm, you must open today's Notion page and confirm. Until then only essential apps work. Needs blocking on.")
-                        .foregroundStyle(Color.muted)
-                }
-                .listRowBackground(Color.card)
-                Section {
-                    Toggle(
-                        "Daily stretch",
-                        isOn: Binding(
-                            get: { AppEnvironment.stretch.isEnabled },
-                            set: {
-                                AppEnvironment.stretch.setEnabled($0)
-                                AppEnvironment.planner.reschedule()
-                            })
-                    )
-                    .accessibilityIdentifier("stretch-toggle")
-                } header: {
-                    Text("Stretch")
-                } footer: {
-                    Text("One small, slightly uncomfortable thing each day. A nudge only: it never blocks apps.")
-                        .foregroundStyle(Color.muted)
+                Section("PIN") {
+                    Button("Change PIN") { pinChange = PINChange(requireCurrent: true) }
+                        .accessibilityIdentifier("change-pin")
+                    if hasPasscode {
+                        Button("Forgot PIN") { confirmOwner() }
+                    }
                 }
                 .listRowBackground(Color.card)
                 Section {

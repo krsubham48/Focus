@@ -75,6 +75,10 @@ public final class DayPlanner {
         input.stretchText = stretch?.stretch?.text
         input.habitText = habit?.active?.text
         input.habitPending = habit?.todayAnswer == nil
+        // Planned for tonight while today is open; for tomorrow night once today is answered.
+        if let habit {
+            input.habitMissedYesterday = habit.todayAnswer == nil ? habit.missedYesterday : habit.todayAnswer == false
+        }
         input.reviewMoments = review?.upcomingMoments ?? []
         return input
     }

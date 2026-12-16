@@ -40,6 +40,8 @@ public struct DayReminderInput: Equatable, Sendable {
     /// The habit being changed, and whether today is still to be answered.
     public var habitText: String?
     public var habitPending = false
+    /// Yesterday's habit day was missed or forgotten.
+    public var habitMissedYesterday = false
     /// When the random to-do reviews begin, today and the next days.
     public var reviewMoments: [Date] = []
 
@@ -130,7 +132,7 @@ public enum DayReminders {
         if let habit = input.habitText {
             let today = input.habitPending ? time(habitTime) : nil
             let date = today.flatMap { $0 > input.now ? $0 : nil } ?? time(habitTime, daysAhead: 1)
-            add(habitId, at: date, "Did you keep it today?", habit)
+            add(habitId, at: date, input.habitMissedYesterday ? "Never miss twice" : "Did you keep it today?", habit)
         }
         // A running session does not hide these: the block begins whatever is open.
         for (index, moment) in input.reviewMoments.filter({ $0 > input.now }).sorted().prefix(reviewIds.count).enumerated() {

@@ -154,3 +154,106 @@ private final class HabitClock: @unchecked Sendable {
         #expect(all.allSatisfy { $0.count <= 80 })
     }
 }
+
+@MainActor struct HabitCueAndEncouragementTests {
+    private let clock = HabitClock()
+    private let store = HabitStateStore(url: URL.temporaryDirectory.appending(path: "habit-\(UUID().uuidString)/habit.json"))
+
+    private func gate() -> HabitGate {
+        HabitGate(store: store, calendar: calendar, clock: { [clock] in clock.now })
+    }
+
+    private func go(_ gate: HabitGate, to day: Int) {
+        clock.now = at(9, day: day)
+        gate.refresh()
+    }
+
+    @Test func aCueIsKeptWithTheHabitAndTrimmed() {
+        let gate = gate()
+        gate.refresh()
+        #expect(gate.start("Stairs instead of the lift", cue: "  I get to the office  "))
+        #expect(gate.active?.cue == "I get to the office")
+    }
+
+    @Test func aBlankCueIsNoCueAndAnOverlongOneIsRefused() {
+        let gate = gate()
+        gate.refresh()
+        #expect(gate.start("Stairs", cue: "   "))
+        #expect(gate.active?.cue == nil)
+        #expect(!gate.start("Water", cue: String(repeating: "x", count: 81)))
+        #expect(gate.active?.text == "Stairs")
+    }
+
+    @Test func aHabitFromBeforeCuesStillLoads() throws {
+        try FileManager.default.createDirectory(at: store.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let old = #"{"active":{"id":"6F1D1E2A-6B3C-4B5E-9A53-0A2F1F6B7C11","text":"Stairs","startedOn":"2026-12-16","kept":[],"missed":[]},"past":[]}"#
+        try Data(old.utf8).write(to: store.url)
+        let gate = gate()
+        gate.refresh()
+        #expect(gate.active?.text == "Stairs" && gate.active?.cue == nil)
+    }
+
+    @Test func thereIsNothingToSayWithoutAHabitOrBeforeTheFirstAnswer() {
+        let gate = gate()
+        gate.refresh()
+        #expect(gate.encouragement == nil)
+        gate.start("Stairs")
+        #expect(gate.encouragement == nil)
+    }
+
+    @Test func keptTodayIsCelebrated() {
+        let gate = gate()
+        gate.refresh()
+        gate.start("Stairs")
+        gate.answer(kept: true)
+        #expect(gate.encouragement == "Nice. That counts.")
+    }
+
+    @Test func oneMissIsFine() {
+        let gate = gate()
+        gate.refresh()
+        gate.start("Stairs")
+        gate.answer(kept: false)
+        #expect(gate.encouragement == "One miss is fine. Back on tomorrow.")
+    }
+
+    @Test func theDayAfterAMissSaysNeverMissTwice() {
+        let gate = gate()
+        gate.refresh()
+        gate.start("Stairs")
+        gate.answer(kept: false)
+        go(gate, to: 17)
+        #expect(gate.encouragement == "Never miss twice.")
+    }
+
+    @Test func aForgottenDayCountsAsNotKept() {
+        let gate = gate()
+        gate.refresh()
+        gate.start("Stairs")
+        gate.answer(kept: true)
+        go(gate, to: 18)
+        #expect(gate.encouragement == "Never miss twice.")
+    }
+
+    @Test func twoDaysWithoutOneSaysStartAgainSmaller() {
+        let gate = gate()
+        gate.refresh()
+        gate.start("Stairs")
+        gate.answer(kept: true)
+        go(gate, to: 19)
+        #expect(gate.encouragement == "Start again today. Make it smaller if you need to.")
+    }
+
+    @Test func missedYesterdayIsKnownForTheReminder() {
+        let gate = gate()
+        gate.refresh()
+        gate.start("Stairs")
+        gate.answer(kept: false)
+        go(gate, to: 17)
+        #expect(gate.missedYesterday)
+        gate.answer(kept: true)
+        #expect(gate.missedYesterday)
+        go(gate, to: 18)
+        #expect(!gate.missedYesterday)
+    }
+}

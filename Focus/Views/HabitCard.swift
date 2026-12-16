@@ -24,6 +24,8 @@ struct HabitCard: View {
         }
         .cardStyle(.habit)
         .sheet(isPresented: $choosing) { HabitPickerSheet(gate: gate) { choosing = false } }
+        // A small celebration, straight after it is done.
+        .sensoryFeedback(trigger: gate.todayAnswer) { _, answer in answer == true ? .success : nil }
     }
 
     @ViewBuilder private func active(_ habit: HabitSwap) -> some View {
@@ -36,10 +38,19 @@ struct HabitCard: View {
                 .accessibilityIdentifier("habit-day")
         }
         Text(habit.text).font(.title3.weight(.semibold)).accessibilityIdentifier("habit-text")
+        if let cue = habit.cue {
+            Text("When I \(cue)").foregroundStyle(Color.muted).accessibilityIdentifier("habit-cue-text")
+        }
         if let answer = gate.todayAnswer {
             Text(answer ? "Kept today. \(gate.streak) in a row." : "Missed today. Tomorrow is a new day.")
                 .foregroundStyle(Color.muted)
                 .accessibilityIdentifier("habit-answer")
+        }
+        if let kind = gate.encouragement {
+            Text(kind)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.ink(.habit))
+                .accessibilityIdentifier("habit-encouragement")
         }
         HStack {
             Button {
@@ -72,15 +83,29 @@ private struct HabitPickerSheet: View {
     let gate: HabitGate
     let done: () -> Void
     @State private var custom = ""
+    @State private var cue = ""
 
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    HStack {
+                        Text("When I").foregroundStyle(Color.muted)
+                        TextField("get to the office", text: $cue)
+                            .accessibilityIdentifier("habit-cue")
+                    }
+                } header: {
+                    Text("When will you do it? (optional)")
+                } footer: {
+                    Text("Tying a habit to something you already do makes it easier to start.")
+                        .foregroundStyle(Color.muted)
+                }
+                .listRowBackground(Color.card)
                 Section("Write your own") {
                     TextField("A small habit to change", text: $custom)
                         .accessibilityIdentifier("habit-custom")
                     Button("Start") {
-                        if gate.start(custom) { done() }
+                        if gate.start(custom, cue: cue) { done() }
                     }
                     .disabled(custom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || custom.count > 80)
                     .accessibilityIdentifier("habit-custom-start")
@@ -89,7 +114,7 @@ private struct HabitPickerSheet: View {
                 Section("Or pick one for a week") {
                     ForEach(HabitSuggestions.all, id: \.self) { text in
                         Button(text) {
-                            if gate.start(text) { done() }
+                            if gate.start(text, cue: cue) { done() }
                         }
                         .frame(minHeight: 44, alignment: .leading)
                     }

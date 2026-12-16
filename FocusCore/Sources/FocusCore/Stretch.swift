@@ -129,7 +129,7 @@ public enum StretchPicker {
     }
 
     /// FNV-1a: the same on every run and every phone, unlike Swift's own hashing.
-    private static func hash(_ text: String) -> UInt64 {
+    static func hash(_ text: String) -> UInt64 {
         var value: UInt64 = 0xcbf2_9ce4_8422_2325
         for byte in text.utf8 {
             value ^= UInt64(byte)

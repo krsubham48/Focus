@@ -1,6 +1,12 @@
 import Foundation
 import Observation
 
+/// An earlier line, shown after today's is written.
+public struct GratitudeLookBack: Equatable, Sendable {
+    public let day: String
+    public let text: String
+}
+
 /// The gratitude check as the screens see it.
 @MainActor
 @Observable
@@ -40,6 +46,16 @@ public final class GratitudeGate {
     }
 
     public var todayText: String? { entries[today]?.text }
+
+    /// One line from at least a week ago. The same all day, and often another tomorrow.
+    public var lookBack: GratitudeLookBack? {
+        guard !today.isEmpty else { return nil }
+        let cutoff = DayMath.shift(today, by: -7, calendar: calendar)
+        let old = entries.filter { $0.key <= cutoff }.sorted { $0.key < $1.key }
+        guard !old.isEmpty else { return nil }
+        let pick = old[Int(StretchPicker.hash(today) % UInt64(old.count))]
+        return GratitudeLookBack(day: pick.key, text: pick.value.text)
+    }
 
     /// Newest first.
     public var history: [(day: String, entry: GratitudeEntry)] {

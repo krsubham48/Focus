@@ -76,6 +76,13 @@ struct GratitudeCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Grateful today").font(.footnote.weight(.semibold)).foregroundStyle(Color.muted)
                 Text(written).accessibilityIdentifier("gratitude-written")
+                if let look = gate.lookBack {
+                    Text("A while ago, \(DayLabel.long(look.day)): \(look.text)")
+                        .font(.footnote)
+                        .foregroundStyle(Color.muted)
+                        .padding(.top, 6)
+                        .accessibilityIdentifier("gratitude-lookback")
+                }
             }
             Spacer()
             Button("Edit") {

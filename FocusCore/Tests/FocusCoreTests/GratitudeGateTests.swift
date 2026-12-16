@@ -158,3 +158,48 @@ private final class Clock: @unchecked Sendable {
         #expect(gate.history.map(\.day) == ["2026-12-15", "2026-12-13"])
     }
 }
+
+@MainActor struct GratitudeLookBackTests {
+    private let platform = FakeDayGate()
+    private let store = GratitudeStateStore(
+        url: URL.temporaryDirectory.appending(path: "gratitude-\(UUID().uuidString)/gratitude.json"))
+    private let clock = Clock(at(10, day: 20))
+
+    private func gate(entries: [String: String]) throws -> GratitudeGate {
+        var state = GratitudeState(enabled: true)
+        for (day, text) in entries { state.write(text, day: day, at: at(9)) }
+        try store.save(state)
+        let gate = GratitudeGate(
+            store: store, platform: platform, calendar: calendar, clock: { [clock] in clock.now },
+            spelling: { _, _ in true }, language: "en")
+        gate.refresh()
+        return gate
+    }
+
+    @Test func nothingIsShownWithoutAnOldEnoughEntry() throws {
+        let gate = try gate(entries: ["2026-12-19": "Fresh bread", "2026-12-14": "A quiet evening"])
+        #expect(gate.lookBack == nil)
+    }
+
+    @Test func anEntryAWeekOrOlderIsShown() throws {
+        let gate = try gate(entries: ["2026-12-13": "A quiet evening at home", "2026-12-19": "Fresh bread"])
+        #expect(gate.lookBack?.day == "2026-12-13")
+        #expect(gate.lookBack?.text == "A quiet evening at home")
+    }
+
+    @Test func itIsTheSameAllDayAndMayDifferFromDayToDay() throws {
+        var entries: [String: String] = [:]
+        for day in 1...12 { entries[String(format: "2026-12-%02d", day)] = "Entry \(day)" }
+        let gate = try gate(entries: entries)
+        let first = gate.lookBack
+        gate.refresh()
+        #expect(gate.lookBack == first)
+        var seen = Set<String>()
+        for day in 20...28 {
+            clock.now = at(10, day: day)
+            gate.refresh()
+            if let found = gate.lookBack { seen.insert(found.day) }
+        }
+        #expect(seen.count > 2)
+    }
+}
