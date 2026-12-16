@@ -51,7 +51,7 @@ struct CalendarView: View {
             VStack(spacing: 16) {
                 header
                 grid(marks: marks, today: today)
-                legend
+                summary(marks: marks, today: today)
             }
             .padding()
         }
@@ -61,35 +61,49 @@ struct CalendarView: View {
 
     private var header: some View {
         HStack {
-            Button("Previous month", systemImage: "chevron.left") { move(by: -1) }
-                .frame(minWidth: 44, minHeight: 44)
-                .accessibilityIdentifier("calendar-previous")
+            stepper("Previous month", "chevron.left", id: "calendar-previous", disabled: false) { move(by: -1) }
             Spacer()
             Button(month.formatted(.dateTime.month(.wide).year())) { month = Self.firstOfMonth(.now) }
-                .font(.title3.weight(.semibold))
+                .font(.title2.weight(.bold))
                 .foregroundStyle(.primary)
                 .accessibilityIdentifier("calendar-title")
             Spacer()
-            Button("Next month", systemImage: "chevron.right") { move(by: 1) }
-                .frame(minWidth: 44, minHeight: 44)
-                .disabled(calendar.isDate(month, equalTo: .now, toGranularity: .month))
-                .accessibilityIdentifier("calendar-next")
+            stepper(
+                "Next month", "chevron.right", id: "calendar-next",
+                disabled: calendar.isDate(month, equalTo: .now, toGranularity: .month)
+            ) { move(by: 1) }
         }
-        .labelStyle(.iconOnly)
+    }
+
+    private func stepper(_ title: String, _ symbol: String, id: String, disabled: Bool, action: @escaping () -> Void)
+        -> some View
+    {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .background(Color.card, in: Circle())
+                .opacity(disabled ? 0.35 : 1)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.appTint)
+        .disabled(disabled)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier(id)
     }
 
     private func grid(marks: [String: DayMarks], today: String) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 6) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7), spacing: 4) {
             ForEach(Array(weekdays.enumerated()), id: \.offset) { _, symbol in
                 Text(symbol).font(.caption.weight(.semibold)).foregroundStyle(Color.muted)
             }
-            ForEach(0..<leading, id: \.self) { _ in Color.clear.frame(height: 56) }
+            ForEach(0..<leading, id: \.self) { _ in Color.clear.frame(height: 54) }
             ForEach(days, id: \.self) { date in
                 cell(date, marks: marks[key(date)], today: today)
             }
         }
-        .padding(8)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 16))
+        .padding(12)
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private func cell(_ date: Date, marks: DayMarks?, today: String) -> some View {
@@ -99,23 +113,16 @@ struct CalendarView: View {
         return Button {
             opened = OpenedDay(id: day)
         } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: 4) {
                 Text(date.formatted(.dateTime.day()))
                     .font(.body.weight(isToday ? .bold : .regular))
                     .foregroundStyle(isToday ? .white : future ? Color.muted : .primary)
                     .frame(width: 30, height: 30)
                     .background(isToday ? Color.fill : .clear, in: Circle())
-                HStack(spacing: 3) {
-                    if marks?.grateful == true { mark("heart.fill", .gratitude) }
-                    if let todos = marks?.todos { mark(todos.done == todos.total ? "checkmark.circle.fill" : "checklist", .todos) }
-                    if (marks?.sessions ?? 0) > 0 { mark("timer", .focus) }
-                    if let done = marks?.stretchDone { mark(done ? "figure.walk" : "figure.walk.motion.trianglebadge.exclamationmark", .stretch) }
-                    if let review = reviewMark(day) { mark(review, .review) }
-                    if let kept = marks?.habitKept { mark(kept ? "arrow.triangle.2.circlepath" : "xmark", .habit) }
-                }
-                .frame(height: 12)
+                dots(dotList(day, marks: marks))
             }
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(isToday ? Color.ink(.focus).opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 12))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -131,21 +138,77 @@ struct CalendarView: View {
         return recap.missed > 0 ? "eye.slash" : nil
     }
 
-    private func mark(_ symbol: String, _ feature: Feature) -> some View {
-        Image(systemName: symbol).font(.system(size: 9)).foregroundStyle(Color.ink(feature))
+    /// What the day holds, one dot each: filled when done, an outline when it was missed or left open.
+    private func dotList(_ day: String, marks: DayMarks?) -> [(Feature, Bool)] {
+        var dots: [(Feature, Bool)] = []
+        if let marks {
+            if marks.grateful { dots.append((.gratitude, true)) }
+            if let todos = marks.todos { dots.append((.todos, todos.done == todos.total)) }
+            if marks.sessions > 0 { dots.append((.focus, true)) }
+            if let done = marks.stretchDone { dots.append((.stretch, done)) }
+            if let kept = marks.habitKept { dots.append((.habit, kept)) }
+        }
+        let review = AppEnvironment.review.recap(day: day)
+        if review.done + review.passed > 0 { dots.append((.review, true)) } else if review.missed > 0 { dots.append((.review, false)) }
+        return dots
     }
 
-    private var legend: some View {
-        HStack(spacing: 10) {
-            Label("Gratitude", systemImage: "heart.fill").foregroundStyle(Color.ink(.gratitude))
-            Label("To-dos", systemImage: "checklist").foregroundStyle(Color.ink(.todos))
-            Label("Focus", systemImage: "timer").foregroundStyle(Color.ink(.focus))
-            Label("Stretch", systemImage: "figure.walk").foregroundStyle(Color.ink(.stretch))
-            Label("Habit", systemImage: "arrow.triangle.2.circlepath").foregroundStyle(Color.ink(.habit))
-            Label("Review", systemImage: "eye").foregroundStyle(Color.ink(.review))
+    private func dots(_ dots: [(Feature, Bool)]) -> some View {
+        VStack(spacing: 3) {
+            ForEach(Array(stride(from: 0, to: dots.count, by: 3)), id: \.self) { start in
+                HStack(spacing: 3) {
+                    ForEach(Array(dots[start..<min(start + 3, dots.count)].enumerated()), id: \.offset) { _, dot in
+                        Circle()
+                            .strokeBorder(Color.ink(dot.0), lineWidth: 1.5)
+                            .background(Circle().fill(dot.1 ? Color.ink(dot.0) : .clear))
+                            .frame(width: 7, height: 7)
+                    }
+                }
+            }
         }
-        .font(.footnote)
-        .foregroundStyle(Color.muted)
+        .frame(height: 15, alignment: .top)
+        .accessibilityHidden(true)
+    }
+
+    /// The month in numbers; each one's colour is also the colour of its dots.
+    private func summary(marks: [String: DayMarks], today: String) -> some View {
+        let past = days.map(key).filter { $0 <= today }
+        func count(_ test: (String, DayMarks?) -> Bool) -> Int { past.filter { test($0, marks[$0]) }.count }
+        let items: [(Feature, String, Int)] = [
+            (.focus, "Focus days", count { _, m in (m?.sessions ?? 0) > 0 }),
+            (.todos, "To-dos cleared", count { _, m in m?.todos.map { $0.done == $0.total } ?? false }),
+            (.gratitude, "Gratitude", count { _, m in m?.grateful == true }),
+            (.stretch, "Stretches", count { _, m in m?.stretchDone == true }),
+            (.habit, "Habit kept", count { _, m in m?.habitKept == true }),
+            (.review, "Reviews", count { day, _ in let r = AppEnvironment.review.recap(day: day); return r.done + r.passed > 0 }),
+        ]
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("This month").font(.headline)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                ForEach(items, id: \.1) { item in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 5) {
+                            Circle().fill(Color.ink(item.0)).frame(width: 8, height: 8)
+                            Text("\(item.2)").font(.title2.weight(.bold)).monospacedDigit()
+                        }
+                        Text(item.1)
+                            .font(.caption)
+                            .foregroundStyle(Color.muted)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
+                    .background(Color.ink(item.0).opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            Text("Dots on each day: filled means done, an outline means missed or left open.")
+                .font(.footnote)
+                .foregroundStyle(Color.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
     }
 
     private func label(_ date: Date, marks: DayMarks?) -> String {
