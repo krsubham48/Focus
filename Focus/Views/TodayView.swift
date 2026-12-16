@@ -71,7 +71,6 @@ struct TodayView: View {
                     } else if showsToDos {
                         tiles
                         NextUpCard(board: board)
-                        then
                         sortRow
                     }
                     if AppEnvironment.week.isDue { WeekReviewCard(gate: AppEnvironment.week, model: model) }

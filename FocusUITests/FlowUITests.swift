@@ -538,11 +538,21 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["break-end"].waitForNonExistence(timeout: 3))
     }
 
+    func testEveryOpenToDoIsACardAndTappingOneMakesItNext() {
+        let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list"])
+        XCTAssertEqual(app.staticTexts["next-title"].waitForExistence(timeout: 5) ? app.staticTexts["next-title"].label : "", "Send the proposal")
+        let second = app.staticTexts["todo-card-Call the bank"]
+        XCTAssertTrue(second.waitForExistence(timeout: 5))
+        snapshot("todo-carousel")
+        second.tap()
+        XCTAssertTrue(app.staticTexts["todo-card-Send the proposal"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["next-title"].label, "Call the bank")
+    }
+
     func testNextUpStartsASessionForThatToDo() {
         let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list", "FOCUS_SECONDS_PER_MINUTE": "3"])
         XCTAssertTrue(app.staticTexts["next-title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["next-title"].label, "Send the proposal")
-        XCTAssertTrue(app.staticTexts["Then: Call the bank, Review the draft"].exists)
         snapshot("today")
         app.buttons["preset-1"].tap()
         app.buttons["start"].tap()
