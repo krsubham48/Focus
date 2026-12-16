@@ -1,6 +1,6 @@
 # Declutter, and what research suggests adding
 
-**Status: requested 2026-12-16 with broad latitude ("do all design changes as seem fit"); design below, calls marked (call).**
+**Status: built 2026-12-16 (Today layout, Journey tab, Done button, bottom keypads, habit cue/celebration/never-miss-twice, gratitude look-back, weekly look back). Calls marked (call).**
 
 ## Why
 

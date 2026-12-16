@@ -131,3 +131,15 @@ Choose essential apps first. The status screen is Settings > Morning check statu
 | L1 | Default look: each card has its own colour; text readable in light and dark mode | not run |
 | L2 | Settings → Lavenderise on turns everything lavender and keeps you on Settings; off brings the colours back | not run |
 | L3 | A blocked app's screen and the Live Activity follow the choice (may need a new block or session to refresh) | not run |
+
+## Layout and weekly look back
+
+| # | Check | Result |
+|---|---|---|
+| D1 | Today: Focus card first, then the to-do slot, then Today's practices; each practice row opens a sheet with Done | not run |
+| D2 | After a session, Done returns at once; Take a 5 minute break starts and ends one | not run |
+| D3 | PIN, sums and dialer keypads sit at the bottom and are reachable with one thumb | not run |
+| D4 | Journey tab: picker switches Calendar and Progress | not run |
+| D5 | Sunday after 6pm (or Monday before noon) the Fresh start card appears; saving it hides the card and lists the intention under Progress | not run |
+| D6 | Sunday 6pm notification "Look back at your week" arrives; turning the weekly look back off in Settings removes it | not run |
+| D7 | Habit cue shows as "When I ..."; keeping it shows "Nice. That counts."; after a missed day "Never miss twice." | not run |
