@@ -36,9 +36,6 @@ struct TodayView: View {
             total: counted.count) == .wrapUp
     }
 
-    /// A card above has the main button.
-    private var startIsPale: Bool { planNeeded || wrappingUp }
-
     private var startTitle: String {
         "Start " + (minutes < 60 ? FocusText.minutes(minutes) : FocusText.shortDuration(minutes))
     }
@@ -57,7 +54,7 @@ struct TodayView: View {
     private var columns: [GridItem] {
         typeSize.isAccessibilitySize
             ? Array(repeating: GridItem(.flexible(), spacing: 12), count: 2)
-            : [GridItem(.adaptive(minimum: 76), spacing: 12)]
+            : [GridItem(.adaptive(minimum: 70), spacing: 12)]
     }
 
     var body: some View {
@@ -65,36 +62,19 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     banners
+                    focusCard
                     ReviewCard(gate: AppEnvironment.review, board: board)
-                    if AppEnvironment.gratitude.isEnabled {
-                        GratitudeCard(gate: AppEnvironment.gratitude)
-                    }
-                    if AppEnvironment.stretch.isEnabled {
-                        StretchCard(gate: AppEnvironment.stretch)
-                    }
-                    HabitCard(gate: AppEnvironment.habit)
                     if planNeeded {
                         TodoCard(model: model, gate: AppEnvironment.todo)
-                        Text("Or focus right away").font(.headline)
                     } else if wrappingUp {
                         WrapUpView(model: model, board: board)
-                        Text("Or focus a little more").font(.headline)
                     } else if showsToDos {
                         tiles
                         NextUpCard(board: board)
-                    } else {
-                        Text("How long?").font(.title3.weight(.medium))
-                    }
-                    lengths
-                    start
-                    if showsToDos && !wrappingUp {
                         then
                         sortRow
-                    } else if !showsToDos {
-                        Text(todayText)
-                            .foregroundStyle(Color.muted)
-                            .frame(maxWidth: .infinity)
                     }
+                    PracticesCard()
                 }
                 .padding()
             }
@@ -188,6 +168,21 @@ struct TodayView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The heart of the app, always at the top: how long, and start.
+    private var focusCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Focus").font(.title2.weight(.bold))
+                Spacer()
+                Text(todayText).font(.footnote).foregroundStyle(Color.muted)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            lengths
+            start
+        }
+        .cardStyle(.focus)
+    }
+
     private var lengths: some View {
         LazyVGrid(columns: columns, spacing: 12) {
             ForEach(SessionRules.presets, id: \.self) { preset in
@@ -214,10 +209,10 @@ struct TodayView: View {
         } label: {
             Text(startTitle)
                 .font(.headline)
-                .foregroundStyle(startIsPale ? Color.accentColor : Color.white)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(Color.white)
+                .frame(maxWidth: .infinity, minHeight: 52)
         }
-        .buttonStyle(PillButtonStyle(pale: startIsPale))
+        .buttonStyle(.pill(.focus))
         .accessibilityIdentifier("start")
     }
 

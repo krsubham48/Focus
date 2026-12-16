@@ -170,6 +170,7 @@ final class FlowUITests: XCTestCase {
 
     func testGratitudeIsRefusedWhenItIsNonsenseThenSavedWhenItIsReal() {
         let app = launch("ready", extra: ["FOCUS_UITEST_GRATITUDE": "on"])
+        openPractice("gratitude", in: app)
         let field = app.textFields["gratitude-field"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
@@ -187,12 +188,14 @@ final class FlowUITests: XCTestCase {
 
     func testTheCalendarShowsWhatWasWrittenOnADay() {
         let app = launch("ready", extra: ["FOCUS_UITEST_GRATITUDE": "on"])
+        openPractice("gratitude", in: app)
         let field = app.textFields["gratitude-field"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText("Fresh bread and a quiet evening at home")
         app.buttons["gratitude-save"].tap()
         XCTAssertTrue(app.staticTexts["gratitude-written"].waitForExistence(timeout: 5))
+        closePractice(in: app)
         app.tabBars.buttons["Calendar"].tap()
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
@@ -206,6 +209,18 @@ final class FlowUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["day-gratitude"].label, "Fresh bread and a quiet evening at home")
     }
 
+    /// Opens one of the practices (gratitude, stretch or habit) from its row on Today.
+    private func openPractice(_ name: String, in app: XCUIApplication) {
+        let row = app.buttons["practice-\(name)"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+    }
+
+    private func closePractice(in app: XCUIApplication) {
+        app.buttons["practice-done"].tap()
+        XCTAssertTrue(app.buttons["practice-done"].waitForNonExistence(timeout: 5))
+    }
+
     private func todayKey() -> String {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
@@ -215,6 +230,7 @@ final class FlowUITests: XCTestCase {
 
     func testTheStretchIsDoneWithANoteAndShowsInTheCalendar() {
         let app = launch("ready", extra: ["FOCUS_UITEST_STRETCH": "on"])
+        openPractice("stretch", in: app)
         XCTAssertTrue(app.staticTexts["stretch-text"].waitForExistence(timeout: 5))
         let text = app.staticTexts["stretch-text"].label
         snapshot("stretch")
@@ -224,6 +240,7 @@ final class FlowUITests: XCTestCase {
         note.typeText("Felt odd, then good")
         app.buttons["stretch-save"].tap()
         XCTAssertTrue(app.staticTexts["stretch-note-saved"].waitForExistence(timeout: 5))
+        closePractice(in: app)
         app.tabBars.buttons["Calendar"].tap()
         let cell = app.buttons["day-\(todayKey())"]
         XCTAssertTrue(cell.waitForExistence(timeout: 5))
@@ -236,6 +253,7 @@ final class FlowUITests: XCTestCase {
 
     func testTheStretchCanBeSwappedTwiceAndThenNotAgain() {
         let app = launch("ready", extra: ["FOCUS_UITEST_STRETCH": "on"])
+        openPractice("stretch", in: app)
         let text = app.staticTexts["stretch-text"]
         XCTAssertTrue(text.waitForExistence(timeout: 5))
         var seen = [text.label]
@@ -251,6 +269,7 @@ final class FlowUITests: XCTestCase {
 
     func testANotTodayStretchIsRecordedAsSkipped() {
         let app = launch("ready", extra: ["FOCUS_UITEST_STRETCH": "on"])
+        openPractice("stretch", in: app)
         XCTAssertTrue(app.buttons["stretch-skip"].waitForExistence(timeout: 5))
         app.buttons["stretch-skip"].tap()
         XCTAssertTrue(app.staticTexts["stretch-skipped"].waitForExistence(timeout: 5))
@@ -259,7 +278,7 @@ final class FlowUITests: XCTestCase {
 
     func testTheStretchSwitchInSettingsRemovesTheCard() {
         let app = launch("ready", extra: ["FOCUS_UITEST_STRETCH": "on"])
-        XCTAssertTrue(app.staticTexts["stretch-text"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["practice-stretch"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Settings"].tap()
         let toggle = app.switches["stretch-toggle"]
         for _ in 0..<4 where !toggle.exists { app.swipeUp() }
@@ -267,11 +286,13 @@ final class FlowUITests: XCTestCase {
         toggle.switches.firstMatch.tap()
         XCTAssertEqual(toggle.value as? String, "0")
         app.tabBars.buttons["Today"].tap()
-        XCTAssertFalse(app.staticTexts["stretch-text"].exists)
+        XCTAssertTrue(app.buttons["practice-habit"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["practice-stretch"].exists)
     }
 
     func testAHabitIsStartedAnsweredAndShownInTheCalendar() {
         let app = launch("ready")
+        openPractice("habit", in: app)
         app.buttons["habit-start"].tap()
         let field = app.textFields["habit-custom"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
@@ -284,6 +305,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["habit-kept"].tap()
         XCTAssertTrue(app.staticTexts["habit-answer"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["habit-answer"].label.hasPrefix("Kept today"))
+        closePractice(in: app)
         app.tabBars.buttons["Calendar"].tap()
         let cell = app.buttons["day-\(todayKey())"]
         XCTAssertTrue(cell.waitForExistence(timeout: 5))
@@ -294,6 +316,7 @@ final class FlowUITests: XCTestCase {
 
     func testAHabitCanBePickedFromTheList() {
         let app = launch("ready")
+        openPractice("habit", in: app)
         app.buttons["habit-start"].tap()
         let pick = app.buttons["Water before coffee"]
         XCTAssertTrue(pick.waitForExistence(timeout: 5))
