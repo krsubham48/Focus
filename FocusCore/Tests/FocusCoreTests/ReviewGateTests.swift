@@ -36,6 +36,15 @@ struct ReviewRulesTests {
         }
     }
 
+    @Test func everyReviewFallsBetweenNoonAndElevenAtNight() {
+        for seed in 1...500 {
+            var generator = SeededGenerator(state: UInt64(seed))
+            for time in ReviewRules.choose(using: &generator) { #expect(time >= 12 * 60 && time <= 23 * 60) }
+        }
+        #expect(ReviewRules.windows.first!.lowerBound == 12 * 60)
+        #expect(ReviewRules.windows.last!.upperBound <= 23 * 60)
+    }
+
     @Test func differentSeedsGiveDifferentTimes() {
         let all = (1...30).map { seed -> [Int] in
             var generator = SeededGenerator(state: UInt64(seed))

@@ -4,11 +4,11 @@
 
 ## What was asked
 
-Three times a day, at random moments between 9am and 11pm, a review of the day's to-do list is compulsory. At each one Focus sends a notification and shows a button to open the day's Notion page. Until that page has been opened from that button, only essential apps work. Once it has, a second button acknowledges the review and everything unlocks.
+Three times a day, at random moments between 12pm and 11pm (changed from 9am by the user), a review of the day's to-do list is compulsory. At each one Focus sends a notification and shows a button to open the day's Notion page. Until that page has been opened from that button, only essential apps work. Once it has, a second button acknowledges the review and everything unlocks.
 
 ## Behaviour
 
-- **Times.** Each day gets 3 review moments, chosen at random, one in each of three windows: 9:00–12:30, 13:30–17:30, 18:30–22:30. **(call)** The windows keep reviews at least an hour apart and the last well before midnight.
+- **Times.** Each day gets 3 review moments, chosen at random, one in each of three windows: 12:00–14:30, 15:30–18:30, 19:30–22:30. **(call)** The windows keep reviews at least an hour apart and the last well before midnight.
 - **Planned ahead.** Times for today and the next two days are chosen and saved, so the block can start while Focus is closed. They are chosen once and never change. **(call)**
 - **At the moment:** a notification "Time to review your to-dos", and from then on only essential apps work.
 - **On Focus's Today screen** while a review is due: a card "Review today's to-dos" with **Open today's page**. Tapping opens the day's Notion page (the same page the To-dos tab reads).

@@ -31,7 +31,7 @@ public struct ReviewRecap: Equatable, Sendable {
 public enum ReviewRules {
     /// Minutes after midnight. Each review falls in its own window, so they are at least an hour apart.
     public static let windows: [ClosedRange<Int>] = [
-        9 * 60...12 * 60 + 30, 13 * 60 + 30...17 * 60 + 30, 18 * 60 + 30...22 * 60 + 30,
+        12 * 60...14 * 60 + 30, 15 * 60 + 30...18 * 60 + 30, 19 * 60 + 30...22 * 60 + 30,
     ]
 
     public static func choose<G: RandomNumberGenerator>(using generator: inout G) -> [Int] {

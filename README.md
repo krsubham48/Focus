@@ -23,7 +23,7 @@ An iPhone app for getting less distracted. Pick a length up to 2 hours, keep a d
 - A countdown on the Lock Screen and Dynamic Island.
 - **Override** to quit early: 10-digit PIN, five easy sums, "are you sure", PIN again. The session is recorded as quit early.
 - Journey (a tab with two pages): Calendar, a month at a time, with marks for gratitude, to-dos and focus. Tap a day to see what was written, the day's list and its sessions. Past days' lists are kept as Focus reads Notion, or loaded from Notion when opened.
-- To-do reviews (off by default): three times a day, at random between 9am and 11pm, only essential apps work until you open today's Notion page from Focus, come back, and confirm.
+- To-do reviews (off by default): three times a day, at random between 12pm and 11pm, only essential apps work until you open today's Notion page from Focus, come back, and confirm.
 - Stretch: each day one small, slightly uncomfortable thing (say hello to someone new, take a different way). Done, Swap (twice a day) or Not today. It is a nudge and never blocks apps. The level rises as you do them.
 - Habit swap: change one small habit for a week, answer Kept it or Missed each day. Everything is kept on the phone.
 - Look: each part has its own colour (to-dos green, gratitude rose, stretch orange, habit teal, reviews blue, focus indigo), with light and dark. Settings → Appearance → Lavenderise (off by default) makes everything lavender instead.

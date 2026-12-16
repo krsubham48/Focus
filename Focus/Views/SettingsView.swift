@@ -80,7 +80,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Daily checks")
                 } footer: {
-                    Text("Each one blocks everything but your essential apps until it is done: to-dos from 9am, gratitude from 12pm, and three random reviews of today's Notion page. Needs blocking on. Turning one off takes your PIN.")
+                    Text("Each one blocks everything but your essential apps until it is done: to-dos from 9am, gratitude from 12pm, and three random reviews of today's Notion page between 12pm and 11pm. Needs blocking on. Turning one off takes your PIN.")
                         .foregroundStyle(Color.muted)
                 }
                 .listRowBackground(Color.card)
