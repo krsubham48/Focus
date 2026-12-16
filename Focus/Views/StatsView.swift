@@ -13,40 +13,37 @@ struct StatsView: View {
 
     var body: some View {
         let week = week
-        NavigationStack {
-            List {
-                streakSection
-                gratitudeSection
-                stretchSection
-                Section {
-                    VStack(alignment: .leading, spacing: 12) {
-                        header(week)
-                        Text("\(FocusText.shortDuration(week.focusMinutes)) · \(FocusText.sessions(week.completed))")
-                            .font(.title2.weight(.semibold))
-                            .accessibilityIdentifier("stats-total")
-                        Text(selectedText(week))
-                            .font(.footnote)
-                            .foregroundStyle(Color.muted)
-                        chart(week)
-                    }
-                    .padding(.vertical, 4)
+        List {
+            streakSection
+            gratitudeSection
+            stretchSection
+            Section {
+                VStack(alignment: .leading, spacing: 12) {
+                    header(week)
+                    Text("\(FocusText.shortDuration(week.focusMinutes)) · \(FocusText.sessions(week.completed))")
+                        .font(.title2.weight(.semibold))
+                        .accessibilityIdentifier("stats-total")
+                    Text(selectedText(week))
+                        .font(.footnote)
+                        .foregroundStyle(Color.muted)
+                    chart(week)
                 }
-                .listRowBackground(Color.card)
-                toDoSection(week)
-                Section {
-                    let active = week.days.filter { $0.completed + $0.quitEarly > 0 || count($0) != nil }.reversed()
-                    if active.isEmpty {
-                        Text("No sessions this week.").foregroundStyle(Color.muted)
-                    } else {
-                        ForEach(Array(active)) { row($0) }
-                    }
-                }
-                .listRowBackground(Color.card)
+                .padding(.vertical, 4)
             }
-            .scrollContentBackground(.hidden)
-            .appBackground()
-            .navigationTitle("Progress")
+            .listRowBackground(Color.card)
+            toDoSection(week)
+            Section {
+                let active = week.days.filter { $0.completed + $0.quitEarly > 0 || count($0) != nil }.reversed()
+                if active.isEmpty {
+                    Text("No sessions this week.").foregroundStyle(Color.muted)
+                } else {
+                    ForEach(Array(active)) { row($0) }
+                }
+            }
+            .listRowBackground(Color.card)
         }
+        .scrollContentBackground(.hidden)
+        .appBackground()
     }
 
     /// What Focus saw of that day's list, if anything.

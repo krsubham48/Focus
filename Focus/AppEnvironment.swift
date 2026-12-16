@@ -2,7 +2,7 @@ import FocusCore
 import Foundation
 
 enum AppTab: String {
-    case today, todos, calendar, progress, settings
+    case today, todos, journey, settings
 }
 
 /// Builds the one model and the services it needs.

@@ -59,7 +59,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["confirm-yes"].tap()
         type("1234567890", in: app)
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["Progress"].tap()
+        openJourney("Progress", in: app)
         XCTAssertTrue(app.staticTexts["1 quit early"].waitForExistence(timeout: 5))
     }
 
@@ -84,7 +84,7 @@ final class FlowUITests: XCTestCase {
         // Home comes back at once when asked, with no waiting.
         app.buttons["done-button"].tap()
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 3))
-        app.tabBars.buttons["Progress"].tap()
+        openJourney("Progress", in: app)
         XCTAssertTrue(app.staticTexts["stats-total"].label.contains("1 session"))
         snapshot("stats")
     }
@@ -196,7 +196,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["gratitude-save"].tap()
         XCTAssertTrue(app.staticTexts["gratitude-written"].waitForExistence(timeout: 5))
         closePractice(in: app)
-        app.tabBars.buttons["Calendar"].tap()
+        openJourney("Calendar", in: app)
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.dateFormat = "yyyy-MM-dd"
@@ -214,6 +214,14 @@ final class FlowUITests: XCTestCase {
         let row = app.buttons["practice-\(name)"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
+    }
+
+    /// Opens the Journey tab on one of its two pages.
+    private func openJourney(_ page: String, in app: XCUIApplication) {
+        app.tabBars.buttons["Journey"].tap()
+        let picker = app.segmentedControls["journey-picker"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        picker.buttons[page].tap()
     }
 
     private func closePractice(in app: XCUIApplication) {
@@ -241,7 +249,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["stretch-save"].tap()
         XCTAssertTrue(app.staticTexts["stretch-note-saved"].waitForExistence(timeout: 5))
         closePractice(in: app)
-        app.tabBars.buttons["Calendar"].tap()
+        openJourney("Calendar", in: app)
         let cell = app.buttons["day-\(todayKey())"]
         XCTAssertTrue(cell.waitForExistence(timeout: 5))
         XCTAssertTrue(cell.label.contains("stretch done"))
@@ -306,7 +314,7 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["habit-answer"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["habit-answer"].label.hasPrefix("Kept today"))
         closePractice(in: app)
-        app.tabBars.buttons["Calendar"].tap()
+        openJourney("Calendar", in: app)
         let cell = app.buttons["day-\(todayKey())"]
         XCTAssertTrue(cell.waitForExistence(timeout: 5))
         XCTAssertTrue(cell.label.contains("habit kept"))
@@ -331,7 +339,7 @@ final class FlowUITests: XCTestCase {
         snapshot("review-due")
         app.buttons["review-ack"].tap()
         XCTAssertTrue(app.staticTexts["review-nopage"].waitForNonExistence(timeout: 5))
-        app.tabBars.buttons["Calendar"].tap()
+        openJourney("Calendar", in: app)
         let cell = app.buttons["day-\(todayKey())"]
         XCTAssertTrue(cell.waitForExistence(timeout: 5))
         XCTAssertTrue(cell.label.contains("to-do review done"))
@@ -564,7 +572,7 @@ final class FlowUITests: XCTestCase {
     func testProgressShowsTheStreakAndToDos() {
         let app = launch("ready", extra: ["FOCUS_UITEST_NOTION": "list"])
         XCTAssertTrue(app.staticTexts["next-title"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["Progress"].tap()
+        openJourney("Progress", in: app)
         XCTAssertTrue(app.staticTexts["1-day streak"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["1 of 5 to-dos"].firstMatch.exists)
         snapshot("progress")

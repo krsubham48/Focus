@@ -47,19 +47,16 @@ struct CalendarView: View {
     var body: some View {
         let today = key(.now)
         let marks = Recap.marks(for: days.map(key), in: RecapData.sources(model: model), calendar: calendar)
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    header
-                    grid(marks: marks, today: today)
-                    legend
-                }
-                .padding()
+        ScrollView {
+            VStack(spacing: 16) {
+                header
+                grid(marks: marks, today: today)
+                legend
             }
-            .appBackground()
-            .navigationTitle("Calendar")
-            .navigationDestination(item: $opened) { DayDetailView(model: model, day: $0.id) }
+            .padding()
         }
+        .appBackground()
+        .navigationDestination(item: $opened) { DayDetailView(model: model, day: $0.id) }
     }
 
     private var header: some View {
