@@ -6,6 +6,13 @@ struct FocusApp: App {
     @Environment(\.scenePhase) private var scenePhase
     private let model = AppEnvironment.model
 
+    init() {
+        #if DEBUG
+        // Each test run starts on the default look, whatever an earlier run left behind.
+        if ProcessInfo.processInfo.environment["FOCUS_UITEST"] == "1" { Theme.defaults.removeObject(forKey: Theme.key) }
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup { RootView(model: model) }
             .onChange(of: scenePhase) { _, phase in

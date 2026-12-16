@@ -4,7 +4,7 @@ import XCTest
 final class FlowUITests: XCTestCase {
     func testStartingShowsTheCountdownWithTheQuickApps() {
         let app = launch("ready")
-        for tab in ["Today", "To-dos", "Progress"] {
+        for tab in ["Today", "To-dos", "Journey", "Settings"] {
             XCTAssertTrue(app.tabBars.buttons[tab].exists, tab)
         }
         snapshot("home")
@@ -92,6 +92,7 @@ final class FlowUITests: XCTestCase {
     func testAChangedPINIsTheOneOverrideAsksFor() {
         let app = launch("ready")
         app.tabBars.buttons["Settings"].tap()
+        reveal(app.buttons["change-pin"], in: app)
         app.buttons["change-pin"].tap()
         type("1234567890", in: app)
         type("0987654321", in: app)
@@ -214,6 +215,11 @@ final class FlowUITests: XCTestCase {
         let row = app.buttons["practice-\(name)"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
+    }
+
+    /// Scrolls a long screen until the element is there.
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 where !element.exists || !element.isHittable { app.swipeUp() }
     }
 
     /// Opens the Journey tab on one of its two pages.
@@ -431,19 +437,26 @@ final class FlowUITests: XCTestCase {
         snapshot("today-calm")
         app.tabBars.buttons["Settings"].tap()
         let toggle = app.switches["lavender-toggle"]
+        reveal(toggle, in: app)
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "0")
         snapshot("settings-calm")
         toggle.switches.firstMatch.tap()
+        reveal(app.switches["lavender-toggle"], in: app)
         XCTAssertEqual(app.switches["lavender-toggle"].value as? String, "1")
         // Still on Settings after the whole app was redrawn.
-        XCTAssertTrue(app.buttons["change-pin"].waitForExistence(timeout: 5))
+        reveal(app.buttons["change-pin"], in: app)
+        XCTAssertTrue(app.buttons["change-pin"].exists)
         snapshot("settings-lavender")
         app.tabBars.buttons["Today"].tap()
         XCTAssertTrue(app.buttons["review-open"].waitForExistence(timeout: 5))
         snapshot("today-lavender")
         app.tabBars.buttons["Settings"].tap()
+        reveal(app.switches["lavender-toggle"], in: app)
         app.switches["lavender-toggle"].switches.firstMatch.tap()
+        // The whole app redraws; give it a moment, then look again.
+        sleep(1)
+        reveal(app.switches["lavender-toggle"], in: app)
         XCTAssertEqual(app.switches["lavender-toggle"].value as? String, "0")
     }
 
@@ -451,7 +464,8 @@ final class FlowUITests: XCTestCase {
         let app = launch("ready")
         XCTAssertFalse(app.buttons["settings"].exists)
         app.tabBars.buttons["Settings"].tap()
-        XCTAssertTrue(app.buttons["change-pin"].waitForExistence(timeout: 5))
+        reveal(app.buttons["change-pin"], in: app)
+        XCTAssertTrue(app.buttons["change-pin"].exists)
         XCTAssertFalse(app.buttons["settings-done"].exists)
     }
 
